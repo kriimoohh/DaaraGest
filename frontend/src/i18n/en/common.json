@@ -1444,7 +1444,10 @@
     "devoir_type_lecon": "Lesson",
     "devoir_type_exercice": "Exercise",
     "devoir_type_recitation": "Recitation",
-    "devoir_type_autre": "Other"
+    "devoir_type_autre": "Other",
+    "desactive": "This link is no longer used",
+    "desactive_msg": "The school now uses the family space: sign in with your phone number to see all your children.",
+    "ouvrir_espace_famille": "Open the family space"
   },
   "calendrier": {
     "titre": "School calendar",
@@ -2181,7 +2184,8 @@
       "PORTAIL_REVOKE": "Parent link disabled",
       "BULLETIN_DEVERROUILLAGE": "Entry reopened",
       "FAMILLE_CODE": "Family code given",
-      "FAMILLE_ACCES": "Family access changed"
+      "FAMILLE_ACCES": "Family access changed",
+      "FAMILLE_REGLAGES": "Family space settings"
     },
     "entites": {
       "Eleve": "Student",
@@ -2253,7 +2257,11 @@
       "FAMILLE_ACCES.desactive": "turned off family access for {{telephone}}",
       "FAMILLE_ACCES.reactive": "restored family access for {{telephone}}",
       "FAMILLE_ACCES.appareil": "signed out a device of the family of {{telephone}}",
-      "PROGRESSION_VALIDATE": "confirmed the promotion decision for {{nom}}: {{decision}}"
+      "PROGRESSION_VALIDATE": "confirmed the promotion decision for {{nom}}: {{decision}}",
+      "FAMILLE_REGLAGES.liens_actifs": "re-enabled the old per-child parent portal links",
+      "FAMILLE_REGLAGES.liens_inactifs": "disabled the old per-child parent portal links",
+      "FAMILLE_REGLAGES.whatsapp": "changed the school's WhatsApp number",
+      "FAMILLE_REGLAGES.whatsapp_supprime": "removed the school's WhatsApp number"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",
@@ -2477,7 +2485,11 @@
     "copie": "Copied",
     "fermer": "Close",
     "vide": "No schools yet.",
-    "err": "Operation failed"
+    "err": "Operation failed",
+    "whatsapp_mois": "WhatsApp this month",
+    "whatsapp_pied": "DaaraGest number · {{n}} via school numbers",
+    "whatsapp": "WhatsApp (month)",
+    "whatsapp_detail": "DaaraGest: {{p}} · school number: {{e}}"
   },
   "aide": {
     "titre": "Help"
@@ -2754,7 +2766,8 @@
     "message": "Message",
     "aucun_message": "No message sent",
     "modeles": {
-      "code_connexion": "Sign-in code"
+      "code_connexion": "Sign-in code",
+      "hello_world": "Test message"
     },
     "statuts": {
       "en_attente": "Pending",
@@ -2762,7 +2775,54 @@
       "remis": "Delivered",
       "lu": "Read",
       "echec": "Failed"
-    }
+    },
+    "onglet_reglages": "Settings",
+    "liens_rouverts": "Per-child links work again",
+    "liens_fermes": "Per-child links are disabled",
+    "reglage_liens_titre": "Old per-child links",
+    "reglage_liens_aide": "Once every family uses the family space, disable the old links: they will show “This link is no longer used” with a button to the family space. You can turn them back on at any time.",
+    "reglage_liens": "Per-child links enabled",
+    "reglage_liens_on": "Links sent to parents work.",
+    "reglage_liens_off": "Links point to the family space.",
+    "confirmer_fermer_titre": "Disable per-child links?",
+    "confirmer_fermer_msg": "Parents still using a link will no longer see grades through it: they will need to sign in to the family space with their number.",
+    "desactiver": "Disable",
+    "wa_enregistre": "School WhatsApp number saved",
+    "wa_retire": "School number removed: messages are sent from the DaaraGest number",
+    "wa_exp_ecole": "school’s number",
+    "wa_exp_plateforme": "DaaraGest number",
+    "wa_exp_aucun": "no number configured",
+    "wa_titre": "School WhatsApp",
+    "facultatif": "Optional",
+    "wa_aide": "By default, codes and alerts are sent from the DaaraGest WhatsApp number. If the school has its own WhatsApp Business account (Meta), enter the phone number ID and access token here: messages will then be sent in the school’s name.",
+    "wa_expediteur": "Messages are currently sent from the:",
+    "wa_mode_journal": "The server is in “log” mode: no WhatsApp message is actually sent for now.",
+    "wa_sans_cle": "The server has no WhatsApp encryption key yet: a school number cannot be saved.",
+    "wa_phone_id": "Phone number ID",
+    "wa_jeton": "Permanent access token",
+    "wa_deja": "Saved — leave empty to keep it",
+    "wa_secret": "App secret (optional)",
+    "wa_actif": "Send from the school’s number",
+    "wa_actif_aide": "Turn on only after a successful test message and Meta’s approval of the templates.",
+    "wa_retirer": "Remove the school’s number",
+    "wa_maj": "Last changed:",
+    "wa_test_titre": "Test message",
+    "wa_test_aide": "Sends Meta’s sample “hello_world” message with the school’s credentials, even if the number is not enabled yet.",
+    "wa_test_numero": "Number receiving the test",
+    "wa_tester": "Send the test",
+    "wa_test_ok": "Message accepted by Meta for {{tel}}. Check that it arrived on the phone.",
+    "wa_test_journal": "Log mode: the message was recorded but not sent.",
+    "wa_test_echec": "Failed:",
+    "wa_retirer_titre": "Remove the school’s number?",
+    "wa_retirer_msg": "The saved token will be erased. Messages will be sent from the DaaraGest number.",
+    "fiches_bouton": "Print login sheets",
+    "fiches_titre": "Login sheets to print",
+    "fiches_aide": "One sheet per parent number (siblings grouped), with a QR code that opens the family space. Two sheets per A4 page, to cut out. Students without a usable number are listed at the end.",
+    "fiches_classe": "Class",
+    "fiches_toute_ecole": "Whole school",
+    "fiches_bilan": "{{n}} sheet(s) generated.",
+    "fiches_sans_numero": "{{n}} student(s) without a usable number: see the last page.",
+    "fiches_telecharger": "Download the PDF"
   },
   "famille": {
     "titre_connexion": "Family space",
@@ -2788,6 +2848,11 @@
     "depuis": "Signed in on",
     "deconnecter_appareil": "Sign out",
     "aucun_enfant": "No student enrolled this year is linked to your number. Please contact the school office.",
-    "code_pour": "Code for {{tel}}"
+    "code_pour": "Code for {{tel}}",
+    "installer_titre": "Install the app",
+    "installer_texte": "Keep the family space on your phone’s home screen, like an app.",
+    "installer_iphone": "On iPhone: tap the Share button, then “Add to Home Screen”.",
+    "installer": "Install",
+    "plus_tard": "Later"
   }
 }

@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { JwtPayload } from '../../utils/jwt';
 import { genererTokenSchema } from './portail-parent.schema';
-import { genererToken, regenererToken, revoquerToken, getPortailData, listerTokensEtablissement, getBulletinPdfViaToken } from './portail-parent.service';
+import { genererToken, regenererToken, revoquerToken, getPortailData, listerTokensEtablissement, getBulletinPdfViaToken, LiensDesactivesError } from './portail-parent.service';
 
 export async function genererHandler(request: FastifyRequest, reply: FastifyReply) {
   const { etablissement_id, id: acteurId } = request.user as JwtPayload;
@@ -54,6 +54,8 @@ export async function portailHandler(request: FastifyRequest, reply: FastifyRepl
   try {
     return reply.send(await getPortailData(token));
   } catch (err) {
+    // 410 + code : la page du lien propose alors d'ouvrir l'espace famille.
+    if (err instanceof LiensDesactivesError) return reply.status(410).send({ error: err.message, code: 'LIENS_DESACTIVES' });
     return reply.status(404).send({ error: (err as Error).message });
   }
 }
@@ -76,6 +78,7 @@ export async function bulletinPdfHandler(request: FastifyRequest, reply: Fastify
       .header('Content-Disposition', `inline; filename="${filename}"`)
       .send(buffer);
   } catch (err) {
+    if (err instanceof LiensDesactivesError) return reply.status(410).send({ error: err.message, code: 'LIENS_DESACTIVES' });
     return reply.status(404).send({ error: (err as Error).message });
   }
 }

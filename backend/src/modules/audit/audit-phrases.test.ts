@@ -81,6 +81,10 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'desactive' }), ctx()).cle).toBe('FAMILLE_ACCES.desactive');
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'reactive' }), ctx()).cle).toBe('FAMILLE_ACCES.reactive');
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 's', { telephone: 'x', code: 'appareil' }), ctx()).cle).toBe('FAMILLE_ACCES.appareil');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'liens_inactifs' }), ctx()).cle).toBe('FAMILLE_REGLAGES.liens_inactifs');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'liens_actifs' }), ctx()).cle).toBe('FAMILLE_REGLAGES.liens_actifs');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'whatsapp', actif: true }), ctx()).cle).toBe('FAMILLE_REGLAGES.whatsapp');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'whatsapp_supprime' }), ctx()).cle).toBe('FAMILLE_REGLAGES.whatsapp_supprime');
     expect(construirePhrase(e('PROGRESSION_VALIDATE', 'ProgressionEleve', 'p', { nom: 'Fatou', matricule: 'M1', code: 'admis' }), ctx()).params)
       .toMatchObject({ nom: 'Fatou', decision: 'admis' });
   });

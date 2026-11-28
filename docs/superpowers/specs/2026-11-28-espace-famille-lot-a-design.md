@@ -139,7 +139,7 @@ Règle interne : chaque test **importe le code de prod** et est validé par **in
 |---|---|---|
 | **A1** | Migration `telephone_norm` + normalisation à l'écriture ; tables `CompteFamille`, `CodeConnexionFamille`, `SessionFamille`, `ConfigWhatsApp`, `MessageWhatsApp` + RLS ; module WhatsApp (Journal + Meta) ; webhook ; onglet « numéros illisibles » | Non |
 | **A2** | Connexion famille, espace multi-enfants (réutilise le portail), code secrétariat, écran « Accès familles », cloisonnement | Oui |
-| **A3** | PWA `/famille`, fiches QR, Paramètres WhatsApp de l'école + test, interrupteur liens par enfant, compteur console plateforme, guide de configuration Meta (`docs/WHATSAPP-META.md`) | Oui |
+| **A3** | PWA `/famille`, fiches QR, WhatsApp de l'école + test, interrupteur liens par enfant, compteur console plateforme, guide de configuration Meta (`docs/WHATSAPP-META.md`) | Oui |
 
 Les migrations s'appliquent automatiquement au démarrage du conteneur sur Coolify (`backend/entrypoint.sh`).
 
@@ -157,4 +157,28 @@ Alertes métier (lot B, dont paiement reçu / retard), annonces, messagerie, ren
 - **Envoi du code (A2)** : l'envoi WhatsApp part **en arrière-plan** et la réponse est **toujours la même**, même en cas d'échec d'envoi (le message renvoie vers le secrétariat). Sinon le délai de réponse ou un message d'erreur trahirait qu'un numéro est inscrit. Les échecs restent visibles dans l'onglet « Messages WhatsApp » et dans Sentry.
 - **Écran du personnel (A2)** : la page « Liens portail parent » devient **« Accès des familles »** avec quatre onglets (Comptes famille, Liens par enfant, Familles injoignables, Messages WhatsApp).
 - **Tableaux du portail sur téléphone (A2)** : la règle globale `min-width: 600px` des tableaux masquait la colonne des notes ; les tableaux du portail/espace famille utilisent `tbl-compact`.
-- **Espace élève** : proposé en lot F (après le lot E), à confirmer par l'utilisateur.
+- **Espace élève** : confirmé par l'utilisateur le 2026-11-28 → **lot F** (voir §14).
+- **Réglages (A3)** : pas dans Paramètres mais dans **Accès des familles → onglet « Réglages »**, à côté des autres écrans famille. L'interrupteur des anciens liens suit les droits de la page (groupe GESTION) ; le **WhatsApp de l'école est réservé à l'administrateur** (il engage un compte Meta payant). Journal d'audit : action `FAMILLE_REGLAGES`.
+- **Anciens liens désactivés (A3)** : `GET /portail-parent/acces/:token` et le PDF répondent **410** `{ code: 'LIENS_DESACTIVES' }` ; la page du lien affiche « Ce lien n'est plus utilisé » avec un bouton vers `/famille/connexion`.
+- **Message de test (A3)** : modèle d'exemple Meta `hello_world` (`en_US`), présent dans tout compte WhatsApp Business, envoyé **avec les identifiants de l'école même avant activation**, pour valider la saisie avant l'approbation de `code_connexion`.
+- **Fiches QR (A3)** : lancées depuis **Accès des familles → Comptes famille → « Imprimer les fiches de connexion »** (une classe ou toute l'école), **deux fiches par page A4** à découper. Un élève dont les deux parents ont un numéro figure sur les deux fiches. Adresse du QR = `FRONTEND_URL`, sinon la première origine de `CORS_ORIGIN`.
+- **Appli installable (A3)** : manifeste **statique** avec l'icône DaaraGest (pas le logo de l'école : un manifeste par école demanderait de le servir depuis l'API). Manifeste et service worker ne sont ajoutés **que** sur les pages `/famille` ; le service worker (`/sw-famille.js`, portée `/famille`) ne garde que la coquille (page + fichiers `/assets` hachés, 80 au plus), jamais l'API.
+- **Compteur console (A3)** : messages **acceptés par Meta** du mois civil (statut envoyé/remis/lu), hors échecs et hors mode journal, séparés « numéro DaaraGest » / « numéro de l'école ».
+- **CORS (A3)** : les en-têtes `X-Fiches`, `X-Sans-Numero` **et** `X-Cartes-Erreurs` sont exposés. Ce dernier ne l'était pas : la liste des cartes en erreur (génération en lot) n'était jamais lisible par l'interface, qui est sur une autre origine que l'API.
+
+## 14. Lot F — Espace élève (à concevoir)
+
+Demandé par l'utilisateur le 2026-11-28, après le lot E. Conception détaillée à faire au moment du lot (brainstorming), en réutilisant le socle famille.
+
+**Proposition de départ :**
+
+- **Comptes élèves séparés** de `Utilisateur` et de `CompteFamille` (jeton `typ: 'eleve'`, refusé partout ailleurs, même cloisonnement qu'au §4).
+- **Contenu, lecture seule** : emploi du temps, cahier de texte et devoirs, notes et bulletins. **Pas** de paiements, et pas les messages adressés aux parents.
+- **Rendu de devoirs** (lot E) fait par l'élève lui-même quand il a un compte.
+- **Activation par l'école**, réglable par niveau.
+
+**Questions ouvertes (à trancher avec l'utilisateur) :**
+
+- Mode de connexion : matricule + mot de passe remis par l'école, code via le WhatsApp du parent, ou QR sur la carte d'élève ?
+- Âge ou niveaux concernés.
+- Un parent peut-il couper le compte de son enfant depuis l'espace famille ?

@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { fmtDate, fmtNumber, monthName } from '../../lib/dates';
 
@@ -552,11 +552,13 @@ export function PortailParentPage() {
       headers: { 'Content-Type': 'application/json' },
     })
       .then(async res => {
+        // 410 : l'école a fermé les liens par enfant au profit de l'espace famille.
+        if (res.status === 410) throw new Error('desactive');
         if (!res.ok) throw new Error('invalid');
         return res.json() as Promise<PortailData>;
       })
       .then(d => { setData(d); setLoading(false); })
-      .catch(() => { setError('Lien invalide ou expiré'); setLoading(false); });
+      .catch((e: Error) => { setError(e.message === 'desactive' ? 'desactive' : 'invalid'); setLoading(false); });
   }, [token]);
 
   if (loading) {
@@ -579,8 +581,14 @@ export function PortailParentPage() {
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
             </svg>
           </div>
-          <h2 className="font-display" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('portail_parent.invalide')}</h2>
-          <p style={{ fontSize: 14, color: 'var(--ink-3)' }}>{t('portail_parent.invalide_msg')}</p>
+          {error === 'desactive' ? (<>
+            <h2 className="font-display" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('portail_parent.desactive', 'Ce lien n’est plus utilisé')}</h2>
+            <p style={{ fontSize: 14, color: 'var(--ink-3)', marginBottom: 16 }}>{t('portail_parent.desactive_msg', 'L’école suit maintenant les élèves dans l’espace famille : connectez-vous avec votre numéro de téléphone pour voir tous vos enfants.')}</p>
+            <Link to="/famille/connexion" className="btn btn-primary">{t('portail_parent.ouvrir_espace_famille', 'Ouvrir l’espace famille')}</Link>
+          </>) : (<>
+            <h2 className="font-display" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('portail_parent.invalide')}</h2>
+            <p style={{ fontSize: 14, color: 'var(--ink-3)' }}>{t('portail_parent.invalide_msg')}</p>
+          </>)}
         </div>
       </div>
     );
