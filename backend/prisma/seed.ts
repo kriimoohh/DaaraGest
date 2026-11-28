@@ -1,6 +1,7 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { LGM_DOMAINES, LGM_MATIERES } from './data/lgm-matieres';
+import { normaliserTelephone } from '../src/utils/telephone';
 
 const prisma = new PrismaClient();
 const isProd = process.env.NODE_ENV === 'production';
@@ -317,7 +318,7 @@ async function main() {
         matricule: e.matricule, nom_fr: e.nom_fr,
         prenom_fr: e.prenom_fr,
         sexe: e.sexe, date_naissance: new Date(e.dn),
-        parents: { create: { nom_fr: e.parent.nom, lien: e.parent.lien, telephone: e.parent.tel } },
+        parents: { create: { nom_fr: e.parent.nom, lien: e.parent.lien, telephone: e.parent.tel, telephone_norm: normaliserTelephone(e.parent.tel) } },
       },
     });
     if (!await prisma.inscription.findFirst({ where: { id: e.inscId } })) {

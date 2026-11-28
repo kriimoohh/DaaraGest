@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { logAction } from '../../utils/audit';
 import { signerQr } from '../../utils/qrSecret';
 import { EleveInput, InscriptionInput, TransfertInput } from './eleves.schema';
+import { normaliserTelephone } from '../../utils/telephone';
 import { NotFoundError, ValidationError } from '../../utils/errors';
 import { genererMatricule } from '../../utils/matricule';
 import { syncInscriptionClasse, selectLiensClasse, selectLiensClasseObjet, classeIdParFiliere, classeParFiliere } from '../../utils/inscriptionClasse';
@@ -183,6 +184,11 @@ export async function getProgressionEleve(id: string, etablissement_id: string) 
   return { eleve, progression };
 }
 
+// Toute écriture d'un parent calcule son numéro canonique (reconnaissance de la famille, WhatsApp).
+function avecTelephoneNorm<P extends { telephone: string }>(p: P): P & { telephone_norm: string | null } {
+  return { ...p, telephone_norm: normaliserTelephone(p.telephone) };
+}
+
 export async function creerEleve(etablissement_id: string, data: EleveInput, acteurId: string) {
   const { parents, ...eleveData } = data;
 
@@ -197,7 +203,7 @@ export async function creerEleve(etablissement_id: string, data: EleveInput, act
       lieu_naissance: eleveData.lieu_naissance,
       sexe: eleveData.sexe,
       photo_url: eleveData.photo_url,
-      parents: parents && parents.length > 0 ? { create: parents } : undefined,
+      parents: parents && parents.length > 0 ? { create: parents.map(avecTelephoneNorm) } : undefined,
     },
     include: { parents: true },
   });
@@ -226,7 +232,7 @@ export async function modifierEleve(id: string, etablissement_id: string, data: 
     // Liste fournie (même vide) = elle remplace celle en base ; absente = parents inchangés.
     if (parents) {
       await tx.parent.deleteMany({ where: { eleve_id: id } });
-      if (parents.length > 0) await tx.parent.createMany({ data: parents.map(p => ({ ...p, eleve_id: id })) });
+      if (parents.length > 0) await tx.parent.createMany({ data: parents.map(p => ({ ...avecTelephoneNorm(p), eleve_id: id })) });
     }
     return maj;
   });
@@ -301,7 +307,7 @@ export async function importerEleves(etablissement_id: string, rows: ImportRow[]
           nom_fr: row.nom_fr.trim(), prenom_fr: row.prenom_fr.trim(),
           date_naissance: row.date_naissance ? new Date(row.date_naissance) : new Date('2010-01-01'),
           sexe: row.sexe, lieu_naissance: row.lieu_naissance?.trim() || null,
-          parents: parent ? { create: parent } : undefined,
+          parents: parent ? { create: parent.map(avecTelephoneNorm) } : undefined,
         },
       });
       created.push(matricule);

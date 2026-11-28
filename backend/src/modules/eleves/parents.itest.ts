@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import prisma from '../../config/database';
-import { creerEleve, modifierEleve } from './eleves.service';
+import { creerEleve, modifierEleve, importerEleves } from './eleves.service';
 import { eleveSchema } from './eleves.schema';
 
 // Intégration : les parents saisis dans la fiche élève sont bien ENREGISTRÉS (création) et
@@ -30,13 +30,13 @@ afterAll(async () => {
 });
 
 const parentsDe = (eleve_id: string) =>
-  prisma.parent.findMany({ where: { eleve_id }, orderBy: { nom_fr: 'asc' }, select: { nom_fr: true, lien: true, telephone: true } });
+  prisma.parent.findMany({ where: { eleve_id }, orderBy: { nom_fr: 'asc' }, select: { nom_fr: true, lien: true, telephone: true, telephone_norm: true } });
 
 describe('Parents de la fiche élève', () => {
   it('création : le parent envoyé par le formulaire est enregistré', async () => {
     const data = eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-1`, parent: { nom_fr: 'Moussa Diop', lien: 'père', telephone: '771234567' } });
     const eleve = await creerEleve(etabId, data, acteurId);
-    expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Moussa Diop', lien: 'pere', telephone: '771234567' }]);
+    expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Moussa Diop', lien: 'pere', telephone: '771234567', telephone_norm: '+221771234567' }]);
   });
 
   it('modification : les parents envoyés remplacent les anciens', async () => {
@@ -46,15 +46,15 @@ describe('Parents de la fiche élève', () => {
       parents: [{ nom_fr: 'Fatou Sow', lien: 'mère', telephone: '781112233' }, { nom_fr: 'Moussa Sow', lien: 'pere', telephone: '' }],
     }), acteurId);
     expect(await parentsDe(eleve.id)).toEqual([
-      { nom_fr: 'Fatou Sow', lien: 'mere', telephone: '781112233' },
-      { nom_fr: 'Moussa Sow', lien: 'pere', telephone: '' },
+      { nom_fr: 'Fatou Sow', lien: 'mere', telephone: '781112233', telephone_norm: '+221781112233' },
+      { nom_fr: 'Moussa Sow', lien: 'pere', telephone: '', telephone_norm: null },
     ]);
   });
 
   it('modification sans champ parents : les parents existants sont conservés', async () => {
-    const eleve = await creerEleve(etabId, eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-3`, parents: [{ nom_fr: 'Garde', lien: 'tuteur', telephone: '761234567' }] }), acteurId);
+    const eleve = await creerEleve(etabId, eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-3`, parents: [{ nom_fr: 'Garde', lien: 'tuteur', telephone: '761234567', telephone_norm: '+221761234567' }] }), acteurId);
     await modifierEleve(eleve.id, etabId, eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-3`, prenom_fr: 'Aminata' }), acteurId);
-    expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Garde', lien: 'tuteur', telephone: '761234567' }]);
+    expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Garde', lien: 'tuteur', telephone: '761234567', telephone_norm: '+221761234567' }]);
     expect((await prisma.eleve.findUnique({ where: { id: eleve.id } }))?.prenom_fr).toBe('Aminata');
   });
 
@@ -62,5 +62,12 @@ describe('Parents de la fiche élève', () => {
     const eleve = await creerEleve(etabId, eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-4`, parents: [{ nom_fr: 'À retirer', lien: 'tuteur', telephone: '761234567' }] }), acteurId);
     await modifierEleve(eleve.id, etabId, eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-4`, parents: [] }), acteurId);
     expect(await parentsDe(eleve.id)).toEqual([]);
+  });
+
+  it('import CSV : le numéro canonique est calculé', async () => {
+    const res = await importerEleves(etabId, [{ nom_fr: 'Import', prenom_fr: 'Csv', sexe: 'M', parent_nom_fr: 'Papa Csv', parent_lien: 'pere', parent_telephone: '00221 77 000 11 22' }], acteurId);
+    const eleve = await prisma.eleve.findFirstOrThrow({ where: { etablissement_id: etabId, nom_fr: 'Import' } });
+    expect(res).toBeTruthy();
+    expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Papa Csv', lien: 'pere', telephone: '00221 77 000 11 22', telephone_norm: '+221770001122' }]);
   });
 });

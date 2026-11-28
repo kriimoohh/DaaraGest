@@ -55,6 +55,10 @@ idempotent `prisma/seed-prod.cjs` s'exécute. Jalons :
   `isolation_etablissement` sur les 32 tables portant `etablissement_id` et sur
   `Etablissement`), `etablissement_plateforme` (colonne `est_plateforme` +
   établissement technique `PLATEFORME`).
+- espace famille, lot A1 : `famille_socle` (colonne `Parent.telephone_norm` remplie par la
+  fonction SQL `normaliser_telephone` — **identique** à `src/utils/telephone.ts`, vérifié par
+  `utils/telephone.itest.ts` —, tables `CompteFamille`, `CodeConnexionFamille`, `SessionFamille`,
+  `ConfigWhatsApp`, `MessageWhatsApp` avec RLS).
 
 **Règle RLS** : toute nouvelle table portant `etablissement_id` doit, dans sa
 migration, activer la RLS et recevoir la politique `isolation_etablissement`

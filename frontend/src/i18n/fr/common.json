@@ -2704,5 +2704,21 @@
         "Le code de l'école (onglet Établissement) sert à la connexion de tout le personnel : prévenez l'équipe avant de le modifier."
       ]
     }
+  },
+  "acces_familles": {
+    "onglets": "Vue",
+    "onglet_liens": "Liens par enfant",
+    "onglet_injoignables": "Familles injoignables",
+    "resume": "{{n}} élève(s) sur {{total}} inscrits n’ont aucun numéro de parent utilisable. Complétez leur fiche pour que la famille puisse se connecter et recevoir les messages WhatsApp.",
+    "classe": "Classe",
+    "probleme": "Problème",
+    "parents": "Parents enregistrés",
+    "aucun": "Toutes les familles sont joignables",
+    "corriger": "Corriger la fiche",
+    "raisons": {
+      "aucun_parent": "Aucun parent",
+      "numero_absent": "Numéro manquant",
+      "numero_illisible": "Numéro illisible"
+    }
   }
 }
