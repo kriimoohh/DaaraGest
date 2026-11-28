@@ -133,7 +133,38 @@ function validate(form: EleveFormData, isEdit: boolean, t: (key: string) => stri
   if (!form.nom_fr.trim()) errors.nom_fr = t('eleve.err_nom_req');
   if (!form.prenom_fr.trim()) errors.prenom_fr = t('eleve.err_prenom_req');
   if (!form.sexe) errors.sexe = t('eleve.err_sexe_req');
+  if (!form.date_naissance) errors.date_naissance = t('eleve.err_date_naissance_req');
+  // Un parent nommé doit avoir son lien et son téléphone : c'est ce numéro qui servira à joindre la famille.
+  if (form.parent_nom_fr.trim()) {
+    if (!form.parent_lien) errors.parent_lien = t('eleve.err_parent_lien_req');
+    if (!form.parent_telephone.trim()) errors.parent_telephone = t('eleve.err_parent_tel_req');
+  }
   return errors;
+}
+
+// Les fiches historiques portent « Père », « mère », « Tutrice »… : on les ramène aux valeurs de la liste.
+function lienCanonique(lien: string | undefined): string {
+  const s = (lien ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  if (s === 'pere' || s === 'mere') return s;
+  if (s.startsWith('tut')) return 'tuteur';
+  return '';
+}
+
+// Parents à envoyer à l'API : le premier parent vient du formulaire, les suivants (fiches à plusieurs
+// parents) sont renvoyés tels quels pour ne pas être supprimés. Effacer le nom retire le premier parent.
+function parentsAEnvoyer(form: EleveFormData, existants: Parent[]): Parent[] {
+  const autres = existants.slice(1).map(({ nom_fr, lien, telephone, email, adresse }) => ({
+    nom_fr, lien, telephone: telephone ?? '', ...(email ? { email } : {}), ...(adresse ? { adresse } : {}),
+  }));
+  if (!form.parent_nom_fr.trim()) return autres;
+  const premier = existants[0];
+  return [{
+    nom_fr: form.parent_nom_fr.trim(),
+    lien: form.parent_lien,
+    telephone: form.parent_telephone.trim(),
+    ...(premier?.email ? { email: premier.email } : {}),
+    ...(premier?.adresse ? { adresse: premier.adresse } : {}),
+  }, ...autres];
 }
 
 function formatDate(iso: string | undefined, locale: string): string {
@@ -240,8 +271,8 @@ export function ElevesPage() {
     { value: 'F', label: t('eleve.feminin') },
   ];
   const LIEN_OPTIONS = [
-    { value: 'père', label: t('eleve.pere') },
-    { value: 'mère', label: t('eleve.mere') },
+    { value: 'pere', label: t('eleve.pere') },
+    { value: 'mere', label: t('eleve.mere') },
     { value: 'tuteur', label: t('eleve.tuteur') },
   ];
   const api = useApi();
@@ -642,7 +673,7 @@ export function ElevesPage() {
       lieu_naissance: eleve.lieu_naissance ?? '',
       sexe: eleve.sexe,
       parent_nom_fr: eleve.parents[0]?.nom_fr ?? '',
-      parent_lien: eleve.parents[0]?.lien ?? '',
+      parent_lien: lienCanonique(eleve.parents[0]?.lien),
       parent_telephone: eleve.parents[0]?.telephone ?? '',
     });
     setFormErrors({});
@@ -666,12 +697,10 @@ export function ElevesPage() {
         ...(form.matricule ? { matricule: form.matricule } : {}),
         nom_fr: form.nom_fr,
         prenom_fr: form.prenom_fr,
-        date_naissance: form.date_naissance || undefined,
+        date_naissance: form.date_naissance,
         lieu_naissance: form.lieu_naissance || undefined,
         sexe: form.sexe,
-        parent: form.parent_nom_fr
-          ? { nom_fr: form.parent_nom_fr, lien: form.parent_lien, telephone: form.parent_telephone }
-          : undefined,
+        parents: parentsAEnvoyer(form, editTarget?.parents ?? []),
       };
       if (editTarget) {
         await api.put(`/api/v1/eleves/${editTarget.id}`, payload);
@@ -1149,6 +1178,7 @@ export function ElevesPage() {
               type="date"
               value={form.date_naissance}
               onChange={(e) => setField('date_naissance', e.target.value)}
+              error={formErrors.date_naissance}
             />
             <Input
               label="Lieu de naissance"
@@ -1171,6 +1201,7 @@ export function ElevesPage() {
               onChange={(e) => setField('parent_lien', e.target.value)}
               options={LIEN_OPTIONS}
               placeholder={t('eleve.choisir')}
+              error={formErrors.parent_lien}
             />
           </div>
           <Input
@@ -1179,6 +1210,7 @@ export function ElevesPage() {
             value={form.parent_telephone}
             onChange={(e) => setField('parent_telephone', e.target.value)}
             placeholder="77 000 00 00"
+            error={formErrors.parent_telephone}
           />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 8 }}>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>{t('actions.annuler')}</Button>
@@ -1282,7 +1314,7 @@ export function ElevesPage() {
                     <div key={i} style={{ borderRadius: 'var(--r-lg)', background: 'var(--paper-2)', padding: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{p.nom_fr}</span>
-                        <span style={{ padding: '1px 8px', borderRadius: 999, fontSize: 12, fontWeight: 500, background: 'var(--success-soft)', color: 'var(--success-text)', textTransform: 'capitalize' }}>{p.lien}</span>
+                        <span style={{ padding: '1px 8px', borderRadius: 999, fontSize: 12, fontWeight: 500, background: 'var(--success-soft)', color: 'var(--success-text)', textTransform: 'capitalize' }}>{lienCanonique(p.lien) ? t(`eleve.${lienCanonique(p.lien)}`) : p.lien}</span>
                       </div>
                       <div className="grid-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 24, rowGap: 8 }}>
                         <FicheRow label="Téléphone" value={p.telephone || '—'} />

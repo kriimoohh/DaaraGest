@@ -112,8 +112,7 @@ export async function modifierHandler(
     return reply.status(400).send({ error: parsed.error.errors[0].message });
   }
   try {
-    const { parents: _, ...eleveData } = parsed.data;
-    const data = await modifierEleve(id, etablissement_id, eleveData, acteurId);
+    const data = await modifierEleve(id, etablissement_id, parsed.data, acteurId);
     return reply.send(data);
   } catch (err) {
     return reply.status(404).send({ error: (err as Error).message });
