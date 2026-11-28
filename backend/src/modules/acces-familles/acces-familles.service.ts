@@ -56,3 +56,41 @@ export async function listerElevesInjoignables(etablissement_id: string): Promis
   eleves.sort((a, b) => (a.classes[0] ?? '').localeCompare(b.classes[0] ?? '') || a.nom_fr.localeCompare(b.nom_fr) || a.prenom_fr.localeCompare(b.prenom_fr));
   return { total_inscrits: inscriptions.length, eleves };
 }
+
+// ─── Comptes famille (vue du personnel) ─────────────────────────────────────
+
+export async function listerComptesFamille(etablissement_id: string) {
+  const comptes = await prisma.compteFamille.findMany({
+    where: { etablissement_id },
+    select: {
+      id: true, telephone: true, langue: true, actif: true, derniere_connexion: true, created_at: true,
+      sessions: {
+        where: { revoked_at: null, expires_at: { gt: new Date() } },
+        select: { id: true, appareil: true, created_at: true, derniere_activite: true },
+        orderBy: { derniere_activite: 'desc' },
+      },
+    },
+    orderBy: [{ derniere_connexion: { sort: 'desc', nulls: 'last' } }],
+  });
+  // Enfants de chaque numéro, en une requête.
+  const parents = comptes.length === 0 ? [] : await prisma.parent.findMany({
+    where: { telephone_norm: { in: comptes.map(c => c.telephone) }, eleve: { etablissement_id, actif: true } },
+    select: { telephone_norm: true, eleve: { select: { id: true, nom_fr: true, prenom_fr: true, matricule: true } } },
+  });
+  const parNumero = new Map<string, { id: string; nom_fr: string; prenom_fr: string; matricule: string }[]>();
+  for (const p of parents) {
+    const liste = parNumero.get(p.telephone_norm!) ?? [];
+    if (!liste.some(e => e.id === p.eleve.id)) liste.push(p.eleve);
+    parNumero.set(p.telephone_norm!, liste);
+  }
+  return comptes.map(c => ({ ...c, enfants: parNumero.get(c.telephone) ?? [] }));
+}
+
+export async function historiqueWhatsApp(etablissement_id: string, limite = 100) {
+  return prisma.messageWhatsApp.findMany({
+    where: { etablissement_id },
+    select: { id: true, telephone: true, modele: true, langue: true, expediteur: true, statut: true, erreur: true, created_at: true, updated_at: true },
+    orderBy: { created_at: 'desc' },
+    take: Math.min(Math.max(limite, 1), 500),
+  });
+}

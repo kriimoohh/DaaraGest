@@ -22,6 +22,8 @@ export const AUDIT_ACTIONS = [
   'PORTAIL_GENERATE',      // Portail parent — lien d'accès (re)généré
   'PORTAIL_REVOKE',        // Portail parent — lien d'accès révoqué
   'BULLETIN_DEVERROUILLAGE', // Bulletin — période verrouillée rouverte à la saisie
+  'FAMILLE_CODE',          // Espace famille — code de connexion donné par le secrétariat
+  'FAMILLE_ACCES',         // Espace famille — accès d'un numéro coupé/rétabli, appareil déconnecté
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -31,7 +33,7 @@ export const AUDIT_ENTITES = [
   'Eleve', 'Inscription', 'Utilisateur', 'Filiere', 'PaiementEleve',
   'PaiementPersonnel', 'Note', 'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode',
   'ProgressionEleve', 'PortailParentToken',
-  'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement',
+  'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement', 'CompteFamille',
 ] as const;
 
 // Libellés FR — servent UNIQUEMENT à composer la description stockée en base
@@ -47,6 +49,8 @@ const ACTION_LABEL_FR: Record<AuditAction, string> = {
   PORTAIL_GENERATE: 'Lien portail parent généré',
   PORTAIL_REVOKE: 'Lien portail parent révoqué',
   BULLETIN_DEVERROUILLAGE: 'Période déverrouillée',
+  FAMILLE_CODE: 'Code de connexion famille donné',
+  FAMILLE_ACCES: 'Accès famille modifié',
 };
 
 const ENTITE_LABEL_FR: Record<string, string> = {
@@ -67,6 +71,7 @@ const ENTITE_LABEL_FR: Record<string, string> = {
   Devoir: 'Devoir',
   CahierVisa: 'Cahier de texte (visa)',
   Etablissement: 'Établissement',
+  CompteFamille: 'Accès famille',
 };
 
 type Details = Record<string, unknown> | null | undefined;
@@ -104,6 +109,7 @@ export function resumeDetails(entite: string, entite_id: string, details?: Detai
   if (typeof d.nom === 'string') parts.push(d.nom);
   if (typeof d.matricule === 'string') parts.push(d.matricule);
   if (typeof d.identifiant === 'string') parts.push(d.identifiant);
+  if (typeof d.telephone === 'string') parts.push(d.telephone);
   if (typeof d.code === 'string') parts.push(d.code);
   if (typeof d.montant === 'number') parts.push(`${d.montant}`);
   // Convention de toute l'app : periode 0 = bulletin annuel, pas « trimestre 0 ».

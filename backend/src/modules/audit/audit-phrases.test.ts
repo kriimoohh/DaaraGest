@@ -77,6 +77,10 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
   });
   it('portail parent et décision de passage', () => {
     expect(construirePhrase(e('PORTAIL_GENERATE', 'PortailParentToken', 't', { nom: 'Fatou Gueye', matricule: 'M1', code: 'rotation' }), ctx()).cle).toBe('PORTAIL_GENERATE.rotation');
+    expect(construirePhrase(e('FAMILLE_CODE', 'CompteFamille', 't', { telephone: '+22177•••••67' }), ctx())).toEqual({ cle: 'FAMILLE_CODE', params: { telephone: '+22177•••••67' } });
+    expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'desactive' }), ctx()).cle).toBe('FAMILLE_ACCES.desactive');
+    expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'reactive' }), ctx()).cle).toBe('FAMILLE_ACCES.reactive');
+    expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 's', { telephone: 'x', code: 'appareil' }), ctx()).cle).toBe('FAMILLE_ACCES.appareil');
     expect(construirePhrase(e('PROGRESSION_VALIDATE', 'ProgressionEleve', 'p', { nom: 'Fatou', matricule: 'M1', code: 'admis' }), ctx()).params)
       .toMatchObject({ nom: 'Fatou', decision: 'admis' });
   });
@@ -101,7 +105,7 @@ describe('collecterReferences', () => {
 describe('Phrases ↔ traductions front', () => {
   const LOCALES = ['fr', 'ar', 'en'] as const;
   const PARAMS_CONNUS = new Set(['nom', 'matricule', 'count', 'identifiant', 'role', 'code', 'eleve', 'montant', 'type', 'recu', 'personnel', 'mois', 'annee', 'net',
-    'created', 'updated', 'matieres', 'periode', 'classe', 'matiere', 'source', 'cible', 'contenu', 'date', 'pour_le', 'du', 'au', 'decision', 'ancienne', 'nouvelle', 'filiere', 'action', 'entite', 'n']);
+    'created', 'updated', 'matieres', 'periode', 'classe', 'matiere', 'source', 'cible', 'contenu', 'date', 'pour_le', 'du', 'au', 'decision', 'ancienne', 'nouvelle', 'filiere', 'action', 'entite', 'n', 'telephone']);
   for (const l of LOCALES) {
     const phrases = JSON.parse(readFileSync(resolve(__dirname, `../../../../frontend/src/i18n/${l}/common.json`), 'utf-8')).audit.phrases as Record<string, string>;
     it(`chaque clé de phrase est traduite en ${l}`, () => {

@@ -90,7 +90,16 @@ export async function getPortailData(token: string) {
   if (!record.etablissement.actif) throw new Error('Portail indisponible — contactez l\'établissement');
   if (record.expires_at && record.expires_at < new Date()) throw new Error('Lien expiré — demandez un nouveau lien à l\'établissement');
 
-  const eleve = record.eleve;
+  return donneesEleve(record.etablissement_id, record.eleve, record.etablissement);
+}
+
+export interface EleveDonnees { id: string; nom_fr: string; prenom_fr: string; matricule: string; sexe: string }
+export interface EtablissementDonnees { nom_fr: string; logo_url: string | null; actif: boolean }
+
+// Données d'un élève telles que les voit sa famille (notes, bulletins, absences, paiements, devoirs,
+// activités). Partagé par le lien portail (par enfant) et l'espace famille (compte multi-enfants) :
+// l'appelant a déjà vérifié que la famille a le droit de voir CET élève.
+export async function donneesEleve(etablissement_id: string, eleve: EleveDonnees, etablissement: EtablissementDonnees) {
 
   // Get active inscription
   const inscription = await prisma.inscription.findFirst({
@@ -108,7 +117,7 @@ export async function getPortailData(token: string) {
   // Échelle de l'établissement + barèmes/coefficients EFFECTIFS par classe (override
   // de période prioritaire), pour normaliser les notes comme les bulletins.
   const config = await prisma.configNotes.findUnique({
-    where: { etablissement_id: record.etablissement_id },
+    where: { etablissement_id: etablissement_id },
     select: { note_max: true, nb_periodes: true, noms_periodes: true },
   });
   const noteMaxBase = Number(config?.note_max ?? DEFAULT_NOTE_MAX);
@@ -224,7 +233,7 @@ export async function getPortailData(token: string) {
   }) : [];
 
   return {
-    etablissement: record.etablissement,
+    etablissement,
     eleve: {
       id: eleve.id,
       nom_fr: eleve.nom_fr,
@@ -264,14 +273,19 @@ export async function getBulletinPdfViaToken(token: string, bulletin_id: string)
   if (!record.etablissement.actif) throw new Error('Portail indisponible — contactez l\'établissement');
   if (record.expires_at && record.expires_at < new Date()) throw new Error('Lien expiré');
 
+  return pdfBulletinEleve(record.etablissement_id, record.eleve_id, bulletin_id);
+}
+
+// PDF d'un bulletin, à condition qu'il appartienne à CET élève (sinon 404).
+export async function pdfBulletinEleve(etablissement_id: string, eleve_id: string, bulletin_id: string): Promise<{ buffer: Buffer; filename: string }> {
   const bulletin = await prisma.bulletin.findFirst({
-    where: { id: bulletin_id, eleve_id: record.eleve_id },
+    where: { id: bulletin_id, eleve_id },
     select: { id: true, periode: true, filiere: true },
   });
   if (!bulletin) throw new NotFoundError('Bulletin introuvable');
 
   const { genererPdfBulletin } = await import('../bulletins/bulletins.service');
-  const buffer = await genererPdfBulletin(bulletin.id, record.etablissement_id);
+  const buffer = await genererPdfBulletin(bulletin.id, etablissement_id);
   const filename = `bulletin-${bulletin.filiere}-P${bulletin.periode}.pdf`;
   return { buffer, filename };
 }

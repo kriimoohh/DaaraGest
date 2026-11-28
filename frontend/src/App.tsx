@@ -59,6 +59,8 @@ const MessageriePage     = lazyWithReload(() => import('./pages/Messagerie').the
 const ActivitesPage      = lazyWithReload(() => import('./pages/Activites').then(m => ({ default: m.ActivitesPage })));
 const DocumentsPage      = lazyWithReload(() => import('./pages/Documents').then(m => ({ default: m.DocumentsPage })));
 const PortailParentPage  = lazyWithReload(() => import('./pages/PortailParent').then(m => ({ default: m.PortailParentPage })));
+const FamilleConnexionPage = lazyWithReload(() => import('./pages/Famille/FamilleConnexion').then(m => ({ default: m.FamilleConnexionPage })));
+const FamilleEspacePage    = lazyWithReload(() => import('./pages/Famille/FamilleEspace').then(m => ({ default: m.FamilleEspacePage })));
 const RapportsPage       = lazyWithReload(() => import('./pages/Rapports').then(m => ({ default: m.RapportsPage })));
 const AuditPage          = lazyWithReload(() => import('./pages/Audit').then(m => ({ default: m.AuditPage })));
 const GestionPortailPage = lazyWithReload(() => import('./pages/GestionPortail').then(m => ({ default: m.GestionPortailPage })));
@@ -93,6 +95,8 @@ export default function App() {
           <Route path="/guide" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/portail/:token" element={<PortailParentPage />} />
+          <Route path="/famille/connexion" element={<FamilleConnexionPage />} />
+          <Route path="/famille" element={<FamilleEspacePage />} />
           <Route path="/scanner" element={<ScannerPage />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />

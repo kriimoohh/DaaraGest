@@ -45,7 +45,7 @@
     "domaines": "المجالات",
     "utilisateurs": "المستخدمون",
     "audit": "سجل التدقيق",
-    "liens_portail": "روابط بوابة الأولياء",
+    "liens_portail": "دخول الأسر",
     "parametres": "الإعدادات",
     "pointage": "الحضور",
     "absences": "غيابات التلاميذ",
@@ -2179,7 +2179,9 @@
       "PROGRESSION_VALIDATE": "قرار الانتقال",
       "PORTAIL_GENERATE": "إنشاء رابط الأولياء",
       "PORTAIL_REVOKE": "تعطيل رابط الأولياء",
-      "BULLETIN_DEVERROUILLAGE": "إعادة فتح الإدخال"
+      "BULLETIN_DEVERROUILLAGE": "إعادة فتح الإدخال",
+      "FAMILLE_CODE": "رمز دخول الأسرة",
+      "FAMILLE_ACCES": "تعديل دخول الأسرة"
     },
     "entites": {
       "Eleve": "تلميذ",
@@ -2198,7 +2200,8 @@
       "CahierSeance": "دفتر النصوص (حصة)",
       "Devoir": "واجب",
       "CahierVisa": "دفتر النصوص (تأشيرة)",
-      "Etablissement": "مؤسسة"
+      "Etablissement": "مؤسسة",
+      "CompteFamille": "دخول الأسرة"
     },
     "phrases": {
       "defaut": "قام بإجراء : {{action}} — {{entite}}",
@@ -2246,6 +2249,10 @@
       "PORTAIL_GENERATE": "أنشأ رابط دخول أولياء {{nom}} ({{matricule}})",
       "PORTAIL_GENERATE.rotation": "استبدل رابط دخول أولياء {{nom}} : الرابط القديم لم يعد يعمل",
       "PORTAIL_REVOKE": "عطّل رابط دخول أولياء {{nom}}",
+      "FAMILLE_CODE": "منح رمز دخول لأسرة الرقم {{telephone}}",
+      "FAMILLE_ACCES.desactive": "أوقف دخول أسرة الرقم {{telephone}}",
+      "FAMILLE_ACCES.reactive": "أعاد دخول أسرة الرقم {{telephone}}",
+      "FAMILLE_ACCES.appareil": "فصل جهازًا لأسرة الرقم {{telephone}}",
       "PROGRESSION_VALIDATE": "صادق على قرار انتقال {{nom}} : {{decision}}"
     },
     "hier": "أمس",
@@ -2719,6 +2726,68 @@
       "aucun_parent": "لا يوجد وليّ أمر",
       "numero_absent": "الرقم غير موجود",
       "numero_illisible": "الرقم غير صالح"
+    },
+    "titre": "دخول الأسر",
+    "sous_titre": "حسابات فضاء الأسرة (الدخول بالرقم ورمز واتساب)، الروابط القديمة لكل تلميذ، الأسر التي ليس لها رقم صالح، والرسائل المرسلة.",
+    "onglet_comptes": "حسابات الأسر",
+    "onglet_messages": "رسائل واتساب",
+    "rechercher_compte": "رقم أو تلميذ…",
+    "donner_code": "منح رمز دخول",
+    "numero": "الرقم",
+    "enfants": "الأبناء",
+    "derniere_connexion": "آخر دخول",
+    "appareils": "الأجهزة",
+    "aucun_compte": "لم تدخل أيّ أسرة بعد",
+    "coupe": "الدخول موقوف",
+    "deconnecter": "فصل",
+    "couper": "إيقاف الدخول",
+    "retablir": "إعادة الدخول",
+    "acces_retabli": "تمت إعادة الدخول",
+    "acces_coupe": "تم إيقاف الدخول: فُصلت جميع الأجهزة",
+    "appareil_deconnecte": "تم فصل الجهاز",
+    "code_pour": "الرمز للرقم {{tel}} ({{enfants}}):",
+    "code_validite": "صالح لمدة 10 دقائق ولمرة واحدة. يُدخله وليّ الأمر في صفحة «فضاء الأسرة». لن يُعرض هذا الرمز مرة أخرى.",
+    "code_aide": "لوليّ أمر لا يملك واتساب: تحقّقوا من هويته ثم أملوا عليه الرمز. يجب أن يكون الرقم مسجّلًا في بطاقة تلميذ مسجّل.",
+    "generer_code": "إنشاء الرمز",
+    "couper_message": "لن يتمكّن الرقم {{tel}} من الدخول إلى فضاء الأسرة وستُفصل أجهزته. يمكنكم إعادة الدخول لاحقًا.",
+    "date": "التاريخ",
+    "message": "الرسالة",
+    "aucun_message": "لم تُرسل أيّ رسالة",
+    "modeles": {
+      "code_connexion": "رمز الدخول"
+    },
+    "statuts": {
+      "en_attente": "قيد الانتظار",
+      "envoye": "أُرسلت",
+      "remis": "وصلت",
+      "lu": "قُرئت",
+      "echec": "فشل"
     }
+  },
+  "famille": {
+    "titre_connexion": "فضاء الأسرة",
+    "sous_titre_connexion": "تابعوا تمدرس أبنائكم: النقاط، الغيابات، الواجبات، المدفوعات.",
+    "telephone": "رقم هاتفكم",
+    "telephone_aide": "الرقم الذي قدّمتموه للمدرسة عند التسجيل.",
+    "err_champs": "اختاروا مدرستكم وأدخلوا رقمكم.",
+    "envoi": "جارٍ الإرسال…",
+    "recevoir_code": "استلام الرمز",
+    "deja_code": "لديّ رمز",
+    "code_envoye": "إذا كان هذا الرقم مسجّلًا في بطاقة ابنكم، فستتلقّون رمزًا على واتساب. لم يصلكم شيء بعد بضع دقائق؟ اطلبوا رمزًا من كتابة المدرسة.",
+    "code": "رمز من 6 أرقام",
+    "verification": "جارٍ التحقّق…",
+    "se_connecter": "الدخول",
+    "changer_numero": "تغيير الرقم",
+    "renvoyer": "إعادة إرسال الرمز",
+    "sans_whatsapp": "لا تملكون واتساب؟ يمكن لكتابة المدرسة أن تمنحكم رمزًا.",
+    "choisir_enfant": "اختيار الابن",
+    "appareils": "الأجهزة المتصلة",
+    "deconnexion": "الخروج",
+    "appareil_inconnu": "جهاز",
+    "cet_appareil": "هذا الجهاز",
+    "depuis": "متصل منذ",
+    "deconnecter_appareil": "فصل",
+    "aucun_enfant": "لا يوجد تلميذ مسجّل هذه السنة مرتبط برقمكم. اتصلوا بكتابة المدرسة.",
+    "code_pour": "الرمز للرقم {{tel}}"
   }
 }

@@ -47,6 +47,7 @@ import { tarifsRoutes } from './modules/tarifs/tarifs.routes';
 import { mentionsRoutes } from './modules/mentions/mentions.routes';
 import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes';
 import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.routes';
+import { familleRoutes } from './modules/famille/famille.routes';
 
 // La validation des variables d'environnement (JWT_SECRET, QR_SECRET, etc.)
 // est faite au boot dans config/env.ts via Zod. On en récupère les valeurs.
@@ -124,8 +125,11 @@ async function build() {
     max: 1000,
     timeWindow: '15 minutes',
     keyGenerator: (req) => {
+      // Session du personnel OU de l'espace famille : les parents partagent souvent une même IP
+      // (opérateur mobile, wifi de l'école), le quota doit être par session.
       const token =
         req.cookies?.daaragest_token ||
+        req.cookies?.daaragest_famille ||
         (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
       return token
         ? `u:${crypto.createHash('sha256').update(token).digest('hex').slice(0, 16)}`
@@ -221,6 +225,7 @@ async function build() {
       await api.register(plateformeRoutes,  { prefix: '/plateforme' });
       await api.register(whatsappRoutes,    { prefix: '/whatsapp' });
       await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
+      await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }
   );

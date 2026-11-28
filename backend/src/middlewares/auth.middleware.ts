@@ -17,6 +17,10 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   } catch {
     return reply.status(401).send({ error: 'Non authentifié' });
   }
+  // Jeton de l'espace famille (parent) : jamais accepté sur les routes du personnel.
+  if ((request.user as { typ?: unknown } | undefined)?.typ === 'famille') {
+    return reply.status(401).send({ error: 'Non authentifié' });
+  }
   const parsed = jwtPayloadSchema.safeParse(request.user);
   if (!parsed.success) {
     return reply.status(401).send({ error: 'Token invalide' });
