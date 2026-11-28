@@ -28,7 +28,11 @@ const eleveBaseSchema = z.object({
   matricule: z.string().optional(),
   nom_fr: z.string().min(1),
   prenom_fr: z.string().min(1),
-  date_naissance: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  // Obligatoire (colonne non nulle, imprimée sur les bulletins) : messages lisibles plutôt que « Required ».
+  date_naissance: z
+    .string({ required_error: 'La date de naissance est requise' })
+    .min(1, 'La date de naissance est requise')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date de naissance invalide (format AAAA-MM-JJ)'),
   lieu_naissance: z.string().optional(),
   sexe: z.enum(['M', 'F']),
   photo_url: photoUrlSchema,

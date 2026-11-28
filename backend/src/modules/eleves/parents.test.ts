@@ -44,3 +44,25 @@ describe('eleveSchema — parents', () => {
     expect(eleveSchema.safeParse({ ...base, parents: [{ nom_fr: 'X', lien: 'voisin', telephone: '77' }] }).success).toBe(false);
   });
 });
+
+describe('eleveSchema — date de naissance', () => {
+  // Le formulaire ne l'exigeait pas : l'API répondait par un message technique en anglais (« Required »).
+  const sansDate = { nom_fr: 'Diop', prenom_fr: 'Awa', sexe: 'F' as const };
+  const erreur = (v: unknown) => {
+    const r = eleveSchema.safeParse(v);
+    return r.success ? null : r.error.errors[0].message;
+  };
+
+  it('absente ou vide → message clair en français', () => {
+    expect(erreur(sansDate)).toBe('La date de naissance est requise');
+    expect(erreur({ ...sansDate, date_naissance: '' })).toBe('La date de naissance est requise');
+  });
+
+  it('mal formée → message clair en français', () => {
+    expect(erreur({ ...sansDate, date_naissance: '15/03/2016' })).toBe('Date de naissance invalide (format AAAA-MM-JJ)');
+  });
+
+  it('valide → acceptée', () => {
+    expect(erreur({ ...sansDate, date_naissance: '2016-03-15' })).toBeNull();
+  });
+});

@@ -133,6 +133,7 @@ function validate(form: EleveFormData, isEdit: boolean, t: (key: string) => stri
   if (!form.nom_fr.trim()) errors.nom_fr = t('eleve.err_nom_req');
   if (!form.prenom_fr.trim()) errors.prenom_fr = t('eleve.err_prenom_req');
   if (!form.sexe) errors.sexe = t('eleve.err_sexe_req');
+  if (!form.date_naissance) errors.date_naissance = t('eleve.err_date_naissance_req');
   // Un parent nommé doit avoir son lien et son téléphone : c'est ce numéro qui servira à joindre la famille.
   if (form.parent_nom_fr.trim()) {
     if (!form.parent_lien) errors.parent_lien = t('eleve.err_parent_lien_req');
@@ -696,7 +697,7 @@ export function ElevesPage() {
         ...(form.matricule ? { matricule: form.matricule } : {}),
         nom_fr: form.nom_fr,
         prenom_fr: form.prenom_fr,
-        date_naissance: form.date_naissance || undefined,
+        date_naissance: form.date_naissance,
         lieu_naissance: form.lieu_naissance || undefined,
         sexe: form.sexe,
         parents: parentsAEnvoyer(form, editTarget?.parents ?? []),
@@ -1177,6 +1178,7 @@ export function ElevesPage() {
               type="date"
               value={form.date_naissance}
               onChange={(e) => setField('date_naissance', e.target.value)}
+              error={formErrors.date_naissance}
             />
             <Input
               label="Lieu de naissance"

@@ -290,6 +290,7 @@
     "err_parent_tel_req": "رقم هاتف ولي الأمر مطلوب",
     "err_prenom_req": "اللقب (بالفرنسية) مطلوب",
     "err_sexe_req": "الجنس مطلوب",
+    "err_date_naissance_req": "تاريخ الميلاد مطلوب",
     "bulk_desactives": "تم تعطيل {{count}} تلميذ(ة)",
     "bulk_supprimes": "تم حذف {{count}} تلميذ(ة) نهائياً",
     "bulk_inscrits": "تم تسجيل {{count}} تلميذ(ة) بنجاح",

@@ -358,6 +358,7 @@
     "err_parent_tel_req": "The parent's phone number is required",
     "err_prenom_req": "The first name (FR) is required",
     "err_sexe_req": "The gender is required",
+    "err_date_naissance_req": "The date of birth is required",
     "bulk_desactives": "{{count}} student(s) deactivated",
     "bulk_supprimes": "{{count}} student(s) permanently deleted",
     "bulk_inscrits": "{{count}} student(s) enrolled successfully",
