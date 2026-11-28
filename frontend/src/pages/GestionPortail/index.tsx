@@ -7,6 +7,8 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { Segmented } from '../../components/ui/Segmented';
+import { FamillesInjoignables } from './FamillesInjoignables';
 
 interface TokenLien {
   id: string;
@@ -38,6 +40,8 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
+  const [onglet, setOnglet] = useState<'liens' | 'injoignables'>('liens');
+  const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
 
   const charger = () => {
     setLoading(true);
@@ -90,6 +94,22 @@ export function GestionPortailPage() {
         subtitle={t('gestion_portail.sous_titre', 'Liens d’accès sans compte aux notes et bulletins. Régénérez un lien qui a fuité (l’ancien cesse aussitôt de fonctionner) ou révoquez-le.')}
       />
 
+      <div style={{ marginBottom: 16 }}>
+        <Segmented
+          variant="outline"
+          ariaLabel={t('acces_familles.onglets', 'Vue')}
+          value={onglet}
+          onChange={v => setOnglet(v as 'liens' | 'injoignables')}
+          options={[
+            { value: 'liens', label: t('acces_familles.onglet_liens', 'Liens par enfant') },
+            { value: 'injoignables', label: nbInjoignables === null
+              ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
+              : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
+          ]}
+        />
+      </div>
+
+      {onglet === 'injoignables' ? <FamillesInjoignables onTotal={setNbInjoignables} /> : (<>
       <div className="card card-pad" style={{ marginBottom: 16, maxWidth: 360 }}>
         <SearchInput value={recherche} onChange={setRecherche} placeholder={t('gestion_portail.rechercher', 'Rechercher un élève…')} />
       </div>
@@ -148,6 +168,7 @@ export function GestionPortailPage() {
           </table>
         </div>
       </div>
+      </>)}
 
       <ConfirmModal
         isOpen={!!confirmRevoke}

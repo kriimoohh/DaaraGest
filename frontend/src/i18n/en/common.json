@@ -2704,5 +2704,21 @@
         "The school code (School tab) is used by all staff to sign in: warn the team before changing it."
       ]
     }
+  },
+  "acces_familles": {
+    "onglets": "View",
+    "onglet_liens": "Links per student",
+    "onglet_injoignables": "Unreachable families",
+    "resume": "{{n}} of {{total}} enrolled students have no usable parent phone number. Complete their record so the family can sign in and receive WhatsApp messages.",
+    "classe": "Class",
+    "probleme": "Issue",
+    "parents": "Registered parents",
+    "aucun": "Every family can be reached",
+    "corriger": "Fix the record",
+    "raisons": {
+      "aucun_parent": "No parent",
+      "numero_absent": "Missing number",
+      "numero_illisible": "Unreadable number"
+    }
   }
 }

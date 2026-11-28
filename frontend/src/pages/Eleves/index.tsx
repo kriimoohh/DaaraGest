@@ -283,7 +283,8 @@ export function ElevesPage() {
   const [eleves, setEleves] = useState<Eleve[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  // ?q=… pré-remplit la recherche (lien « Corriger » depuis la liste des familles injoignables).
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -66,6 +66,11 @@ model Etablissement {
   fonctions             Fonction[]
   mentions              Mention[]
   filieres              Filiere[]
+  comptes_famille       CompteFamille[]
+  codes_famille         CodeConnexionFamille[]
+  sessions_famille      SessionFamille[]
+  config_whatsapp       ConfigWhatsApp?
+  messages_whatsapp     MessageWhatsApp[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -560,6 +565,7 @@ model PersonnelMatiereClasse {
   classe         Classe        @relation(fields: [classe_id], references: [id])
   matiere        Matiere       @relation(fields: [matiere_id], references: [id])
   annee_scolaire AnneeScolaire @relation(fields: [annee_scolaire_id], references: [id])
+
   @@index([personnel_id])
   @@index([classe_id])
 }
@@ -598,15 +604,20 @@ model Eleve {
 }
 
 model Parent {
-  id        String  @id @default(uuid())
-  eleve_id  String
-  nom_fr    String
-  lien      String
-  telephone String
-  email     String?
-  adresse   String?
+  id             String  @id @default(uuid())
+  eleve_id       String
+  nom_fr         String
+  lien           String
+  telephone      String
+  // Forme canonique E.164 (+221XXXXXXXXX) calculée à chaque écriture (utils/telephone.ts) ; null =
+  // numéro absent ou illisible. Sert à reconnaître une famille et à la joindre sur WhatsApp.
+  telephone_norm String?
+  email          String?
+  adresse        String?
 
   eleve Eleve @relation(fields: [eleve_id], references: [id])
+
+  @@index([telephone_norm])
 }
 
 model Inscription {
@@ -622,6 +633,7 @@ model Inscription {
   paiements      PaiementEleve[]
   // Rattachement classe↔filière (remplace classe_fr_id/classe_ar_id, retirés en Phase 2d).
   classes        InscriptionClasse[]
+
   @@index([eleve_id])
   @@index([annee_scolaire_id, statut])
 }
@@ -1307,4 +1319,98 @@ model CahierVisa {
   signataire     Utilisateur   @relation("CahierVisas", fields: [vise_par], references: [id])
 
   @@index([classe_id, annee_scolaire_id, du, au])
+}
+
+// ─── Espace famille (lot A) ─────────────────────────────────────────────────
+// Compte d'un parent dans UNE école, identifié par son numéro (E.164). Ses enfants = élèves dont une
+// fiche Parent porte ce numéro (Parent.telephone_norm) et qui sont inscrits dans l'école. Distinct des
+// comptes du personnel (Utilisateur) : sessions et routes séparées.
+model CompteFamille {
+  id                 String    @id @default(uuid())
+  etablissement_id   String
+  telephone          String
+  langue             String    @default("fr") // fr | ar | en
+  actif              Boolean   @default(true)
+  derniere_connexion DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  etablissement Etablissement     @relation(fields: [etablissement_id], references: [id])
+  sessions      SessionFamille[]
+  messages      MessageWhatsApp[]
+
+  @@unique([etablissement_id, telephone])
+}
+
+// Code de connexion à 6 chiffres (haché), à usage unique, valable 10 minutes, 5 essais au plus.
+model CodeConnexionFamille {
+  id               String    @id @default(uuid())
+  etablissement_id String
+  telephone        String
+  code_hash        String
+  origine          String // whatsapp | secretariat
+  expires_at       DateTime
+  tentatives       Int       @default(0)
+  utilise_at       DateTime?
+  cree_par         String? // Utilisateur.id quand le code est donné par le secrétariat
+  created_at       DateTime  @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+
+  @@index([etablissement_id, telephone, created_at])
+}
+
+// Appareil connecté d'une famille (jeton de renouvellement haché, 180 jours glissants).
+model SessionFamille {
+  id                String    @id @default(uuid())
+  etablissement_id  String
+  compte_famille_id String
+  refresh_hash      String    @unique
+  appareil          String?
+  expires_at        DateTime
+  derniere_activite DateTime  @default(now())
+  revoked_at        DateTime?
+  created_at        DateTime  @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  compte        CompteFamille @relation(fields: [compte_famille_id], references: [id], onDelete: Cascade)
+
+  @@index([compte_famille_id])
+}
+
+// Numéro WhatsApp PROPRE d'une école (facultatif) ; à défaut, le numéro de la plateforme (variables
+// d'environnement) est utilisé. Secrets chiffrés (utils/chiffrement.ts), jamais renvoyés par l'API.
+model ConfigWhatsApp {
+  id                 String   @id @default(uuid())
+  etablissement_id   String   @unique
+  phone_number_id    String
+  token_chiffre      String
+  app_secret_chiffre String? // secret de l'application Meta de l'école (signature du webhook)
+  actif              Boolean  @default(false)
+  updated_by         String?
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+}
+
+// Historique des messages WhatsApp (jamais le contenu d'un code). Statut mis à jour par le webhook Meta.
+model MessageWhatsApp {
+  id                String   @id @default(uuid())
+  etablissement_id  String
+  compte_famille_id String?
+  telephone         String
+  modele            String
+  langue            String
+  expediteur        String // plateforme | ecole
+  statut            String   @default("en_attente") // en_attente | envoye | remis | lu | echec
+  erreur            String?
+  meta_message_id   String?  @unique
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  etablissement Etablissement  @relation(fields: [etablissement_id], references: [id])
+  compte        CompteFamille? @relation(fields: [compte_famille_id], references: [id], onDelete: SetNull)
+
+  @@index([etablissement_id, created_at])
 }

@@ -45,6 +45,8 @@ import { plateformeRoutes } from './modules/plateforme/plateforme.routes';
 import { fonctionsRoutes } from './modules/fonctions/fonctions.routes';
 import { tarifsRoutes } from './modules/tarifs/tarifs.routes';
 import { mentionsRoutes } from './modules/mentions/mentions.routes';
+import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes';
+import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.routes';
 
 // La validation des variables d'environnement (JWT_SECRET, QR_SECRET, etc.)
 // est faite au boot dans config/env.ts via Zod. On en récupère les valeurs.
@@ -217,6 +219,8 @@ async function build() {
       await api.register(bibliothequeRoutes,{ prefix: '/bibliotheque' });
       await api.register(cahierRoutes,      { prefix: '/cahier' });
       await api.register(plateformeRoutes,  { prefix: '/plateforme' });
+      await api.register(whatsappRoutes,    { prefix: '/whatsapp' });
+      await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
     },
     { prefix: '/api/v1' }
   );
