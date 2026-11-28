@@ -990,6 +990,8 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   .page-actions > div { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0; }
   .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl { min-width: 600px; }
+  /* Tableaux courts (portail parent, espace famille) : tenir dans l'écran du téléphone. */
+  .tbl.tbl-compact { min-width: 0; }
   .tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
   .tab { white-space: nowrap; flex-shrink: 0; }
   .modal { max-width: none !important; max-height: none !important; width: calc(100vw - 48px) !important; }

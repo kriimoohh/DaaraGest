@@ -25,7 +25,7 @@
     "domaines": "Domains",
     "utilisateurs": "Users",
     "audit": "Audit log",
-    "liens_portail": "Parent portal links",
+    "liens_portail": "Family access",
     "parametres": "Settings",
     "pointage": "Attendance",
     "absences": "Student absences",
@@ -2179,7 +2179,9 @@
       "PROGRESSION_VALIDATE": "Promotion decision",
       "PORTAIL_GENERATE": "Parent link created",
       "PORTAIL_REVOKE": "Parent link disabled",
-      "BULLETIN_DEVERROUILLAGE": "Entry reopened"
+      "BULLETIN_DEVERROUILLAGE": "Entry reopened",
+      "FAMILLE_CODE": "Family code given",
+      "FAMILLE_ACCES": "Family access changed"
     },
     "entites": {
       "Eleve": "Student",
@@ -2198,7 +2200,8 @@
       "CahierSeance": "Class log (session)",
       "Devoir": "Homework",
       "CahierVisa": "Class log (sign-off)",
-      "Etablissement": "School"
+      "Etablissement": "School",
+      "CompteFamille": "Family access"
     },
     "phrases": {
       "defaut": "performed an action: {{action}} — {{entite}}",
@@ -2246,6 +2249,10 @@
       "PORTAIL_GENERATE": "created the parent access link of {{nom}} ({{matricule}})",
       "PORTAIL_GENERATE.rotation": "replaced the parent access link of {{nom}}: the old link no longer works",
       "PORTAIL_REVOKE": "disabled the parent access link of {{nom}}",
+      "FAMILLE_CODE": "gave a sign-in code to the family of {{telephone}}",
+      "FAMILLE_ACCES.desactive": "turned off family access for {{telephone}}",
+      "FAMILLE_ACCES.reactive": "restored family access for {{telephone}}",
+      "FAMILLE_ACCES.appareil": "signed out a device of the family of {{telephone}}",
       "PROGRESSION_VALIDATE": "confirmed the promotion decision for {{nom}}: {{decision}}"
     },
     "hier": "Yesterday",
@@ -2719,6 +2726,68 @@
       "aucun_parent": "No parent",
       "numero_absent": "Missing number",
       "numero_illisible": "Unreadable number"
+    },
+    "titre": "Family access",
+    "sous_titre": "Family space accounts (sign-in with number and WhatsApp code), old links per student, families without a usable number, and messages sent.",
+    "onglet_comptes": "Family accounts",
+    "onglet_messages": "WhatsApp messages",
+    "rechercher_compte": "Number or student…",
+    "donner_code": "Give a sign-in code",
+    "numero": "Number",
+    "enfants": "Children",
+    "derniere_connexion": "Last sign-in",
+    "appareils": "Devices",
+    "aucun_compte": "No family has signed in yet",
+    "coupe": "Access turned off",
+    "deconnecter": "Sign out",
+    "couper": "Turn off access",
+    "retablir": "Restore",
+    "acces_retabli": "Access restored",
+    "acces_coupe": "Access turned off: all devices are signed out",
+    "appareil_deconnecte": "Device signed out",
+    "code_pour": "Code for {{tel}} ({{enfants}}):",
+    "code_validite": "Valid for 10 minutes, once. The parent enters it on the “Family space” page. This code will not be shown again.",
+    "code_aide": "For a parent without WhatsApp: check their identity, then read them the code. The number must be on the record of an enrolled student.",
+    "generer_code": "Generate the code",
+    "couper_message": "The number {{tel}} will no longer be able to sign in to the family space and its devices will be signed out. You can restore access later.",
+    "date": "Date",
+    "message": "Message",
+    "aucun_message": "No message sent",
+    "modeles": {
+      "code_connexion": "Sign-in code"
+    },
+    "statuts": {
+      "en_attente": "Pending",
+      "envoye": "Sent",
+      "remis": "Delivered",
+      "lu": "Read",
+      "echec": "Failed"
     }
+  },
+  "famille": {
+    "titre_connexion": "Family space",
+    "sous_titre_connexion": "Follow your children’s schooling: grades, absences, homework, payments.",
+    "telephone": "Your phone number",
+    "telephone_aide": "The number you gave the school at enrolment.",
+    "err_champs": "Choose your school and enter your number.",
+    "envoi": "Sending…",
+    "recevoir_code": "Get my code",
+    "deja_code": "I already have a code",
+    "code_envoye": "If this number is on your child’s record, you will receive a code on WhatsApp. Nothing after a few minutes? Ask the school office for a code.",
+    "code": "6-digit code",
+    "verification": "Checking…",
+    "se_connecter": "Sign in",
+    "changer_numero": "Change number",
+    "renvoyer": "Send a new code",
+    "sans_whatsapp": "No WhatsApp? The school office can give you a code.",
+    "choisir_enfant": "Choose a child",
+    "appareils": "Signed-in devices",
+    "deconnexion": "Sign out",
+    "appareil_inconnu": "Device",
+    "cet_appareil": "this device",
+    "depuis": "Signed in on",
+    "deconnecter_appareil": "Sign out",
+    "aucun_enfant": "No student enrolled this year is linked to your number. Please contact the school office.",
+    "code_pour": "Code for {{tel}}"
   }
 }

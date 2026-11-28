@@ -1,0 +1,158 @@
+import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import prisma from '../../config/database';
+import { env, isProd } from '../../config/env';
+import { donneesEleve, pdfBulletinEleve } from '../portail-parent/portail-parent.service';
+import {
+  ACCES_DUREE, SESSION_DUREE_MS, AccesFamilleError, SessionOuverte,
+  demanderCode, verifierCode, renouvelerSession, fermerSessionParRefresh,
+  enfantsDuNumero, sessionsDuCompte, revoquerSession,
+} from './famille.service';
+import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonFamille } from './famille.middleware';
+
+// Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
+const CHEMIN = '/api/v1/famille';
+
+const MESSAGE_CODE = 'Si ce numéro figure sur la fiche d\'un élève de l\'école, un code vous a été envoyé sur WhatsApp. Rien reçu après quelques minutes ? Demandez un code au secrétariat.';
+
+const demandeSchema = z.object({ ecole: z.string().trim().min(1).max(20), telephone: z.string().trim().min(6).max(30) });
+const verifSchema = demandeSchema.extend({ code: z.string().trim().min(6).max(10) });
+const profilSchema = z.object({ langue: z.enum(['fr', 'ar', 'en']) });
+
+function cookie(maxAgeS: number) {
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? ('none' as const) : ('lax' as const),
+    domain: isProd ? env.COOKIE_DOMAIN : undefined,
+    path: CHEMIN,
+    maxAge: maxAgeS,
+    signed: false,
+  };
+}
+
+function resumeAppareil(ua: string | undefined): string | undefined {
+  if (!ua) return undefined;
+  const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iOS/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Appareil';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Navigateur';
+  return `${os} · ${nav}`;
+}
+
+async function poserSession(reply: FastifyReply, s: SessionOuverte) {
+  const jeton: JetonFamille = { typ: 'famille', cf: s.compte.id, etab: s.compte.etablissement_id, tel: s.compte.telephone, sid: s.session_id };
+  const acces = await reply.jwtSign(jeton, { expiresIn: ACCES_DUREE });
+  reply.setCookie(COOKIE_ACCES_FAMILLE, acces, cookie(60 * 60));
+  reply.setCookie(COOKIE_REFRESH_FAMILLE, s.refresh, cookie(Math.floor(SESSION_DUREE_MS / 1000)));
+}
+
+function effacerSession(reply: FastifyReply) {
+  reply.clearCookie(COOKIE_ACCES_FAMILLE, { path: CHEMIN, domain: isProd ? env.COOKIE_DOMAIN : undefined });
+  reply.clearCookie(COOKIE_REFRESH_FAMILLE, { path: CHEMIN, domain: isProd ? env.COOKIE_DOMAIN : undefined });
+}
+
+async function profil(f: JetonFamille) {
+  const [etablissement, compte, enfants] = await Promise.all([
+    prisma.etablissement.findUnique({ where: { id: f.etab }, select: { nom_fr: true, code: true, logo_url: true } }),
+    prisma.compteFamille.findUnique({ where: { id: f.cf }, select: { langue: true } }),
+    enfantsDuNumero(f.etab, f.tel),
+  ]);
+  return { etablissement, compte: { telephone: f.tel, langue: compte?.langue ?? 'fr' }, enfants };
+}
+
+function erreur(reply: FastifyReply, e: unknown) {
+  if (e instanceof AccesFamilleError) return reply.status(e.statusCode).send({ error: e.message });
+  throw e;
+}
+
+export async function familleRoutes(fastify: FastifyInstance) {
+  // ── Connexion (public) ────────────────────────────────────────────────────
+  fastify.post('/code', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const p = demandeSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'École et numéro de téléphone requis' });
+    const r = await demanderCode(p.data.ecole, p.data.telephone);
+    request.log.info({ famille_code: { envoye: r.envoye, raison: r.raison } }, 'famille : demande de code');
+    // Même réponse dans tous les cas : on ne révèle pas si un numéro est connu de l'école.
+    return reply.send({ message: MESSAGE_CODE });
+  });
+
+  fastify.post('/verifier', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const p = verifSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'École, numéro et code requis' });
+    try {
+      const s = await verifierCode(p.data.ecole, p.data.telephone, p.data.code, resumeAppareil(request.headers['user-agent']));
+      await poserSession(reply, s);
+      return reply.send(await profil({ typ: 'famille', cf: s.compte.id, etab: s.compte.etablissement_id, tel: s.compte.telephone, sid: s.session_id }));
+    } catch (e) { return erreur(reply, e); }
+  });
+
+  fastify.post('/renouveler', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const refresh = request.cookies?.[COOKIE_REFRESH_FAMILLE];
+    if (!refresh) return reply.status(401).send({ error: 'Non connecté' });
+    try {
+      await poserSession(reply, await renouvelerSession(refresh));
+      return reply.send({ ok: true });
+    } catch (e) {
+      effacerSession(reply);
+      return erreur(reply, e);
+    }
+  });
+
+  fastify.post('/deconnexion', async (request, reply) => {
+    const refresh = request.cookies?.[COOKIE_REFRESH_FAMILLE];
+    if (refresh) await fermerSessionParRefresh(refresh);
+    effacerSession(reply);
+    return reply.send({ ok: true });
+  });
+
+  // ── Espace connecté ───────────────────────────────────────────────────────
+  const connecte = { preHandler: [familleMiddleware] };
+  const f = (r: FastifyRequest) => r.famille as JetonFamille;
+
+  fastify.get('/moi', connecte, async (request) => profil(f(request)));
+
+  fastify.patch('/moi', connecte, async (request, reply) => {
+    const p = profilSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Langue invalide' });
+    await prisma.compteFamille.update({ where: { id: f(request).cf }, data: { langue: p.data.langue } });
+    return reply.send({ ok: true });
+  });
+
+  // Un parent ne voit QUE les enfants rattachés à son numéro dans son école (sinon 404).
+  async function enfantAutorise(request: FastifyRequest, eleve_id: string) {
+    const j = f(request);
+    return (await enfantsDuNumero(j.etab, j.tel)).some(e => e.id === eleve_id);
+  }
+
+  fastify.get('/enfants/:eleve_id', connecte, async (request, reply) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    const j = f(request);
+    const [eleve, etablissement] = await Promise.all([
+      prisma.eleve.findUniqueOrThrow({ where: { id: eleve_id }, select: { id: true, nom_fr: true, prenom_fr: true, matricule: true, sexe: true } }),
+      prisma.etablissement.findUniqueOrThrow({ where: { id: j.etab }, select: { nom_fr: true, logo_url: true, actif: true } }),
+    ]);
+    return donneesEleve(j.etab, eleve, etablissement);
+  });
+
+  fastify.get('/enfants/:eleve_id/bulletins/:bulletin_id/pdf', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { eleve_id, bulletin_id } = request.params as { eleve_id: string; bulletin_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try {
+      const { buffer, filename } = await pdfBulletinEleve(f(request).etab, eleve_id, bulletin_id);
+      return reply.header('Content-Type', 'application/pdf').header('Content-Disposition', `inline; filename="${filename}"`).send(buffer);
+    } catch {
+      return reply.status(404).send({ error: 'Bulletin introuvable' });
+    }
+  });
+
+  fastify.get('/sessions', connecte, async (request) => {
+    const j = f(request);
+    return (await sessionsDuCompte(j.cf)).map(s => ({ ...s, courante: s.id === j.sid }));
+  });
+
+  fastify.delete('/sessions/:id', connecte, async (request, reply) => {
+    const j = f(request);
+    const ok = await revoquerSession(j.etab, (request.params as { id: string }).id, j.cf);
+    return ok ? reply.send({ ok: true }) : reply.status(404).send({ error: 'Appareil introuvable' });
+  });
+}

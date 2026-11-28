@@ -45,7 +45,7 @@
     "domaines": "Domaines",
     "utilisateurs": "Utilisateurs",
     "audit": "Journal d'audit",
-    "liens_portail": "Liens portail parent",
+    "liens_portail": "Accès des familles",
     "parametres": "Paramètres",
     "pointage": "Pointage",
     "absences": "Absences élèves",
@@ -2179,7 +2179,9 @@
       "PROGRESSION_VALIDATE": "Décision de passage",
       "PORTAIL_GENERATE": "Lien parents créé",
       "PORTAIL_REVOKE": "Lien parents désactivé",
-      "BULLETIN_DEVERROUILLAGE": "Saisie rouverte"
+      "BULLETIN_DEVERROUILLAGE": "Saisie rouverte",
+      "FAMILLE_CODE": "Code famille donné",
+      "FAMILLE_ACCES": "Accès famille modifié"
     },
     "entites": {
       "Eleve": "Élève",
@@ -2198,7 +2200,8 @@
       "CahierSeance": "Cahier de texte (séance)",
       "Devoir": "Devoir",
       "CahierVisa": "Cahier de texte (visa)",
-      "Etablissement": "Établissement"
+      "Etablissement": "Établissement",
+      "CompteFamille": "Accès famille"
     },
     "phrases": {
       "defaut": "a effectué une action : {{action}} — {{entite}}",
@@ -2246,6 +2249,10 @@
       "PORTAIL_GENERATE": "a créé le lien d'accès des parents de {{nom}} ({{matricule}})",
       "PORTAIL_GENERATE.rotation": "a remplacé le lien d'accès des parents de {{nom}} : l'ancien lien ne fonctionne plus",
       "PORTAIL_REVOKE": "a désactivé le lien d'accès des parents de {{nom}}",
+      "FAMILLE_CODE": "a donné un code de connexion à la famille du {{telephone}}",
+      "FAMILLE_ACCES.desactive": "a coupé l'accès famille du {{telephone}}",
+      "FAMILLE_ACCES.reactive": "a rétabli l'accès famille du {{telephone}}",
+      "FAMILLE_ACCES.appareil": "a déconnecté un appareil de la famille du {{telephone}}",
       "PROGRESSION_VALIDATE": "a validé la décision de passage de {{nom}} : {{decision}}"
     },
     "hier": "Hier",
@@ -2719,6 +2726,68 @@
       "aucun_parent": "Aucun parent",
       "numero_absent": "Numéro manquant",
       "numero_illisible": "Numéro illisible"
+    },
+    "titre": "Accès des familles",
+    "sous_titre": "Comptes de l’espace famille (connexion par numéro et code WhatsApp), anciens liens par enfant, familles sans numéro utilisable et messages envoyés.",
+    "onglet_comptes": "Comptes famille",
+    "onglet_messages": "Messages WhatsApp",
+    "rechercher_compte": "Numéro ou élève…",
+    "donner_code": "Donner un code de connexion",
+    "numero": "Numéro",
+    "enfants": "Enfants",
+    "derniere_connexion": "Dernière connexion",
+    "appareils": "Appareils",
+    "aucun_compte": "Aucune famille ne s’est encore connectée",
+    "coupe": "Accès coupé",
+    "deconnecter": "Déconnecter",
+    "couper": "Couper l’accès",
+    "retablir": "Rétablir",
+    "acces_retabli": "Accès rétabli",
+    "acces_coupe": "Accès coupé : tous les appareils sont déconnectés",
+    "appareil_deconnecte": "Appareil déconnecté",
+    "code_pour": "Code pour {{tel}} ({{enfants}}) :",
+    "code_validite": "Valable 10 minutes, une seule fois. Le parent le saisit sur la page « Espace famille ». Ce code ne sera plus affiché.",
+    "code_aide": "Pour un parent sans WhatsApp : vérifiez son identité, puis dictez-lui le code. Le numéro doit figurer sur la fiche d’un élève inscrit.",
+    "generer_code": "Générer le code",
+    "couper_message": "Le numéro {{tel}} ne pourra plus se connecter à l’espace famille et ses appareils seront déconnectés. Vous pourrez rétablir l’accès.",
+    "date": "Date",
+    "message": "Message",
+    "aucun_message": "Aucun message envoyé",
+    "modeles": {
+      "code_connexion": "Code de connexion"
+    },
+    "statuts": {
+      "en_attente": "En attente",
+      "envoye": "Envoyé",
+      "remis": "Remis",
+      "lu": "Lu",
+      "echec": "Échec"
     }
+  },
+  "famille": {
+    "titre_connexion": "Espace famille",
+    "sous_titre_connexion": "Suivez la scolarité de vos enfants : notes, absences, devoirs, paiements.",
+    "telephone": "Votre numéro de téléphone",
+    "telephone_aide": "Le numéro donné à l’école lors de l’inscription.",
+    "err_champs": "Choisissez votre école et saisissez votre numéro.",
+    "envoi": "Envoi…",
+    "recevoir_code": "Recevoir mon code",
+    "deja_code": "J’ai déjà un code",
+    "code_envoye": "Si ce numéro figure sur la fiche de votre enfant, vous allez recevoir un code sur WhatsApp. Rien reçu après quelques minutes ? Demandez un code au secrétariat de l’école.",
+    "code": "Code à 6 chiffres",
+    "verification": "Vérification…",
+    "se_connecter": "Se connecter",
+    "changer_numero": "Changer de numéro",
+    "renvoyer": "Renvoyer un code",
+    "sans_whatsapp": "Pas de WhatsApp ? Le secrétariat de l’école peut vous donner un code.",
+    "choisir_enfant": "Choisir un enfant",
+    "appareils": "Appareils connectés",
+    "deconnexion": "Se déconnecter",
+    "appareil_inconnu": "Appareil",
+    "cet_appareil": "cet appareil",
+    "depuis": "Connecté le",
+    "deconnecter_appareil": "Déconnecter",
+    "aucun_enfant": "Aucun élève inscrit cette année n’est rattaché à votre numéro. Contactez le secrétariat de l’école.",
+    "code_pour": "Code pour le {{tel}}"
   }
 }

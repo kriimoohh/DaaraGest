@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
@@ -6,7 +6,7 @@ import { fmtDate, fmtNumber, monthName } from '../../lib/dates';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
-interface PortailData {
+export interface PortailData {
   etablissement: { nom_fr: string; logo_url: string | null }
   eleve: { id: string; nom_fr: string; prenom_fr: string; matricule: string; sexe: string }
   inscription: {
@@ -140,7 +140,7 @@ function NotesTab({ notes, bulletins, base, periodeLabels }: { notes: PortailDat
 
             {/* Notes table */}
             <div className="tbl-wrap">
-              <table className="tbl">
+              <table className="tbl tbl-compact">
                 <thead>
                   <tr>
                     <th>{t('portail_parent.col_matiere')}</th>
@@ -225,7 +225,7 @@ function PaiementsTab({ paiements }: { paiements: PortailData['paiements'] }) {
   return (
     <div className="card">
       <div className="tbl-wrap">
-        <table className="tbl">
+        <table className="tbl tbl-compact">
           <thead>
             <tr>
               <th>{t('portail_parent.col_type')}</th>
@@ -372,7 +372,7 @@ function EvaluationsFormativesTab({ evaluations, periodeLabels }: { evaluations:
               <h3>{periodeLabel(periodeLabels, periode, t)}</h3>
             </div>
             <div className="tbl-wrap">
-              <table className="tbl">
+              <table className="tbl tbl-compact">
                 <thead>
                   <tr>
                     <th>{t('portail_parent.col_matiere')}</th>
@@ -455,54 +455,12 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 
-export function PortailParentPage() {
+// Contenu affiché pour UN élève (en-tête + onglets). Partagé par le lien portail (par enfant) et
+// l'espace famille (compte multi-enfants). `enTete` remplace l'en-tête de l'établissement (sélecteur
+// d'enfant…).
+export function VueEleve({ data, enTete }: { data: PortailData; enTete?: ReactNode }) {
   const { t } = useTranslation();
-  const { token } = useParams<{ token: string }>();
-  const [data, setData] = useState<PortailData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>('notes');
-
-  useEffect(() => {
-    if (!token) { setError('Token manquant'); setLoading(false); return; }
-    const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
-    fetch(`${baseUrl}/api/v1/portail-parent/acces/${token}`, {
-      headers: { 'Content-Type': 'application/json' },
-    })
-      .then(async res => {
-        if (!res.ok) throw new Error('invalid');
-        return res.json() as Promise<PortailData>;
-      })
-      .then(d => { setData(d); setLoading(false); })
-      .catch(() => { setError('Lien invalide ou expiré'); setLoading(false); });
-  }, [token]);
-
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper)' }}>
-        <div style={{ textAlign: 'center', color: 'var(--ink-3)' }}>
-          <div style={{ width: 40, height: 40, border: '3px solid var(--rule)', borderTopColor: 'var(--terra)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-          <p style={{ fontSize: 14 }}>{t('portail_parent.chargement')}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper)', padding: 24 }}>
-        <div style={{ textAlign: 'center', maxWidth: 400 }}>
-          <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--danger-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-            <svg width={28} height={28} viewBox="0 0 24 24" fill="var(--danger)">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-            </svg>
-          </div>
-          <h2 className="font-display" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('portail_parent.invalide')}</h2>
-          <p style={{ fontSize: 14, color: 'var(--ink-3)' }}>{t('portail_parent.invalide_msg')}</p>
-        </div>
-      </div>
-    );
-  }
 
   const TABS: { key: typeof tab; label: string }[] = [
     { key: 'notes', label: t('portail_parent.notes') },
@@ -515,11 +473,10 @@ export function PortailParentPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--paper)', padding: '24px 16px' }}>
-      <div style={{ maxWidth: 800, margin: '0 auto' }}>
+    <>
         {/* Header card */}
         <div className="card card-pad" style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+          {enTete ?? <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
             {data.etablissement.logo_url ? (
               <img src={data.etablissement.logo_url} alt="" style={{ width: 56, height: 56, borderRadius: 'var(--r-lg)', objectFit: 'contain' }} />
             ) : (
@@ -533,7 +490,7 @@ export function PortailParentPage() {
               <h1 className="font-display" style={{ fontSize: 18, fontWeight: 600, color: 'var(--ink)', margin: 0, letterSpacing: '-0.01em' }}>{data.etablissement.nom_fr}</h1>
               <p style={{ fontSize: 13, color: 'var(--ink-3)', marginTop: 2 }}>{t('portail_parent.titre')}</p>
             </div>
-          </div>
+          </div>}
 
           <div style={{ padding: '14px 16px', background: 'var(--indigo-soft)', borderRadius: 'var(--r-lg)', border: '1px solid var(--info-border)' }}>
             <div className="font-display" style={{ fontSize: 18, fontWeight: 600, color: 'var(--indigo-ink)' }}>
@@ -577,6 +534,62 @@ export function PortailParentPage() {
         {tab === 'absences' && <AbsencesTab absences={data.absences} />}
         {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
         {tab === 'infos' && <InfosTab data={data} />}
+
+    </>
+  );
+}
+
+export function PortailParentPage() {
+  const { t } = useTranslation();
+  const { token } = useParams<{ token: string }>();
+  const [data, setData] = useState<PortailData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!token) { setError('Token manquant'); setLoading(false); return; }
+    const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+    fetch(`${baseUrl}/api/v1/portail-parent/acces/${token}`, {
+      headers: { 'Content-Type': 'application/json' },
+    })
+      .then(async res => {
+        if (!res.ok) throw new Error('invalid');
+        return res.json() as Promise<PortailData>;
+      })
+      .then(d => { setData(d); setLoading(false); })
+      .catch(() => { setError('Lien invalide ou expiré'); setLoading(false); });
+  }, [token]);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper)' }}>
+        <div style={{ textAlign: 'center', color: 'var(--ink-3)' }}>
+          <div style={{ width: 40, height: 40, border: '3px solid var(--rule)', borderTopColor: 'var(--terra)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+          <p style={{ fontSize: 14 }}>{t('portail_parent.chargement')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper)', padding: 24 }}>
+        <div style={{ textAlign: 'center', maxWidth: 400 }}>
+          <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--danger-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+            <svg width={28} height={28} viewBox="0 0 24 24" fill="var(--danger)">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+          </div>
+          <h2 className="font-display" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('portail_parent.invalide')}</h2>
+          <p style={{ fontSize: 14, color: 'var(--ink-3)' }}>{t('portail_parent.invalide_msg')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--paper)', padding: '24px 16px' }}>
+      <div style={{ maxWidth: 800, margin: '0 auto' }}>
+        <VueEleve data={data} />
 
         {/* Footer */}
         <div style={{ textAlign: 'center', marginTop: 20, fontSize: 12, color: 'var(--ink-4)' }}>
