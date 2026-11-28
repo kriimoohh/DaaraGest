@@ -12,6 +12,8 @@ import { FamillesInjoignables } from './FamillesInjoignables';
 import { ComptesFamille } from './ComptesFamille';
 import { MessagesWhatsApp } from './MessagesWhatsApp';
 import { ReglagesFamille } from './ReglagesFamille';
+import { AlertesFamille } from './AlertesFamille';
+import { useAuthStore } from '../../store/authStore';
 
 interface TokenLien {
   id: string;
@@ -43,8 +45,10 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
-  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'messages' | 'reglages'>('comptes');
+  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'messages' | 'alertes' | 'reglages'>('comptes');
   const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
+  // Alertes WhatsApp : administrateur et gestionnaire (les rappels de paiement relèvent de la gestion).
+  const voitAlertes = useAuthStore(st => st.user?.role === 'admin' || st.user?.role === 'gestionnaire');
 
   const charger = () => {
     setLoading(true);
@@ -110,6 +114,7 @@ export function GestionPortailPage() {
               ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
               : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
             { value: 'messages', label: t('acces_familles.onglet_messages', 'Messages WhatsApp') },
+            ...(voitAlertes ? [{ value: 'alertes', label: t('acces_familles.onglet_alertes', 'Alertes') }] : []),
             { value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') },
           ]}
         />
@@ -117,6 +122,7 @@ export function GestionPortailPage() {
 
       {onglet === 'comptes' && <ComptesFamille />}
       {onglet === 'messages' && <MessagesWhatsApp />}
+      {onglet === 'alertes' && voitAlertes && <AlertesFamille />}
       {onglet === 'reglages' && <ReglagesFamille />}
       {onglet === 'injoignables' && <FamillesInjoignables onTotal={setNbInjoignables} />}
       {onglet === 'liens' && (<>

@@ -78,6 +78,37 @@ WhatsApp n'accepte un premier message envoyé par l'école que s'il suit un **mo
 
 DaaraGest envoie le code dans le corps du message **et** dans le bouton « Copier le code ».
 
+### 5 bis. Créer les modèles des alertes aux familles
+
+Ces modèles servent aux alertes envoyées aux parents : absences, paiement reçu, rappel de retard. Créez-les dans **Modèles de message → Créer un modèle** avec :
+
+- la catégorie **Utilitaire** (*Utility*) ;
+- les langues **Français (`fr`)** et **Arabe (`ar`)** ;
+- un **bouton URL** « Ouvrir l'espace famille » (en arabe : « فتح فضاء الأسرة ») vers l'adresse fixe `https://dg.sakai.sn/famille` ;
+- le **pied de page** « Répondez STOP pour ne plus recevoir ces messages. » (en arabe : « أرسلوا STOP لإيقاف هذه الرسائل. »).
+
+Recopiez le texte **exactement**, variables comprises. Meta refuse un message qui commence ou finit par une variable : c'est pour cela que chaque texte se termine par une phrase fixe.
+
+| Nom | Corps (fr) | Corps (ar) |
+|---|---|---|
+| `alerte_absences` | `{{1}} — vie scolaire du {{2}} : {{3}}. Le détail est dans l'espace famille.` | `{{1}} — الحياة المدرسية ليوم {{2}}: {{3}}. التفاصيل في فضاء الأسرة.` |
+| `paiement_recu` | `{{1}} — paiement reçu : {{2}}. Merci, le suivi des paiements est dans l'espace famille.` | `{{1}} — تم استلام الدفع: {{2}}. شكرًا لكم، متابعة المدفوعات في فضاء الأسرة.` |
+| `rappel_paiement` | `{{1}} — rappel : {{2}}. Merci de régulariser auprès du secrétariat. Ignorez ce message si le paiement vient d'être fait.` | `{{1}} — تذكير: {{2}}. يرجى التسوية لدى كتابة المدرسة. تجاهلوا هذه الرسالة إن تم الدفع مؤخرًا.` |
+
+Meta demande un exemple pour chaque variable lors de la création :
+
+- `{{1}}` : `École Cheikh Abdoul Ahad`
+- `{{2}}` pour `alerte_absences` : `28/11`
+- `{{3}}` pour `alerte_absences` : `Awa absente ; Moussa en retard (08h20)`
+- `{{2}}` pour `paiement_recu` : `7 500 FCFA, mensualité novembre 2026, reçu n° 0123, pour Awa`
+- `{{2}}` pour `rappel_paiement` : `Awa : 2 mois impayés (octobre, novembre), 15 000 FCFA`
+
+Deux autres modèles, `alerte_notes` et `bulletin_disponible`, viendront avec le lot B1b.
+
+Les alertes elles-mêmes se règlent dans DaaraGest, dans **Accès des familles → Alertes**. Rien ne part tant que l'école n'a pas coché l'attestation d'accord des parents.
+
+Quand un parent répond **STOP**, toutes ses alertes de cette école sont coupées. Le webhook doit donc être abonné au champ `messages` (étape 6). Le parent peut les réactiver depuis l'espace famille.
+
 ### 6. Brancher le webhook (accusés de réception)
 
 1. Choisissez un **jeton de vérification** : une phrase au hasard, par exemple le résultat de
@@ -159,7 +190,7 @@ mois-ci, séparés en deux : ceux partis du numéro DaaraGest, et ceux partis du
 | Symptôme | Cause probable |
 |---|---|
 | `Meta 401 (190)` | Jeton expiré ou révoqué. Générez un jeton permanent d'utilisateur système (étape 3). |
-| `Meta 404 (132001)` | Modèle `code_connexion` absent, pas encore approuvé, ou pas dans cette langue. |
+| `Meta 404 (132001)` | Modèle absent, pas encore approuvé, ou pas dans cette langue. Cela concerne `code_connexion` et les modèles d'alertes. |
 | `Meta 400 (131030)` | Numéro destinataire non autorisé : le compte est encore en mode test. |
 | `WhatsApp non configuré` | `WHATSAPP_MODE=meta`, mais il manque `WHATSAPP_PHONE_NUMBER_ID` ou `WHATSAPP_TOKEN`. |
 | Les statuts restent à « Envoyé » | Webhook non branché, ou `WHATSAPP_APP_SECRET` incorrect (la signature est refusée). |

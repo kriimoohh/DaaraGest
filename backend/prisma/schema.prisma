@@ -71,6 +71,9 @@ model Etablissement {
   sessions_famille      SessionFamille[]
   config_whatsapp       ConfigWhatsApp?
   messages_whatsapp     MessageWhatsApp[]
+  config_alertes        ConfigAlertes?
+  preferences_alertes   PreferenceAlerte[]
+  envois_alertes        EnvoiAlerte[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -1409,6 +1412,7 @@ model MessageWhatsApp {
   statut            String   @default("en_attente") // en_attente | envoye | remis | lu | echec
   erreur            String?
   meta_message_id   String?  @unique
+  type_alerte       String? // absences | notes | paiements | bulletins (null = code de connexion, test)
   created_at        DateTime @default(now())
   updated_at        DateTime @updatedAt
 
@@ -1416,4 +1420,64 @@ model MessageWhatsApp {
   compte        CompteFamille? @relation(fields: [compte_famille_id], references: [id], onDelete: SetNull)
 
   @@index([etablissement_id, created_at])
+}
+
+// ─── Alertes WhatsApp aux familles (lot B1) ─────────────────────────────────
+// Conception : docs/superpowers/specs/2026-11-28-espace-famille-lot-b1-alertes-design.md
+
+// Réglages des alertes d'une école. Rien ne part tant que `actif` est faux ou que l'école n'a pas
+// attesté l'accord des parents. Heures en UTC (= heure de Dakar).
+model ConfigAlertes {
+  id                  String    @id @default(uuid())
+  etablissement_id    String    @unique
+  actif               Boolean   @default(false)
+  accord_atteste_le   DateTime?
+  accord_atteste_par  String?
+  absences_mode       String    @default("soir") // off | soir | immediat
+  absences_heure      String    @default("17:00")
+  notes_actif         Boolean   @default(true)
+  notes_jour          Int       @default(5) // 0 = dimanche … 6 = samedi
+  notes_heure         String    @default("18:00")
+  paiement_recu_actif Boolean   @default(true)
+  rappel_actif        Boolean   @default(true)
+  rappel_jour         Int       @default(10) // 1–28
+  rappel_heure        String    @default("09:00")
+  bulletin_actif      Boolean   @default(true)
+  contenu             String    @default("detail") // detail | avis
+  updated_by          String?
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+}
+
+// Alertes coupées par un parent (une ligne = coupé). type « tout » = tout coupé (réponse STOP).
+model PreferenceAlerte {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  telephone        String
+  type             String // absences | notes | paiements | bulletins | tout
+  source           String   @default("famille") // famille | stop
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+
+  @@unique([etablissement_id, telephone, type])
+}
+
+// Journal des alertes envoyées : l'unicité (numéro, type, clé) garantit qu'une alerte ne part
+// jamais deux fois (redémarrage, double tour d'horloge, feuille d'appel réenregistrée).
+model EnvoiAlerte {
+  id                  String   @id @default(uuid())
+  etablissement_id    String
+  telephone           String
+  type                String
+  cle                 String
+  message_whatsapp_id String?
+  created_at          DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+
+  @@unique([etablissement_id, telephone, type, cle])
+  @@index([etablissement_id, type, created_at])
 }

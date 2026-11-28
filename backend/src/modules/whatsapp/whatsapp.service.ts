@@ -55,6 +55,7 @@ export interface DemandeEnvoi {
   corps?: string[];
   bouton_url?: string;
   compte_famille_id?: string;
+  type_alerte?: string;        // alertes aux familles : absences | notes | paiements | bulletins
 }
 
 export interface ResultatMessage { id: string; statut: 'envoye' | 'echec'; erreur?: string }
@@ -73,6 +74,7 @@ export async function envoyerModele(d: DemandeEnvoi, cfg: ConfigWhatsAppPlatefor
       modele: d.modele,
       langue,
       expediteur: expediteur?.type === 'ecole' ? 'ecole' : 'plateforme',
+      type_alerte: d.type_alerte ?? null,
     },
   });
 

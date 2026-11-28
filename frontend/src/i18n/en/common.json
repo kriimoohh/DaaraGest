@@ -2261,7 +2261,10 @@
       "FAMILLE_REGLAGES.liens_actifs": "re-enabled the old per-child parent portal links",
       "FAMILLE_REGLAGES.liens_inactifs": "disabled the old per-child parent portal links",
       "FAMILLE_REGLAGES.whatsapp": "changed the school's WhatsApp number",
-      "FAMILLE_REGLAGES.whatsapp_supprime": "removed the school's WhatsApp number"
+      "FAMILLE_REGLAGES.whatsapp_supprime": "removed the school's WhatsApp number",
+      "FAMILLE_REGLAGES.alertes": "changed the WhatsApp family alert settings",
+      "FAMILLE_REGLAGES.alertes_attestation": "confirmed that parents agreed to receive WhatsApp messages from the school",
+      "FAMILLE_REGLAGES.alertes_attestation_retiree": "withdrew the confirmation of parents' agreement to WhatsApp messages"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",
@@ -2767,7 +2770,12 @@
     "aucun_message": "No message sent",
     "modeles": {
       "code_connexion": "Sign-in code",
-      "hello_world": "Test message"
+      "hello_world": "Test message",
+      "alerte_absences": "Today's absences",
+      "alerte_notes": "Weekly grades",
+      "paiement_recu": "Payment received",
+      "rappel_paiement": "Payment reminder",
+      "bulletin_disponible": "Report card available"
     },
     "statuts": {
       "en_attente": "Pending",
@@ -2822,7 +2830,8 @@
     "fiches_toute_ecole": "Whole school",
     "fiches_bilan": "{{n}} sheet(s) generated.",
     "fiches_sans_numero": "{{n}} student(s) without a usable number: see the last page.",
-    "fiches_telecharger": "Download the PDF"
+    "fiches_telecharger": "Download the PDF",
+    "onglet_alertes": "Alerts"
   },
   "famille": {
     "titre_connexion": "Family space",
@@ -2853,6 +2862,53 @@
     "installer_texte": "Keep the family space on your phone’s home screen, like an app.",
     "installer_iphone": "On iPhone: tap the Share button, then “Add to Home Screen”.",
     "installer": "Install",
-    "plus_tard": "Later"
+    "plus_tard": "Later",
+    "alertes": "WhatsApp alerts",
+    "alertes_aide": "Choose the messages the school sends you on WhatsApp, for this number.",
+    "alertes_stop": "You replied STOP: you no longer receive any alert. Tick those you want to receive again.",
+    "alerte_absences": "Absences and late arrivals",
+    "alerte_notes": "New grades",
+    "alerte_paiements": "Payments (receipts and reminders)",
+    "alerte_bulletins": "Report cards available",
+    "alerte_ecole_off": "not sent by the school"
+  },
+  "alertes": {
+    "enregistre": "Alert settings saved",
+    "envoi_lance": "Sending started: follow it in the WhatsApp messages tab.",
+    "mode_journal": "The server is in “log” mode: alerts are computed and appear in WhatsApp messages, but none is actually sent until WhatsApp is connected.",
+    "titre": "WhatsApp alerts to families",
+    "aide": "Every parent whose number is on a student’s record receives alerts about their children. They can turn them off in the family space or by replying STOP.",
+    "attestation": "I confirm that parents have agreed to receive messages from the school on WhatsApp.",
+    "atteste_le": "Confirmed on {{date}}",
+    "attester_dabord": "Tick the confirmation first.",
+    "activer": "Send alerts",
+    "actives": "Alerts are sent according to the settings below.",
+    "inactives": "No alert is sent for now.",
+    "absences_titre": "Absences and late arrivals",
+    "mode_soir": "Evening summary",
+    "mode_immediat": "Immediate",
+    "mode_off": "Off",
+    "heure_envoi": "Sending time",
+    "soir_aide": "One message per family: absences corrected during the day are not sent.",
+    "immediat_aide": "The message is sent as soon as the roll call is saved, once a day per family. An error corrected later is not taken back.",
+    "paiements_titre": "Payments",
+    "paiement_recu": "Payment received",
+    "paiement_recu_aide": "Amount, month and receipt number, as soon as the payment is recorded.",
+    "rappel": "Reminder of overdue monthly fees",
+    "rappel_aide": "Once a month, to families with at least one unpaid monthly fee (same calculation as the outstanding balances screen).",
+    "rappel_jour": "On the",
+    "rappel_heure": "of the month, at",
+    "contenu_titre": "Message content",
+    "contenu_detail": "Detailed",
+    "contenu_avis": "Simple notice",
+    "exemple_detail": "Example: “Awa absente ; Moussa en retard (08h20)” — “Awa : 2 mois impayés (octobre, novembre), 15 000 FCFA”",
+    "exemple_avis": "Example: “Awa : 1 absence ; Moussa : 1 retard” — “Awa : 2 mois impayés”. Details are in the family space.",
+    "envoyer_absences": "Send today’s absences now",
+    "envoyer_rappel": "Send the payment reminder now",
+    "envoi_unique": "A message already sent today (absences) or this month (reminder) is not sent again. Save your settings first.",
+    "confirm_rappel_titre": "Send the payment reminder?",
+    "confirm_absences_titre": "Send today’s absences?",
+    "confirm_msg": "The families concerned will receive the WhatsApp message now. The automatic sending will not repeat for the same period.",
+    "envoyer": "Send"
   }
 }

@@ -2,6 +2,7 @@ import prisma from '../../config/database';
 import { logAction } from '../../utils/audit';
 import { PaiementEleveInput, BulkPaiementEleveInput, UpdatePaiementEleveInput, PaiementPersonnelInput } from './finances.schema';
 import { NotFoundError } from '../../utils/errors';
+import { declencherPaiementsRecus } from '../alertes/alertes-paiements';
 
 async function genererRecu(): Promise<string> {
   const now = new Date();
@@ -307,6 +308,7 @@ export async function creerPaiementEleve(etablissement_id: string, data: Paiemen
   await logAction(etablissement_id, acteurId, 'CREATE', 'PaiementEleve', paiement.id, {
     eleve_id: data.eleve_id, type: data.type, montant: String(data.montant), recu: paiement.recu_numero,
   });
+  void declencherPaiementsRecus(etablissement_id, [paiement.id]); // WhatsApp « paiement reçu », en arrière-plan
   return paiement;
 }
 
@@ -341,6 +343,7 @@ export async function bulkCreerPaiementEleve(etablissement_id: string, data: Bul
   await logAction(etablissement_id, acteurId, 'CREATE', 'PaiementEleve', 'bulk', {
     count: created.length, type: data.type, montant: String(data.montant),
   });
+  void declencherPaiementsRecus(etablissement_id, created.map(p => p.id));
   return { count: created.length, paiements: created };
 }
 

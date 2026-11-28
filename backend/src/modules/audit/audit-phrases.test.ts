@@ -85,6 +85,9 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'liens_actifs' }), ctx()).cle).toBe('FAMILLE_REGLAGES.liens_actifs');
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'whatsapp', actif: true }), ctx()).cle).toBe('FAMILLE_REGLAGES.whatsapp');
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'whatsapp_supprime' }), ctx()).cle).toBe('FAMILLE_REGLAGES.whatsapp_supprime');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'alertes', actif: true }), ctx()).cle).toBe('FAMILLE_REGLAGES.alertes');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'alertes_attestation' }), ctx()).cle).toBe('FAMILLE_REGLAGES.alertes_attestation');
+    expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'alertes_attestation_retiree' }), ctx()).cle).toBe('FAMILLE_REGLAGES.alertes_attestation_retiree');
     expect(construirePhrase(e('PROGRESSION_VALIDATE', 'ProgressionEleve', 'p', { nom: 'Fatou', matricule: 'M1', code: 'admis' }), ctx()).params)
       .toMatchObject({ nom: 'Fatou', decision: 'admis' });
   });

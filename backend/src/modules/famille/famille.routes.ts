@@ -9,6 +9,7 @@ import {
   enfantsDuNumero, sessionsDuCompte, revoquerSession,
 } from './famille.service';
 import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonFamille } from './famille.middleware';
+import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '../alertes/alertes.service';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -143,6 +144,19 @@ export async function familleRoutes(fastify: FastifyInstance) {
     } catch {
       return reply.status(404).send({ error: 'Bulletin introuvable' });
     }
+  });
+
+  // Alertes WhatsApp : ce que l'école envoie et ce que CE numéro accepte de recevoir.
+  fastify.get('/alertes', connecte, async (request) => {
+    const j = f(request);
+    return preferencesFamille(j.etab, j.tel);
+  });
+
+  fastify.put('/alertes', connecte, async (request, reply) => {
+    const p = preferencesSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Préférences invalides' });
+    const j = f(request);
+    return enregistrerPreferences(j.etab, j.tel, p.data);
   });
 
   fastify.get('/sessions', connecte, async (request) => {
