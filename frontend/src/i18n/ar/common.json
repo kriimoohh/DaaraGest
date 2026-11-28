@@ -286,6 +286,8 @@
     "err_chargement": "خطأ أثناء التحميل",
     "err_matricule_req": "رقم التسجيل مطلوب",
     "err_nom_req": "الاسم (بالفرنسية) مطلوب",
+    "err_parent_lien_req": "اختر صلة القرابة",
+    "err_parent_tel_req": "رقم هاتف ولي الأمر مطلوب",
     "err_prenom_req": "اللقب (بالفرنسية) مطلوب",
     "err_sexe_req": "الجنس مطلوب",
     "bulk_desactives": "تم تعطيل {{count}} تلميذ(ة)",

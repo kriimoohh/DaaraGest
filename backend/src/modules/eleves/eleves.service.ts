@@ -205,23 +205,35 @@ export async function creerEleve(etablissement_id: string, data: EleveInput, act
   return eleve;
 }
 
-export async function modifierEleve(id: string, etablissement_id: string, data: Omit<EleveInput, 'parents'>, acteurId: string) {
+export async function modifierEleve(id: string, etablissement_id: string, data: EleveInput, acteurId: string) {
   const existing = await prisma.eleve.findFirst({ where: { id, etablissement_id } });
   if (!existing) throw new NotFoundError('Élève introuvable');
 
-  const eleve = await prisma.eleve.update({
-    where: { id },
-    data: {
-      matricule: data.matricule,
-      nom_fr: data.nom_fr,
-      prenom_fr: data.prenom_fr,
-      date_naissance: new Date(data.date_naissance),
-      lieu_naissance: data.lieu_naissance,
-      sexe: data.sexe,
-      photo_url: data.photo_url,
-    },
+  const { parents } = data;
+  const eleve = await prisma.$transaction(async (tx) => {
+    const maj = await tx.eleve.update({
+      where: { id },
+      data: {
+        matricule: data.matricule,
+        nom_fr: data.nom_fr,
+        prenom_fr: data.prenom_fr,
+        date_naissance: new Date(data.date_naissance),
+        lieu_naissance: data.lieu_naissance,
+        sexe: data.sexe,
+        photo_url: data.photo_url,
+      },
+    });
+    // Liste fournie (même vide) = elle remplace celle en base ; absente = parents inchangés.
+    if (parents) {
+      await tx.parent.deleteMany({ where: { eleve_id: id } });
+      if (parents.length > 0) await tx.parent.createMany({ data: parents.map(p => ({ ...p, eleve_id: id })) });
+    }
+    return maj;
   });
-  await logAction(etablissement_id, acteurId, 'UPDATE', 'Eleve', id, { nom: `${eleve.nom_fr} ${eleve.prenom_fr}` });
+  await logAction(etablissement_id, acteurId, 'UPDATE', 'Eleve', id, {
+    nom: `${eleve.nom_fr} ${eleve.prenom_fr}`,
+    ...(parents ? { parents: parents.length } : {}),
+  });
   return eleve;
 }
 

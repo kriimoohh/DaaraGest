@@ -354,6 +354,8 @@
     "err_chargement": "Error while loading",
     "err_matricule_req": "The ID number is required",
     "err_nom_req": "The name (FR) is required",
+    "err_parent_lien_req": "Choose the relationship",
+    "err_parent_tel_req": "The parent's phone number is required",
     "err_prenom_req": "The first name (FR) is required",
     "err_sexe_req": "The gender is required",
     "bulk_desactives": "{{count}} student(s) deactivated",

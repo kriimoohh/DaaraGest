@@ -1,15 +1,30 @@
 import { z } from 'zod';
 import { photoUrlSchema } from '../../utils/photoUrl';
 
+// Le formulaire et les données historiques portent des liens accentués ou capitalisés (« Père »,
+// « mère », « Tutrice ») : on les ramène aux trois valeurs canoniques.
+export function normaliserLien(lien: string): string {
+  const s = lien.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  if (s === 'pere') return 'pere';
+  if (s === 'mere') return 'mere';
+  if (s.startsWith('tut')) return 'tuteur';
+  return lien;
+}
+
+// Champ facultatif : null (valeur en base) et chaîne vide valent « absent ».
+const facultatif = <T extends z.ZodTypeAny>(s: T) =>
+  z.preprocess(v => (v === null || v === '' ? undefined : v), s.optional());
+
 export const parentSchema = z.object({
-  nom_fr: z.string().min(1),
-  lien: z.enum(['pere', 'mere', 'tuteur']),
-  telephone: z.string().min(1),
-  email: z.string().email().optional(),
-  adresse: z.string().optional(),
+  nom_fr: z.string().trim().min(1),
+  lien: z.preprocess(v => (typeof v === 'string' ? normaliserLien(v) : v), z.enum(['pere', 'mere', 'tuteur'])),
+  // Vide autorisé : des fiches importées n'ont pas de numéro, et on doit pouvoir les renvoyer telles quelles.
+  telephone: z.string().trim().default(''),
+  email: facultatif(z.string().email()),
+  adresse: facultatif(z.string()),
 });
 
-export const eleveSchema = z.object({
+const eleveBaseSchema = z.object({
   matricule: z.string().optional(),
   nom_fr: z.string().min(1),
   prenom_fr: z.string().min(1),
@@ -17,8 +32,16 @@ export const eleveSchema = z.object({
   lieu_naissance: z.string().optional(),
   sexe: z.enum(['M', 'F']),
   photo_url: photoUrlSchema,
-  parents: z.array(parentSchema).optional(),
+  // Absent = ne pas toucher aux parents ; tableau (même vide) = remplacer la liste.
+  parents: z.array(parentSchema).max(4).optional(),
+  // Ancien contrat du formulaire (un seul parent, objet) : accepté et converti en `parents`.
+  parent: parentSchema.optional(),
 });
+
+export const eleveSchema = eleveBaseSchema.transform(({ parent, parents, ...reste }) => ({
+  ...reste,
+  parents: parents ?? (parent ? [parent] : undefined),
+}));
 
 export const inscriptionSchema = z.object({
   annee_scolaire_id: z.string().uuid(),
