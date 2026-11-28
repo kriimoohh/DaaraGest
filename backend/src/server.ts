@@ -47,6 +47,8 @@ import { tarifsRoutes } from './modules/tarifs/tarifs.routes';
 import { mentionsRoutes } from './modules/mentions/mentions.routes';
 import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes';
 import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.routes';
+import { alertesRoutes } from './modules/alertes/alertes.routes';
+import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { familleRoutes } from './modules/famille/famille.routes';
 
 // La validation des variables d'environnement (JWT_SECRET, QR_SECRET, etc.)
@@ -226,6 +228,7 @@ async function build() {
       await api.register(plateformeRoutes,  { prefix: '/plateforme' });
       await api.register(whatsappRoutes,    { prefix: '/whatsapp' });
       await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
+      await api.register(alertesRoutes, { prefix: '/alertes' });
       await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }
@@ -239,8 +242,11 @@ async function build() {
 async function start() {
   const app = await build();
   const port = env.PORT;
+  app.addHook('onClose', async () => { arreterHorloge(); });
   try {
     await app.listen({ port, host: '0.0.0.0' });
+    // Alertes WhatsApp programmées (récapitulatif du soir, rappel du mois) : une vérification par minute.
+    demarrerHorloge();
   } catch (err) {
     app.log.error(err);
     process.exit(1);

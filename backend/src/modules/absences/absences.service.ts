@@ -1,6 +1,7 @@
 import prisma from '../../config/database';
 import { AbsenceInput, BulkAbsenceInput } from './absences.schema';
 import { notifierRoles } from '../notifications/notifications.service';
+import { declencherAbsencesImmediates } from '../alertes/alertes-absences';
 import { assertProfPeutAccederClasse } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { assertDateNonVacances } from '../../utils/calendrier';
@@ -103,7 +104,7 @@ export async function upsertAbsence(etablissement_id: string, data: AbsenceInput
     cree_par,
   };
 
-  return prisma.absenceEleve.upsert({
+  const absence = await prisma.absenceEleve.upsert({
     where: { eleve_id_classe_id_date: { eleve_id: data.eleve_id, classe_id: data.classe_id, date } },
     create: {
       eleve_id: data.eleve_id,
@@ -118,6 +119,10 @@ export async function upsertAbsence(etablissement_id: string, data: AbsenceInput
       eleve: { select: { id: true, nom_fr: true, prenom_fr: true, matricule: true } },
     },
   });
+  if (absence.statut === 'absent' || absence.statut === 'retard') {
+    void declencherAbsencesImmediates(etablissement_id, [absence.eleve_id], date);
+  }
+  return absence;
 }
 
 export async function bulkUpsertAbsences(
@@ -192,6 +197,9 @@ export async function bulkUpsertAbsences(
       }
     }
   }
+
+  // Alertes WhatsApp aux familles (mode immédiat seulement), en arrière-plan.
+  void declencherAbsencesImmediates(etablissement_id, results.filter(r => r.statut === 'absent' || r.statut === 'retard').map(r => r.eleve_id), data.date);
 
   return { saved: results.length };
 }

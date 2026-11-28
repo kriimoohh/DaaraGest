@@ -12,6 +12,14 @@ export interface DefinitionModele {
 export const MODELES = {
   // Catégorie Meta « Authentication » : corps = le code, bouton « Copier le code » = le code.
   code_connexion: { langues: ['fr', 'ar'] },
+  // Alertes aux familles (lot B1), catégorie « Utility ». Corps : {{1}} = école, puis le détail
+  // (une seule ligne : Meta refuse sauts de ligne et tabulations dans une variable). Bouton URL fixe
+  // « Ouvrir l'espace famille » (sans variable). Texte exact à faire approuver : docs/WHATSAPP-META.md.
+  alerte_absences: { langues: ['fr', 'ar'] },     // {{1}} école, {{2}} date, {{3}} détail
+  alerte_notes: { langues: ['fr', 'ar'] },        // {{1}} école, {{2}} détail
+  paiement_recu: { langues: ['fr', 'ar'] },       // {{1}} école, {{2}} détail
+  rappel_paiement: { langues: ['fr', 'ar'] },     // {{1}} école, {{2}} détail
+  bulletin_disponible: { langues: ['fr', 'ar'] }, // {{1}} école, {{2}} détail
 } as const satisfies Record<string, DefinitionModele>;
 
 export type NomModele = keyof typeof MODELES;

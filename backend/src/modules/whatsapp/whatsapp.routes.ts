@@ -3,6 +3,7 @@ import { env } from '../../config/env';
 import { captureError } from '../../config/sentry';
 import { signatureValide, reponseVerification } from './webhook';
 import { ConfigWhatsAppPlateforme, configDepuisEnv, extraireStatuts, appliquerStatuts, secretsWebhook } from './whatsapp.service';
+import { appliquerStops, extraireStops } from '../alertes/alertes.service';
 
 type RequeteBrute = FastifyRequest & { corpsBrut?: Buffer };
 
@@ -44,6 +45,8 @@ export async function whatsappRoutes(fastify: FastifyInstance, opts: OptionsRout
     }
     try {
       await appliquerStatuts(statuts);
+      // Réponse « STOP » d'un parent : toutes ses alertes sont coupées (lot B1).
+      await appliquerStops(extraireStops(request.body));
     } catch (e) {
       captureError(e);
       // 500 : Meta réessaiera plus tard.

@@ -89,7 +89,7 @@ export async function listerComptesFamille(etablissement_id: string) {
 export async function historiqueWhatsApp(etablissement_id: string, limite = 100) {
   return prisma.messageWhatsApp.findMany({
     where: { etablissement_id },
-    select: { id: true, telephone: true, modele: true, langue: true, expediteur: true, statut: true, erreur: true, created_at: true, updated_at: true },
+    select: { id: true, telephone: true, modele: true, langue: true, expediteur: true, statut: true, erreur: true, type_alerte: true, created_at: true, updated_at: true },
     orderBy: { created_at: 'desc' },
     take: Math.min(Math.max(limite, 1), 500),
   });

@@ -225,3 +225,12 @@ Chaque PR est déployée et vérifiée en prod avant la suivante. Une sauvegarde
 - Les SMS.
 - Le paiement en ligne.
 - Les relances multiples de paiement.
+
+## 13. Écarts décidés pendant la réalisation
+
+- **Horloge sans verrou PostgreSQL (B1a)** : un verrou consultatif de *session* ne convient pas à un pool de connexions Prisma : la prise et la libération peuvent passer par deux connexions différentes. L'unicité repose donc sur le **journal `EnvoiAlerte`**, inséré avant chaque envoi : deux tours simultanés, même dans deux conteneurs, n'envoient jamais deux fois. Un drapeau en mémoire évite seulement que deux tours se chevauchent dans un même processus.
+- **Notes et bulletins (B1a)** : tant que B1b n'est pas livré, ces deux catégories apparaissent côté parent comme « non envoyé par l'école ». Côté école, l'onglet Alertes ne montre que les absences et les paiements.
+- **« Envoyer maintenant »** répond **202** et l'envoi continue en arrière-plan. Le suivi se fait dans « Messages WhatsApp ». Un rappel pour plusieurs centaines de familles dépasserait le délai d'une requête.
+- **Modèles Meta** : chaque texte se termine par une phrase fixe, car Meta refuse une variable en fin de message. Un pied de page rappelle « Répondez STOP… ». Le texte exact est dans `docs/WHATSAPP-META.md`, §5 bis.
+- **Rappel en arabe** : la formule « عدد الأشهر غير المدفوعة N » évite les accords du duel et du pluriel.
+

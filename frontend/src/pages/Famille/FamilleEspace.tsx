@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect, applyDocumentLang, currentLang } from '../../components/ui/LanguageSelect';
 import { VueEleve, type PortailData } from '../PortailParent';
-import { appelFamille, NonConnecteError, type ProfilFamille, type AppareilFamille } from './api';
+import { appelFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille } from './pwa';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
@@ -53,7 +53,8 @@ export function FamilleEspacePage() {
   const [donnees, setDonnees] = useState<PortailData | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [panneau, setPanneau] = useState<'aucun' | 'appareils'>('aucun');
+  const [panneau, setPanneau] = useState<'aucun' | 'appareils' | 'alertes'>('aucun');
+  const [alertes, setAlertes] = useState<AlertesFamille | null>(null);
   const [appareils, setAppareils] = useState<AppareilFamille[]>([]);
 
   const versConnexion = () => navigate('/famille/connexion', { replace: true });
@@ -93,6 +94,26 @@ export function FamilleEspacePage() {
   async function ouvrirAppareils() {
     setPanneau(p => (p === 'appareils' ? 'aucun' : 'appareils'));
     try { setAppareils(await appelFamille<AppareilFamille[]>('/sessions')); } catch (e) { if (e instanceof NonConnecteError) versConnexion(); }
+  }
+
+  async function ouvrirAlertes() {
+    setPanneau(p => (p === 'alertes' ? 'aucun' : 'alertes'));
+    try { setAlertes(await appelFamille<AlertesFamille>('/alertes')); } catch (e) { if (e instanceof NonConnecteError) versConnexion(); }
+  }
+
+  async function changerAlerte(c: CategorieAlerte, v: boolean) {
+    if (!alertes) return;
+    // Cocher une case annule un STOP : on repart de ce que l'école envoie, type par type.
+    const base = alertes.stop ? { absences: false, notes: false, paiements: false, bulletins: false } : alertes.recues;
+    const avant = alertes;
+    const voulu = { ...base, [c]: v };
+    setAlertes({ ...alertes, stop: false, recues: voulu }); // affichage immédiat, annulé si l'envoi échoue
+    try {
+      setAlertes(await appelFamille<AlertesFamille>('/alertes', { method: 'PUT', body: JSON.stringify(voulu) }));
+    } catch (e) {
+      setAlertes(avant);
+      if (e instanceof NonConnecteError) versConnexion(); else setErreur((e as Error).message);
+    }
   }
 
   async function deconnecterAppareil(a: AppareilFamille) {
@@ -138,9 +159,32 @@ export function FamilleEspacePage() {
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <LanguageSelect onChange={changerLangue} />
+          <button type="button" className="btn btn-ghost btn-sm" onClick={ouvrirAlertes}>{t('famille.alertes', 'Alertes WhatsApp')}</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={ouvrirAppareils}>{t('famille.appareils', 'Appareils connectés')}</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={deconnexion}>{t('famille.deconnexion', 'Se déconnecter')}</button>
         </div>
+
+        {panneau === 'alertes' && alertes && (
+          <div className="card card-pad" style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t('famille.alertes', 'Alertes WhatsApp')}</h2>
+            <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide', 'Choisissez les messages que l’école vous envoie sur WhatsApp, pour ce numéro.')}</p>
+            {alertes.stop && (
+              <div role="note" style={{ fontSize: 13, color: 'var(--ink-2)', background: 'var(--paper-2)', borderRadius: 'var(--r-md)', padding: '8px 10px', marginBottom: 8 }}>
+                {t('famille.alertes_stop', 'Vous avez répondu STOP : vous ne recevez plus aucune alerte. Cochez celles que vous voulez recevoir à nouveau.')}
+              </div>
+            )}
+            {(['absences', 'notes', 'paiements', 'bulletins'] as CategorieAlerte[]).map(c => {
+              const ouverte = alertes.ecole[c];
+              return (
+                <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid var(--rule)', fontSize: 14, color: ouverte ? 'var(--ink)' : 'var(--ink-4)' }}>
+                  <input type="checkbox" disabled={!ouverte} checked={ouverte && alertes.recues[c]} onChange={e => void changerAlerte(c, e.target.checked)} />
+                  <span style={{ flex: 1 }}>{t(`famille.alerte_${c}`)}</span>
+                  {!ouverte && <span style={{ fontSize: 12 }}>{t('famille.alerte_ecole_off', 'non envoyé par l’école')}</span>}
+                </label>
+              );
+            })}
+          </div>
+        )}
 
         {panneau === 'appareils' && (
           <div className="card card-pad" style={{ marginBottom: 16 }}>

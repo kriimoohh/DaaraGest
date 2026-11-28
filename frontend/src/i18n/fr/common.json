@@ -2261,7 +2261,10 @@
       "FAMILLE_REGLAGES.liens_actifs": "a réactivé les anciens liens par enfant du portail parent",
       "FAMILLE_REGLAGES.liens_inactifs": "a désactivé les anciens liens par enfant du portail parent",
       "FAMILLE_REGLAGES.whatsapp": "a modifié le numéro WhatsApp de l'école",
-      "FAMILLE_REGLAGES.whatsapp_supprime": "a retiré le numéro WhatsApp de l'école"
+      "FAMILLE_REGLAGES.whatsapp_supprime": "a retiré le numéro WhatsApp de l'école",
+      "FAMILLE_REGLAGES.alertes": "a modifié les réglages des alertes WhatsApp aux familles",
+      "FAMILLE_REGLAGES.alertes_attestation": "a attesté que les parents ont accepté de recevoir des messages WhatsApp de l'école",
+      "FAMILLE_REGLAGES.alertes_attestation_retiree": "a retiré l'attestation d'accord des parents pour les messages WhatsApp"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",
@@ -2767,7 +2770,12 @@
     "aucun_message": "Aucun message envoyé",
     "modeles": {
       "code_connexion": "Code de connexion",
-      "hello_world": "Message de test"
+      "hello_world": "Message de test",
+      "alerte_absences": "Absences du jour",
+      "alerte_notes": "Notes de la semaine",
+      "paiement_recu": "Paiement reçu",
+      "rappel_paiement": "Rappel de paiement",
+      "bulletin_disponible": "Bulletin disponible"
     },
     "statuts": {
       "en_attente": "En attente",
@@ -2822,7 +2830,8 @@
     "fiches_toute_ecole": "Toute l’école",
     "fiches_bilan": "{{n}} fiche(s) générée(s).",
     "fiches_sans_numero": "{{n}} élève(s) sans numéro utilisable : voir la dernière page.",
-    "fiches_telecharger": "Télécharger le PDF"
+    "fiches_telecharger": "Télécharger le PDF",
+    "onglet_alertes": "Alertes"
   },
   "famille": {
     "titre_connexion": "Espace famille",
@@ -2853,6 +2862,53 @@
     "installer_texte": "Retrouvez l’espace famille sur l’écran d’accueil de votre téléphone, comme une application.",
     "installer_iphone": "Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
     "installer": "Installer",
-    "plus_tard": "Plus tard"
+    "plus_tard": "Plus tard",
+    "alertes": "Alertes WhatsApp",
+    "alertes_aide": "Choisissez les messages que l’école vous envoie sur WhatsApp, pour ce numéro.",
+    "alertes_stop": "Vous avez répondu STOP : vous ne recevez plus aucune alerte. Cochez celles que vous voulez recevoir à nouveau.",
+    "alerte_absences": "Absences et retards",
+    "alerte_notes": "Nouvelles notes",
+    "alerte_paiements": "Paiements (reçus et rappels)",
+    "alerte_bulletins": "Bulletins disponibles",
+    "alerte_ecole_off": "non envoyé par l’école"
+  },
+  "alertes": {
+    "enregistre": "Réglages des alertes enregistrés",
+    "envoi_lance": "Envoi lancé : suivez-le dans l’onglet Messages WhatsApp.",
+    "mode_journal": "Le serveur est en mode « journal » : les alertes sont calculées et apparaissent dans Messages WhatsApp, mais aucune n’est réellement envoyée tant que WhatsApp n’est pas branché.",
+    "titre": "Alertes WhatsApp aux familles",
+    "aide": "Chaque parent dont le numéro figure sur la fiche d’un élève reçoit les alertes de ses enfants. Il peut les couper depuis l’espace famille ou en répondant STOP.",
+    "attestation": "J’atteste que les parents ont accepté de recevoir des messages de l’école sur WhatsApp.",
+    "atteste_le": "Attesté le {{date}}",
+    "attester_dabord": "Cochez d’abord l’attestation.",
+    "activer": "Envoyer les alertes",
+    "actives": "Les alertes partent selon les réglages ci-dessous.",
+    "inactives": "Aucune alerte ne part pour l’instant.",
+    "absences_titre": "Absences et retards",
+    "mode_soir": "Récapitulatif du soir",
+    "mode_immediat": "Immédiat",
+    "mode_off": "Désactivé",
+    "heure_envoi": "Heure d’envoi",
+    "soir_aide": "Un seul message par famille : les absences corrigées dans la journée ne sont pas envoyées.",
+    "immediat_aide": "Le message part dès l’enregistrement de la feuille d’appel, une fois par jour et par famille. Une erreur corrigée ensuite n’est pas rattrapée.",
+    "paiements_titre": "Paiements",
+    "paiement_recu": "Paiement reçu",
+    "paiement_recu_aide": "Montant, mois et numéro de reçu, dès l’enregistrement du paiement.",
+    "rappel": "Rappel des mensualités en retard",
+    "rappel_aide": "Une fois par mois, aux familles qui ont au moins une mensualité impayée (même calcul que l’écran des reliquats).",
+    "rappel_jour": "Le",
+    "rappel_heure": "du mois, à",
+    "contenu_titre": "Contenu des messages",
+    "contenu_detail": "Détaillé",
+    "contenu_avis": "Simple avis",
+    "exemple_detail": "Exemple : « Awa absente ; Moussa en retard (08h20) » — « Awa : 2 mois impayés (octobre, novembre), 15 000 FCFA »",
+    "exemple_avis": "Exemple : « Awa : 1 absence ; Moussa : 1 retard » — « Awa : 2 mois impayés ». Le détail est dans l’espace famille.",
+    "envoyer_absences": "Envoyer les absences du jour maintenant",
+    "envoyer_rappel": "Envoyer le rappel de paiement maintenant",
+    "envoi_unique": "Un envoi déjà parti aujourd’hui (absences) ou ce mois-ci (rappel) ne repart pas. Enregistrez d’abord vos réglages.",
+    "confirm_rappel_titre": "Envoyer le rappel de paiement ?",
+    "confirm_absences_titre": "Envoyer les absences du jour ?",
+    "confirm_msg": "Les familles concernées recevront le message sur WhatsApp maintenant. L’envoi automatique ne repartira pas pour la même période.",
+    "envoyer": "Envoyer"
   }
 }
