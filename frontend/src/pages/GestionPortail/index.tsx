@@ -11,6 +11,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { FamillesInjoignables } from './FamillesInjoignables';
 import { ComptesFamille } from './ComptesFamille';
 import { MessagesWhatsApp } from './MessagesWhatsApp';
+import { ReglagesFamille } from './ReglagesFamille';
 
 interface TokenLien {
   id: string;
@@ -42,7 +43,7 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
-  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'messages'>('comptes');
+  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'messages' | 'reglages'>('comptes');
   const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
 
   const charger = () => {
@@ -109,12 +110,14 @@ export function GestionPortailPage() {
               ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
               : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
             { value: 'messages', label: t('acces_familles.onglet_messages', 'Messages WhatsApp') },
+            { value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') },
           ]}
         />
       </div>
 
       {onglet === 'comptes' && <ComptesFamille />}
       {onglet === 'messages' && <MessagesWhatsApp />}
+      {onglet === 'reglages' && <ReglagesFamille />}
       {onglet === 'injoignables' && <FamillesInjoignables onTotal={setNbInjoignables} />}
       {onglet === 'liens' && (<>
       <div className="card card-pad" style={{ marginBottom: 16, maxWidth: 360 }}>

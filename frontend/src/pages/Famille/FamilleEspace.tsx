@@ -4,14 +4,43 @@ import { useTranslation } from 'react-i18next';
 import { LanguageSelect, applyDocumentLang, currentLang } from '../../components/ui/LanguageSelect';
 import { VueEleve, type PortailData } from '../PortailParent';
 import { appelFamille, NonConnecteError, type ProfilFamille, type AppareilFamille } from './api';
+import { activerAppliFamille, useInstallationFamille } from './pwa';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
+const CLE_INSTALLATION_MASQUEE = 'daaragest_famille_installation_masquee';
 
 function lireEnfantMemorise(): string | null {
   try { return localStorage.getItem(CLE_ENFANT); } catch { return null; }
 }
 function memoriserEnfant(id: string) {
   try { localStorage.setItem(CLE_ENFANT, id); } catch { /* stockage indisponible */ }
+}
+
+// Invite à installer l'appli sur l'écran d'accueil (Android : bouton ; iPhone : marche à suivre).
+function InviteInstallation() {
+  const { t } = useTranslation();
+  const { peutInstaller, aideIphone, installer } = useInstallationFamille();
+  const [masquee, setMasquee] = useState(() => { try { return localStorage.getItem(CLE_INSTALLATION_MASQUEE) === '1'; } catch { return false; } });
+  if (masquee || (!peutInstaller && !aideIphone)) return null;
+  const masquer = () => { setMasquee(true); try { localStorage.setItem(CLE_INSTALLATION_MASQUEE, '1'); } catch { /* sans gravité */ } };
+  return (
+    <div className="card card-pad" role="region" aria-label={t('famille.installer_titre', 'Installer l’application')}
+      style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <img src="/famille-icons/icon-192.png" alt="" width={40} height={40} style={{ borderRadius: 10 }} />
+      <div style={{ flex: 1, minWidth: 200 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{t('famille.installer_titre', 'Installer l’application')}</div>
+        <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>
+          {peutInstaller
+            ? t('famille.installer_texte', 'Retrouvez l’espace famille sur l’écran d’accueil de votre téléphone, comme une application.')
+            : t('famille.installer_iphone', 'Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».')}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {peutInstaller && <button type="button" className="btn btn-primary btn-sm" onClick={() => void installer()}>{t('famille.installer', 'Installer')}</button>}
+        <button type="button" className="btn btn-ghost btn-sm" onClick={masquer}>{t('famille.plus_tard', 'Plus tard')}</button>
+      </div>
+    </div>
+  );
 }
 
 // Espace famille : tous les enfants du numéro connecté, un sélecteur pour passer de l'un à l'autre,
@@ -28,6 +57,8 @@ export function FamilleEspacePage() {
   const [appareils, setAppareils] = useState<AppareilFamille[]>([]);
 
   const versConnexion = () => navigate('/famille/connexion', { replace: true });
+
+  useEffect(() => { activerAppliFamille(); }, []);
 
   useEffect(() => {
     appelFamille<ProfilFamille>('/moi')
@@ -125,6 +156,8 @@ export function FamilleEspacePage() {
             ))}
           </div>
         )}
+
+        {profil && <InviteInstallation />}
 
         {erreur && <div role="alert" className="card card-pad" style={{ color: 'var(--danger-text)', marginBottom: 16 }}>{erreur}</div>}
 

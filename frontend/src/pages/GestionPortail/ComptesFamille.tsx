@@ -8,6 +8,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { FichesConnexion } from './FichesConnexion';
 
 interface Appareil { id: string; appareil: string | null; created_at: string; derniere_activite: string }
 interface Compte {
@@ -32,6 +33,7 @@ export function ComptesFamille() {
   const [telephone, setTelephone] = useState('');
   const [codeDonne, setCodeDonne] = useState<CodeDonne | null>(null);
   const [confirmCouper, setConfirmCouper] = useState<Compte | null>(null);
+  const [modalFiches, setModalFiches] = useState(false);
 
   const charger = () => {
     setLoading(true);
@@ -82,8 +84,12 @@ export function ComptesFamille() {
         <div style={{ flex: '1 1 260px', maxWidth: 360 }}>
           <SearchInput value={recherche} onChange={setRecherche} placeholder={t('acces_familles.rechercher_compte', 'Numéro ou élève…')} />
         </div>
-        <Button onClick={() => setModalCode(true)}>{t('acces_familles.donner_code', 'Donner un code de connexion')}</Button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Button variant="secondary" onClick={() => setModalFiches(true)}>{t('acces_familles.fiches_bouton', 'Imprimer les fiches de connexion')}</Button>
+          <Button onClick={() => setModalCode(true)}>{t('acces_familles.donner_code', 'Donner un code de connexion')}</Button>
+        </div>
       </div>
+      <FichesConnexion isOpen={modalFiches} onClose={() => setModalFiches(false)} />
 
       <div className="card" style={{ overflow: 'hidden' }}>
         <div className="tbl-wrap">

@@ -1,10 +1,11 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChampEcole, ecoleMemorisee, memoriserEcole, type EcoleChoisie } from '../../components/auth/ChampEcole';
 import { LogoMark } from '../../components/ui/LogoMark';
 import { LanguageSelect } from '../../components/ui/LanguageSelect';
 import { appelFamille } from './api';
+import { activerAppliFamille } from './pwa';
 
 // Connexion d'un parent : école + numéro → code à 6 chiffres reçu sur WhatsApp (ou donné par le
 // secrétariat) → espace famille. La fiche QR remise par l'école ouvre cette page avec ?ecole=&tel=.
@@ -23,6 +24,8 @@ export function FamilleConnexionPage() {
   const [chargement, setChargement] = useState(false);
 
   const codeEcole = ecole?.code ?? saisieEcole.trim();
+
+  useEffect(() => { activerAppliFamille(); }, []);
 
   async function demander(e?: FormEvent) {
     e?.preventDefault();

@@ -43,7 +43,7 @@ export function genererMotDePasseTemporaire(): string {
 
 /** Écoles de la plateforme (hors établissement technique) avec leurs indicateurs. */
 export async function listerEtablissements() {
-  const [etabs, utilisateurs, eleves, classes, connexions, bloques] = await Promise.all([
+  const [etabs, utilisateurs, eleves, classes, connexions, bloques, whatsapp] = await Promise.all([
     prisma.etablissement.findMany({
       where: { est_plateforme: false },
       select: { id: true, nom_fr: true, code: true, adresse: true, telephone: true, email: true, actif: true, created_at: true },
@@ -59,6 +59,12 @@ export async function listerEtablissements() {
       where: { actif: true, role: { libelle_fr: ROLES.ADMIN }, verrouille_jusqu: { gt: new Date() } },
       _count: { _all: true },
     }),
+    // Messages WhatsApp réellement envoyés ce mois-ci (refacturation), par expéditeur.
+    prisma.messageWhatsApp.groupBy({
+      by: ['etablissement_id', 'expediteur'],
+      where: { ...filtreMessagesFactures(), created_at: { gte: debutDuMois() } },
+      _count: { _all: true },
+    }),
   ]);
   const nb = (rows: { etablissement_id: string; _count: { _all: number } }[], id: string) =>
     rows.find(r => r.etablissement_id === id)?._count._all ?? 0;
@@ -69,7 +75,24 @@ export async function listerEtablissements() {
     nb_classes: nb(classes, e.id),
     derniere_connexion: connexions.find(c => c.etablissement_id === e.id)?._max.last_login ?? null,
     admins_bloques: nb(bloques, e.id),
+    whatsapp_mois: {
+      plateforme: whatsapp.find(w => w.etablissement_id === e.id && w.expediteur === 'plateforme')?._count._all ?? 0,
+      ecole: whatsapp.find(w => w.etablissement_id === e.id && w.expediteur === 'ecole')?._count._all ?? 0,
+    },
   }));
+}
+
+/** Premier jour du mois en cours (heure de Dakar = UTC). */
+export function debutDuMois(maintenant = new Date()): Date {
+  return new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), 1));
+}
+
+/** Messages comptés pour la refacturation : acceptés par Meta (pas les échecs, ni le mode journal). */
+export function filtreMessagesFactures() {
+  return {
+    statut: { in: ['envoye', 'remis', 'lu'] },
+    NOT: { meta_message_id: { startsWith: 'journal-' } },
+  };
 }
 
 /** École modifiable depuis la console (jamais l'établissement technique de la plateforme). */

@@ -61,6 +61,7 @@ export const CLES_PHRASES = [
   'CREATE.CahierVisa', 'DELETE.CahierVisa',
   'PORTAIL_GENERATE', 'PORTAIL_GENERATE.rotation', 'PORTAIL_REVOKE',
   'FAMILLE_CODE', 'FAMILLE_ACCES.desactive', 'FAMILLE_ACCES.reactive', 'FAMILLE_ACCES.appareil',
+  'FAMILLE_REGLAGES.liens_actifs', 'FAMILLE_REGLAGES.liens_inactifs', 'FAMILLE_REGLAGES.whatsapp', 'FAMILLE_REGLAGES.whatsapp_supprime',
   'PROGRESSION_VALIDATE',
 ] as const;
 
@@ -215,6 +216,11 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
       return ph('FAMILLE_CODE', { telephone: str(d.telephone) });
     case 'FAMILLE_ACCES.CompteFamille':
       return ph(d.code === 'reactive' ? 'FAMILLE_ACCES.reactive' : d.code === 'appareil' ? 'FAMILLE_ACCES.appareil' : 'FAMILLE_ACCES.desactive', { telephone: str(d.telephone) });
+    case 'FAMILLE_REGLAGES.Etablissement': {
+      const code = str(d.code);
+      const cle = code === 'liens_actifs' || code === 'liens_inactifs' || code === 'whatsapp_supprime' ? code : 'whatsapp';
+      return ph(`FAMILLE_REGLAGES.${cle}`);
+    }
 
     case 'PROGRESSION_VALIDATE.ProgressionEleve':
       return ph('PROGRESSION_VALIDATE', { nom: str(d.nom), matricule: str(d.matricule), decision: str(d.code) });

@@ -373,6 +373,9 @@ model ConfigNotes {
   // repli sur l'unique bulletin annuel si l'élève n'en a qu'un. Une valeur de
   // code de filière ('FR', 'AR'…) force la décision sur cette filière.
   filiere_decision           String   @default("COMBINE")
+  // Anciens liens portail par enfant (/portail/:token). À false, ils répondent « Lien désactivé —
+  // utilisez l'espace famille » ; l'espace famille (connexion par numéro) n'est pas concerné.
+  portail_liens_eleve_actifs Boolean  @default(true)
   updated_at                 DateTime @updatedAt
 
   etablissement Etablissement @relation(fields: [etablissement_id], references: [id])

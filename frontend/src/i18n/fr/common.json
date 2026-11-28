@@ -1661,7 +1661,10 @@
     "devoir_type_lecon": "Leçon",
     "devoir_type_exercice": "Exercice",
     "devoir_type_recitation": "Récitation",
-    "devoir_type_autre": "Autre"
+    "devoir_type_autre": "Autre",
+    "desactive": "Ce lien n’est plus utilisé",
+    "desactive_msg": "L’école suit maintenant les élèves dans l’espace famille : connectez-vous avec votre numéro de téléphone pour voir tous vos enfants.",
+    "ouvrir_espace_famille": "Ouvrir l’espace famille"
   },
   "activite": {
     "titre": "Activités parascolaires",
@@ -2181,7 +2184,8 @@
       "PORTAIL_REVOKE": "Lien parents désactivé",
       "BULLETIN_DEVERROUILLAGE": "Saisie rouverte",
       "FAMILLE_CODE": "Code famille donné",
-      "FAMILLE_ACCES": "Accès famille modifié"
+      "FAMILLE_ACCES": "Accès famille modifié",
+      "FAMILLE_REGLAGES": "Réglages espace famille"
     },
     "entites": {
       "Eleve": "Élève",
@@ -2253,7 +2257,11 @@
       "FAMILLE_ACCES.desactive": "a coupé l'accès famille du {{telephone}}",
       "FAMILLE_ACCES.reactive": "a rétabli l'accès famille du {{telephone}}",
       "FAMILLE_ACCES.appareil": "a déconnecté un appareil de la famille du {{telephone}}",
-      "PROGRESSION_VALIDATE": "a validé la décision de passage de {{nom}} : {{decision}}"
+      "PROGRESSION_VALIDATE": "a validé la décision de passage de {{nom}} : {{decision}}",
+      "FAMILLE_REGLAGES.liens_actifs": "a réactivé les anciens liens par enfant du portail parent",
+      "FAMILLE_REGLAGES.liens_inactifs": "a désactivé les anciens liens par enfant du portail parent",
+      "FAMILLE_REGLAGES.whatsapp": "a modifié le numéro WhatsApp de l'école",
+      "FAMILLE_REGLAGES.whatsapp_supprime": "a retiré le numéro WhatsApp de l'école"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",
@@ -2477,7 +2485,11 @@
     "copie": "Copié",
     "fermer": "Fermer",
     "vide": "Aucun établissement.",
-    "err": "Opération impossible"
+    "err": "Opération impossible",
+    "whatsapp_mois": "WhatsApp ce mois-ci",
+    "whatsapp_pied": "numéro DaaraGest · {{n}} via le numéro des écoles",
+    "whatsapp": "WhatsApp (mois)",
+    "whatsapp_detail": "DaaraGest : {{p}} · numéro de l’école : {{e}}"
   },
   "aide": {
     "titre": "Aide"
@@ -2754,7 +2766,8 @@
     "message": "Message",
     "aucun_message": "Aucun message envoyé",
     "modeles": {
-      "code_connexion": "Code de connexion"
+      "code_connexion": "Code de connexion",
+      "hello_world": "Message de test"
     },
     "statuts": {
       "en_attente": "En attente",
@@ -2762,7 +2775,54 @@
       "remis": "Remis",
       "lu": "Lu",
       "echec": "Échec"
-    }
+    },
+    "onglet_reglages": "Réglages",
+    "liens_rouverts": "Les liens par enfant fonctionnent de nouveau",
+    "liens_fermes": "Les liens par enfant sont désactivés",
+    "reglage_liens_titre": "Anciens liens par enfant",
+    "reglage_liens_aide": "Quand toutes les familles utilisent l’espace famille, désactivez les anciens liens : ils afficheront « Ce lien n’est plus utilisé » avec un bouton vers l’espace famille. Vous pouvez les réactiver à tout moment.",
+    "reglage_liens": "Liens par enfant actifs",
+    "reglage_liens_on": "Les liens envoyés aux parents fonctionnent.",
+    "reglage_liens_off": "Les liens renvoient vers l’espace famille.",
+    "confirmer_fermer_titre": "Désactiver les liens par enfant ?",
+    "confirmer_fermer_msg": "Les parents qui utilisent encore un lien ne verront plus les notes par ce lien : ils devront se connecter à l’espace famille avec leur numéro.",
+    "desactiver": "Désactiver",
+    "wa_enregistre": "Numéro WhatsApp de l’école enregistré",
+    "wa_retire": "Numéro de l’école retiré : les messages partent du numéro DaaraGest",
+    "wa_exp_ecole": "numéro de l’école",
+    "wa_exp_plateforme": "numéro DaaraGest",
+    "wa_exp_aucun": "aucun numéro configuré",
+    "wa_titre": "WhatsApp de l’école",
+    "facultatif": "Facultatif",
+    "wa_aide": "Par défaut, les codes et alertes partent du numéro WhatsApp DaaraGest. Si l’école a son propre compte WhatsApp Business (Meta), saisissez ici l’identifiant du numéro et le jeton d’accès : les messages partiront alors au nom de l’école.",
+    "wa_expediteur": "Les messages partent actuellement du :",
+    "wa_mode_journal": "Le serveur est en mode « journal » : aucun message WhatsApp n’est réellement envoyé pour l’instant.",
+    "wa_sans_cle": "Le serveur n’a pas encore de clé de chiffrement WhatsApp : l’enregistrement d’un numéro d’école est impossible.",
+    "wa_phone_id": "Identifiant du numéro (Phone number ID)",
+    "wa_jeton": "Jeton d’accès permanent",
+    "wa_deja": "Enregistré — laisser vide pour le garder",
+    "wa_secret": "Clé secrète de l’application (facultatif)",
+    "wa_actif": "Envoyer depuis le numéro de l’école",
+    "wa_actif_aide": "Activez seulement après un message de test réussi et l’approbation des modèles par Meta.",
+    "wa_retirer": "Retirer le numéro de l’école",
+    "wa_maj": "Dernière modification :",
+    "wa_test_titre": "Message de test",
+    "wa_test_aide": "Envoie le message d’exemple « hello_world » de Meta avec les identifiants de l’école, même si le numéro n’est pas encore activé.",
+    "wa_test_numero": "Numéro qui reçoit le test",
+    "wa_tester": "Envoyer le test",
+    "wa_test_ok": "Message accepté par Meta pour le {{tel}}. Vérifiez sa réception sur le téléphone.",
+    "wa_test_journal": "Mode journal : le message a été tracé mais pas envoyé.",
+    "wa_test_echec": "Échec :",
+    "wa_retirer_titre": "Retirer le numéro de l’école ?",
+    "wa_retirer_msg": "Le jeton enregistré sera effacé. Les messages partiront du numéro DaaraGest.",
+    "fiches_bouton": "Imprimer les fiches de connexion",
+    "fiches_titre": "Fiches de connexion à imprimer",
+    "fiches_aide": "Une fiche par numéro de parent (frères et sœurs regroupés), avec un QR code qui ouvre l’espace famille. Deux fiches par page A4, à découper. Les élèves sans numéro utilisable sont listés à la fin.",
+    "fiches_classe": "Classe",
+    "fiches_toute_ecole": "Toute l’école",
+    "fiches_bilan": "{{n}} fiche(s) générée(s).",
+    "fiches_sans_numero": "{{n}} élève(s) sans numéro utilisable : voir la dernière page.",
+    "fiches_telecharger": "Télécharger le PDF"
   },
   "famille": {
     "titre_connexion": "Espace famille",
@@ -2788,6 +2848,11 @@
     "depuis": "Connecté le",
     "deconnecter_appareil": "Déconnecter",
     "aucun_enfant": "Aucun élève inscrit cette année n’est rattaché à votre numéro. Contactez le secrétariat de l’école.",
-    "code_pour": "Code pour le {{tel}}"
+    "code_pour": "Code pour le {{tel}}",
+    "installer_titre": "Installer l’application",
+    "installer_texte": "Retrouvez l’espace famille sur l’écran d’accueil de votre téléphone, comme une application.",
+    "installer_iphone": "Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
+    "installer": "Installer",
+    "plus_tard": "Plus tard"
   }
 }

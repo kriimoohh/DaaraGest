@@ -24,6 +24,7 @@ export const AUDIT_ACTIONS = [
   'BULLETIN_DEVERROUILLAGE', // Bulletin — période verrouillée rouverte à la saisie
   'FAMILLE_CODE',          // Espace famille — code de connexion donné par le secrétariat
   'FAMILLE_ACCES',         // Espace famille — accès d'un numéro coupé/rétabli, appareil déconnecté
+  'FAMILLE_REGLAGES',      // Espace famille — anciens liens activés/désactivés, WhatsApp de l'école
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -51,6 +52,7 @@ const ACTION_LABEL_FR: Record<AuditAction, string> = {
   BULLETIN_DEVERROUILLAGE: 'Période déverrouillée',
   FAMILLE_CODE: 'Code de connexion famille donné',
   FAMILLE_ACCES: 'Accès famille modifié',
+  FAMILLE_REGLAGES: 'Réglages de l\'espace famille modifiés',
 };
 
 const ENTITE_LABEL_FR: Record<string, string> = {

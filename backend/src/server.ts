@@ -88,7 +88,8 @@ async function build() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'Accept'],
-    exposedHeaders: ['Set-Cookie'],
+    // En-têtes lus par l'interface (autre origine que l'API) sur les PDF générés en lot.
+    exposedHeaders: ['Set-Cookie', 'X-Cartes-Erreurs', 'X-Fiches', 'X-Sans-Numero'],
     preflight: true,
     strictPreflight: false,
   });

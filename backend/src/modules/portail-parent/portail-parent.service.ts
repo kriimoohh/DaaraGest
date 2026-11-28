@@ -80,14 +80,29 @@ export async function revoquerToken(token: string, etablissement_id: string, act
   return updated;
 }
 
+export const MESSAGE_LIENS_DESACTIVES = 'Lien désactivé — utilisez l\'espace famille';
+
+export class LiensDesactivesError extends Error {
+  constructor() { super(MESSAGE_LIENS_DESACTIVES); }
+}
+
+// L'école peut fermer les anciens liens par enfant une fois les familles passées à l'espace famille.
+async function exigerLiensEleveActifs(etablissement_id: string): Promise<void> {
+  const config = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { portail_liens_eleve_actifs: true } });
+  if (config && !config.portail_liens_eleve_actifs) throw new LiensDesactivesError();
+}
+
 export async function getPortailData(token: string) {
   const record = await prisma.portailParentToken.findUnique({
     where: { token },
     include: { eleve: true, etablissement: { select: { nom_fr: true, logo_url: true, actif: true } } },
   });
-  if (!record || !record.actif) throw new Error('Lien invalide ou désactivé');
+  if (!record) throw new Error('Lien invalide ou désactivé');
   // Établissement suspendu par la plateforme : le portail est fermé comme le reste de l'application.
   if (!record.etablissement.actif) throw new Error('Portail indisponible — contactez l\'établissement');
+  // Liens fermés par l'école : TOUT ancien lien (même révoqué ou expiré) renvoie vers l'espace famille.
+  await exigerLiensEleveActifs(record.etablissement_id);
+  if (!record.actif) throw new Error('Lien invalide ou désactivé');
   if (record.expires_at && record.expires_at < new Date()) throw new Error('Lien expiré — demandez un nouveau lien à l\'établissement');
 
   return donneesEleve(record.etablissement_id, record.eleve, record.etablissement);
@@ -269,8 +284,10 @@ export async function getBulletinPdfViaToken(token: string, bulletin_id: string)
     where: { token },
     select: { actif: true, expires_at: true, etablissement_id: true, eleve_id: true, etablissement: { select: { actif: true } } },
   });
-  if (!record || !record.actif) throw new Error('Lien invalide ou désactivé');
+  if (!record) throw new Error('Lien invalide ou désactivé');
   if (!record.etablissement.actif) throw new Error('Portail indisponible — contactez l\'établissement');
+  await exigerLiensEleveActifs(record.etablissement_id);
+  if (!record.actif) throw new Error('Lien invalide ou désactivé');
   if (record.expires_at && record.expires_at < new Date()) throw new Error('Lien expiré');
 
   return pdfBulletinEleve(record.etablissement_id, record.eleve_id, bulletin_id);

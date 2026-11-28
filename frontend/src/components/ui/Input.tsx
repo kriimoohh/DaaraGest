@@ -41,7 +41,8 @@ export function Input({ label, error, id, className = '', ...rest }: InputProps)
       className={['input', error ? 'input-error' : '', className].filter(Boolean).join(' ')}
       style={{
         ...(error ? { borderColor: 'var(--danger)' } : undefined),
-        ...(isPassword ? { paddingInlineEnd: 38 } : undefined),
+        // Enveloppé pour l'icône œil : sans largeur explicite, il ne s'étire plus comme les autres champs.
+        ...(isPassword ? { paddingInlineEnd: 38, width: '100%' } : undefined),
         ...rest.style,
       }}
     />
