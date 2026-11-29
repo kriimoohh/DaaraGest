@@ -286,7 +286,7 @@ describe('préférences du parent (espace famille)', () => {
     const lu = (await app.inject({ method: 'GET', url: '/api/v1/famille/alertes', cookies: c })).json();
     expect(lu).toMatchObject({ recues: { absences: false, notes: false, paiements: false, bulletins: false }, ecole: { absences: true, paiements: true } });
 
-    const maj = await app.inject({ method: 'PUT', url: '/api/v1/famille/alertes', payload: { absences: true, notes: false, paiements: true, bulletins: true }, cookies: c });
+    const maj = await app.inject({ method: 'PUT', url: '/api/v1/famille/alertes', payload: { absences: true, notes: false, paiements: true, bulletins: true, carnet: true }, cookies: c });
     expect(maj.statusCode).toBe(200);
     expect(maj.json()).toMatchObject({ recues: { absences: true, notes: false, paiements: true, bulletins: true } });
     expect((await prisma.preferenceAlerte.findMany({ where: { telephone: T1, etablissement_id: A } })).map(l => l.type)).toEqual(['notes']);

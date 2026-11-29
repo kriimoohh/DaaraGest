@@ -76,6 +76,10 @@ model Etablissement {
   envois_alertes         EnvoiAlerte[]
   justifications_absence JustificationAbsence[]
   pieces_justificatives  PieceJustificative[]
+  mots_carnet            MotCarnet[]
+  messages_carnet        MessageCarnet[]
+  signatures_carnet      SignatureCarnet[]
+  lectures_carnet        LectureCarnet[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -606,6 +610,7 @@ model Eleve {
   presences_activites    PresenceActivite[]
   emprunts               Emprunt[]
   justifications_absence JustificationAbsence[]
+  mots_carnet            MotCarnet[]
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1530,4 +1535,77 @@ model PieceJustificative {
 
   etablissement Etablissement        @relation(fields: [etablissement_id], references: [id])
   justification JustificationAbsence @relation(fields: [justification_id], references: [id], onDelete: Cascade)
+}
+
+// ─── Carnet de correspondance (lot B3) ──────────────────────────────────────
+// Conception : docs/superpowers/specs/2026-11-29-espace-famille-lot-b3-carnet-design.md
+
+// Un échange au sujet d'un élève, entre la vie scolaire et sa famille (dans les deux sens).
+model MotCarnet {
+  id                 String   @id @default(uuid())
+  etablissement_id   String
+  eleve_id           String
+  objet              String
+  origine            String // ecole | famille
+  cree_par           String? // Utilisateur.id (origine ecole)
+  cree_par_telephone String? // numéro du parent (origine famille)
+  signature_requise  Boolean  @default(false)
+  non_lu_ecole       Boolean  @default(false) // un message de la famille attend la vie scolaire
+  dernier_message_le DateTime @default(now())
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  etablissement Etablissement     @relation(fields: [etablissement_id], references: [id])
+  eleve         Eleve             @relation(fields: [eleve_id], references: [id])
+  messages      MessageCarnet[]
+  signatures    SignatureCarnet[]
+  lectures      LectureCarnet[]
+
+  @@index([etablissement_id, dernier_message_le])
+  @@index([eleve_id])
+}
+
+model MessageCarnet {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  mot_id           String
+  auteur           String // ecole | famille
+  utilisateur_id   String?
+  telephone        String?
+  texte            String
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  mot           MotCarnet     @relation(fields: [mot_id], references: [id], onDelete: Cascade)
+
+  @@index([mot_id, created_at])
+  @@index([etablissement_id, telephone, created_at])
+}
+
+// « Vu et signé » : un par numéro de parent (chaque parent signe pour son compte). Définitif.
+model SignatureCarnet {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  mot_id           String
+  telephone        String
+  signe_le         DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  mot           MotCarnet     @relation(fields: [mot_id], references: [id], onDelete: Cascade)
+
+  @@unique([mot_id, telephone])
+}
+
+// Dernière lecture d'un mot par un numéro de parent (compteur « non lus » de l'espace famille).
+model LectureCarnet {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  mot_id           String
+  telephone        String
+  lu_le            DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  mot           MotCarnet     @relation(fields: [mot_id], references: [id], onDelete: Cascade)
+
+  @@unique([mot_id, telephone])
 }

@@ -44,7 +44,8 @@
     "groupe_administration": "Administration",
     "cahier_texte": "Class journal",
     "groupe_referentiels": "Reference data",
-    "groupe_vie_scolaire": "School life"
+    "groupe_vie_scolaire": "School life",
+    "carnet": "Correspondence notebook"
   },
   "common": {
     "actif": "Active",
@@ -2859,7 +2860,8 @@
     "notif_bientot": "Notifications will be available soon. Meanwhile, everything is visible here in the family space.",
     "alertes_aide_push": "Choose what you want to receive for this number:",
     "err_champs_code": "Choose your school, then enter your number and the 6-digit code.",
-    "code_aide": "The code is printed on the sheet given by the school. Lost sheet or expired code? The school office will give you a new one."
+    "code_aide": "The code is printed on the sheet given by the school. Lost sheet or expired code? The school office will give you a new one.",
+    "alerte_carnet": "Correspondence notebook"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
@@ -2962,5 +2964,48 @@
     "acceptee": "Accepted: the absence is justified.",
     "acceptee_prevision": "Accepted: {{n}} day(s) recorded as justified absence.",
     "refusee": "Request refused: the family sees your reason."
+  },
+  "carnet": {
+    "titre": "Correspondence notebook",
+    "sous_titre": "Exchanges with families about a student. Parents read, reply and sign in the family space.",
+    "nouveau": "New note",
+    "filtre": "Filter",
+    "tous": "All",
+    "non_lus": "Unread",
+    "a_signer": "Awaiting signature",
+    "classe": "Class",
+    "toutes_classes": "All classes",
+    "vide": "No note yet.",
+    "non_lu": "Unread",
+    "de_la_famille": "From the family",
+    "signatures": "Signed {{n}}/{{total}}",
+    "famille": "Family",
+    "pas_encore_signe": "Not yet signed by the parents.",
+    "signe_par": "Seen and signed by {{tel}} on {{date}}",
+    "repondre_ph": "Your reply…",
+    "envoyer": "Send",
+    "envoye": "{{n}} note(s) sent to families.",
+    "destinataire": "Recipient",
+    "une_classe": "A whole class",
+    "un_eleve": "A student",
+    "eleve": "Student",
+    "changer": "Change",
+    "rechercher": "Name or ID…",
+    "objet": "Subject",
+    "message": "Message",
+    "demander_signature": "Ask parents for “seen and signed”",
+    "onglet": "Notebook",
+    "retour": "All notes",
+    "l_ecole": "The school",
+    "vous": "You",
+    "signe_le": "Seen and signed on {{date}}",
+    "signer": "Seen and signed",
+    "aide_famille": "Notes from the school and your exchanges with the school office.",
+    "ecrire": "Write to the school",
+    "vide_famille": "No note yet.",
+    "nouveau_badge": "New",
+    "a_signer_badge": "To sign",
+    "de_l_ecole": "From the school",
+    "de_vous": "Sent by the family"
   }
 }

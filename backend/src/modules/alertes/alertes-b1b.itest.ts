@@ -221,7 +221,7 @@ describe('espace famille : reçu PDF et catégories', () => {
     expect((await app.inject({ method: 'GET', url: `/api/v1/famille/enfants/${ids.awa}/paiements/${pAwa.id}/recu` })).statusCode).toBe(401);
 
     const prefs = (await app.inject({ method: 'GET', url: '/api/v1/famille/alertes', cookies: c })).json();
-    expect(prefs.ecole).toEqual({ absences: true, notes: true, paiements: true, bulletins: true });
+    expect(prefs.ecole).toEqual({ absences: true, notes: true, paiements: true, bulletins: true, carnet: true });
   });
 
   it('envoi manuel des notes : 202, ou 409 si désactivé', async () => {

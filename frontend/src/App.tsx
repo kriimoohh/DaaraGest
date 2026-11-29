@@ -66,6 +66,7 @@ const AuditPage          = lazyWithReload(() => import('./pages/Audit').then(m =
 const GestionPortailPage = lazyWithReload(() => import('./pages/GestionPortail').then(m => ({ default: m.GestionPortailPage })));
 const BibliothequeePage  = lazyWithReload(() => import('./pages/Bibliotheque').then(m => ({ default: m.BibliothequeePage })));
 const PlateformePage     = lazyWithReload(() => import('./pages/Plateforme').then(m => ({ default: m.PlateformePage })));
+const CarnetPage = lazyWithReload(() => import('./pages/Carnet').then(m => ({ default: m.CarnetPage })));
 const DemandesAbsencePersonnelPage = lazyWithReload(() => import('./pages/DemandesAbsencePersonnel').then(m => ({ default: m.DemandesAbsencePersonnelPage })));
 
 // Mêmes listes que la Sidebar — source de vérité unique côté frontend
@@ -171,6 +172,9 @@ export default function App() {
             } />
             <Route path="/bibliotheque" element={
               <ProtectedRoute roles={ROLES.gestion}><BibliothequeePage /></ProtectedRoute>
+            } />
+            <Route path="/carnet" element={
+              <ProtectedRoute roles={['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité']}><CarnetPage /></ProtectedRoute>
             } />
             <Route path="/demandes-absence-personnel" element={
               <ProtectedRoute roles={ROLES.gestion}><DemandesAbsencePersonnelPage /></ProtectedRoute>
