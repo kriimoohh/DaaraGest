@@ -43,6 +43,7 @@ export function categoriesOuvertes(r: ReglagesAlertes): Record<Categorie, boolea
     bulletins: ouvert && r.bulletin_actif,
     // Carnet de correspondance : messages de l'école, toujours proposés (indépendants des alertes).
     carnet: true,
+    annonces: true,
   };
 }
 

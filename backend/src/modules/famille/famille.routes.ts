@@ -16,6 +16,7 @@ import { creerDemande, demandesDeLEleve } from '../justifications/justifications
 import { JustificationError, MOTIFS } from '../justifications/regles';
 import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
 import { CarnetError, OBJET_MAX, TEXTE_MAX, creerMotFamille, lireMotFamille, motsFamille, repondreFamille, signerMot } from '../carnet/carnet.service';
+import { AnnonceError, annoncesFamille, marquerLue, repondreSondage } from '../annonces/annonces.service';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -220,6 +221,33 @@ export async function familleRoutes(fastify: FastifyInstance) {
       if (e instanceof JustificationError) return reply.status(e.statusCode).send({ error: e.message });
       throw e;
     }
+  });
+
+  // Annonces de l'école (lot C1) : celles qui concernent un des enfants du numéro.
+  const enfantsIds = async (j: JetonFamille) => (await enfantsDuNumero(j.etab, j.tel)).map(e => e.id);
+  const annonceAction = async (reply: FastifyReply, action: () => Promise<unknown>) => {
+    try { return reply.send(await action() ?? { ok: true }); }
+    catch (e) {
+      if (e instanceof AnnonceError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
+  };
+
+  fastify.get('/annonces', connecte, async (request) => {
+    const j = f(request);
+    return annoncesFamille(j.etab, j.tel, await enfantsIds(j));
+  });
+
+  fastify.post('/annonces/:id/lu', connecte, async (request, reply) => {
+    const j = f(request);
+    return annonceAction(reply, async () => { await marquerLue(j.etab, j.tel, (request.params as { id: string }).id, await enfantsIds(j)); return undefined; });
+  });
+
+  fastify.post('/annonces/:id/reponse', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const p = z.object({ choix: z.array(z.number().int().min(0).max(20)).min(1).max(10) }).safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Choisissez une réponse.' });
+    const j = f(request);
+    return annonceAction(reply, async () => { await repondreSondage(j.etab, j.tel, (request.params as { id: string }).id, p.data.choix, await enfantsIds(j)); return undefined; });
   });
 
   // Carnet de correspondance (lot B3) : échanges avec la vie scolaire au sujet de l'enfant.

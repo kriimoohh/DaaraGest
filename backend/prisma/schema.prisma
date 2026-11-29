@@ -80,6 +80,9 @@ model Etablissement {
   messages_carnet        MessageCarnet[]
   signatures_carnet      SignatureCarnet[]
   lectures_carnet        LectureCarnet[]
+  annonces               Annonce[]
+  lectures_annonces      LectureAnnonce[]
+  reponses_sondages      ReponseSondage[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -1608,4 +1611,57 @@ model LectureCarnet {
   mot           MotCarnet     @relation(fields: [mot_id], references: [id], onDelete: Cascade)
 
   @@unique([mot_id, telephone])
+}
+
+// ─── Annonces et sondages aux familles (lot C1) ─────────────────────────────
+// Conception : docs/superpowers/specs/2026-11-29-espace-famille-lot-c-communication-design.md
+
+// Annonce à toute l'école, un niveau ou une classe ; peut porter un sondage. Ne se modifie pas
+// une fois publiée (on la supprime et on en publie une autre).
+model Annonce {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  titre            String
+  texte            String
+  auteur_id        String
+  cible            String // ecole | niveau | classe
+  cible_id         String?
+  sondage          Json? // { question, choix: string[], multiple: boolean }
+  publiee_le       DateTime @default(now())
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement    @relation(fields: [etablissement_id], references: [id])
+  lectures      LectureAnnonce[]
+  reponses      ReponseSondage[]
+
+  @@index([etablissement_id, publiee_le])
+}
+
+// Accusé de lecture : un par numéro de parent.
+model LectureAnnonce {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  annonce_id       String
+  telephone        String
+  lu_le            DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  annonce       Annonce       @relation(fields: [annonce_id], references: [id], onDelete: Cascade)
+
+  @@unique([annonce_id, telephone])
+}
+
+// Réponse à un sondage : une par numéro de parent, définitive. `choix` = indices des options.
+model ReponseSondage {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  annonce_id       String
+  telephone        String
+  choix            Int[]
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  annonce       Annonce       @relation(fields: [annonce_id], references: [id], onDelete: Cascade)
+
+  @@unique([annonce_id, telephone])
 }
