@@ -3,7 +3,7 @@ import { getBaremesClasse } from '../bulletins/bulletins.service';
 import { DEFAULT_NOTE_MAX } from '../../utils/notes';
 import { cleSemaine } from './echeances';
 import { Bilan, OptionsDiffusion, bilanVide, contenuDe, diffuser, elevesAvecNumeros, parNumero, reglagesAlertes } from './envoi';
-import { EnfantNotes, NoteTexte, texteNotes } from './textes';
+import { EnfantNotes, NoteTexte, texteNotes, titreAlerte } from './textes';
 
 // Récapitulatif hebdomadaire des notes : notes d'évaluation et notes de période saisies ou
 // modifiées depuis le dernier récapitulatif de l'école (7 jours au plus), chacune sur son barème
@@ -80,15 +80,15 @@ export async function envoyerNotes(etablissement_id: string, maintenant: Date, o
   const contenu = contenuDe(reglages);
   const messages = [...parNumero([...eleves.values()])].map(([telephone, enfants]) => ({
     telephone,
-    corps: (langue: 'fr' | 'ar') => {
+    notification: (langue: 'fr' | 'ar') => {
       const blocs: EnfantNotes[] = enfants.map(e => ({
         prenom: e.prenom_fr,
         notes: (parEleve.get(e.id) ?? [])
           .map((n): NoteTexte => ({ matiere: (langue === 'ar' && n.matiere.ar) || n.matiere.fr, valeur: n.valeur, max: n.max }))
           .sort((a, b) => a.matiere.localeCompare(b.matiere)),
       }));
-      return [ecole.nom_fr, texteNotes(blocs, contenu, langue)];
+      return { titre: titreAlerte('notes', ecole.nom_fr, langue), corps: texteNotes(blocs, contenu, langue) };
     },
   }));
-  return diffuser(etablissement_id, 'notes', cleSemaine(maintenant), 'alerte_notes', messages, o);
+  return diffuser(etablissement_id, 'notes', cleSemaine(maintenant), messages, o);
 }

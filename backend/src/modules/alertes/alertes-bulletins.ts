@@ -1,7 +1,7 @@
 import prisma from '../../config/database';
 import { periodeNomAr, periodeNomFr } from '../bulletins/bulletin.template';
 import { Bilan, OptionsDiffusion, diffuser, elevesAvecNumeros, parNumero } from './envoi';
-import { texteBulletin } from './textes';
+import { texteBulletin, titreAlerte } from './textes';
 
 // « Bulletin disponible » : envoyé par le bouton « Prévenir les familles » de l'écran des bulletins
 // (classe × filière × période), aux parents des élèves de la classe qui ont ce bulletin généré.
@@ -47,8 +47,8 @@ export async function envoyerBulletins(etablissement_id: string, c: CibleBulleti
   const periode = c.periode === 0 ? null : { fr: periodeNomFr(c.periode, config?.nb_periodes ?? 3, noms), ar: periodeNomAr(c.periode) };
   const messages = [...parNumero([...eleves.values()])].map(([telephone, enfants]) => ({
     telephone,
-    corps: (langue: 'fr' | 'ar') => [ecole.nom_fr, texteBulletin(enfants.map(e => e.prenom_fr), periode, langue)],
+    notification: (langue: 'fr' | 'ar') => ({ titre: titreAlerte('bulletin', ecole.nom_fr, langue), corps: texteBulletin(enfants.map(e => e.prenom_fr), periode, langue) }),
   }));
-  const bilan = await diffuser(etablissement_id, 'bulletin', cleBulletins(c), 'bulletin_disponible', messages, o);
+  const bilan = await diffuser(etablissement_id, 'bulletin', cleBulletins(c), messages, o);
   return { ...bilan, sans_numero };
 }

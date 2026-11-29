@@ -2,10 +2,9 @@ import crypto from 'crypto';
 import prisma, { horsIsolation } from '../../config/database';
 import { env } from '../../config/env';
 import { normaliserTelephone } from '../../utils/telephone';
-import { envoyerModele, ConfigWhatsAppPlateforme, configDepuisEnv } from '../whatsapp/whatsapp.service';
 
-// Espace famille — connexion d'un parent par son numéro + un code à 6 chiffres (WhatsApp ou donné
-// par le secrétariat), sessions longues par appareil. Conception :
+// Espace famille — connexion d'un parent par son numéro + un code à 6 chiffres (imprimé sur la fiche
+// QR ou donné par le secrétariat), sessions longues par appareil. Conception :
 // docs/superpowers/specs/2026-11-28-espace-famille-lot-a-design.md (§4).
 
 export const CODE_DUREE_MS = 10 * 60 * 1000;
@@ -82,52 +81,30 @@ export async function enfantsDuNumero(etablissement_id: string, telephone: strin
   }));
 }
 
-// ─── Demande de code (WhatsApp) ─────────────────────────────────────────────
+// ─── Codes imprimés sur les fiches QR ───────────────────────────────────────
 
-export type RaisonSansEnvoi = 'ecole' | 'numero' | 'inconnu' | 'quota';
+export const CODE_FICHE_DUREE_MS = 30 * 24 * 60 * 60 * 1000;
 
-export interface ResultatDemande {
-  // Ce que voit le parent : TOUJOURS le même message, qu'on connaisse le numéro ou non.
-  envoye: boolean;
-  raison?: RaisonSansEnvoi;
-  // Envoi WhatsApp lancé en arrière-plan (la réponse ne doit pas être plus lente pour un numéro
-  // connu : sinon le délai trahirait les numéros inscrits). Exposé pour les tests.
-  envoi?: Promise<unknown>;
-}
-
-export async function demanderCode(ecole: string, telephoneSaisi: string, cfg: ConfigWhatsAppPlateforme = configDepuisEnv()): Promise<ResultatDemande> {
-  const etab = await ecoleParCode(ecole);
-  if (!etab) return { envoye: false, raison: 'ecole' };
-  const telephone = normaliserTelephone(telephoneSaisi);
-  if (!telephone) return { envoye: false, raison: 'numero' };
-
-  return horsIsolation(async () => {
-    const enfants = await enfantsDuNumero(etab.id, telephone);
-    if (enfants.length === 0) return { envoye: false, raison: 'inconnu' as const };
-
-    const recents = await prisma.codeConnexionFamille.count({
-      where: { etablissement_id: etab.id, telephone, origine: 'whatsapp', created_at: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
-    });
-    if (recents >= CODES_PAR_HEURE_MAX) return { envoye: false, raison: 'quota' as const };
-
-    const code = genererCode();
-    await prisma.codeConnexionFamille.create({
-      data: {
-        etablissement_id: etab.id, telephone, origine: 'whatsapp',
-        code_hash: hacherCode(code, etab.id, telephone),
-        expires_at: new Date(Date.now() + CODE_DUREE_MS),
-      },
-    });
-    const compte = await prisma.compteFamille.findUnique({ where: { etablissement_id_telephone: { etablissement_id: etab.id, telephone } }, select: { id: true, langue: true } });
-    const envoi = envoyerModele({
-      etablissement_id: etab.id, telephone, modele: 'code_connexion', langue: compte?.langue,
-      corps: [code], bouton_url: code, compte_famille_id: compte?.id,
-    }, cfg).catch(() => undefined);
-    return { envoye: true, envoi };
+// Un code personnel par numéro, valable 30 jours et utilisable une fois : le QR de la fiche ouvre la
+// connexion déjà remplie. Réimprimer annule les codes « fiche » encore inutilisés de ces numéros.
+export async function creerCodesFiches(etablissement_id: string, telephones: string[], cree_par: string): Promise<Map<string, string>> {
+  const codes = new Map<string, string>();
+  if (telephones.length === 0) return codes;
+  const expires_at = new Date(Date.now() + CODE_FICHE_DUREE_MS);
+  await prisma.codeConnexionFamille.updateMany({
+    where: { etablissement_id, telephone: { in: telephones }, origine: 'fiche', utilise_at: null, expires_at: { gt: new Date() } },
+    data: { expires_at: new Date() },
   });
+  const lignes = telephones.map(telephone => {
+    const code = genererCode();
+    codes.set(telephone, code);
+    return { etablissement_id, telephone, origine: 'fiche', code_hash: hacherCode(code, etablissement_id, telephone), expires_at, cree_par };
+  });
+  await prisma.codeConnexionFamille.createMany({ data: lignes });
+  return codes;
 }
 
-// Code donné de vive voix par le secrétariat (parent sans WhatsApp, panne…). Renvoie le code EN
+// Code donné de vive voix par le secrétariat (fiche perdue, nouveau numéro…). Renvoie le code EN
 // CLAIR une seule fois ; il n'est stocké que haché.
 export async function creerCodeSecretariat(etablissement_id: string, telephoneSaisi: string, cree_par: string) {
   const telephone = normaliserTelephone(telephoneSaisi);
@@ -158,19 +135,23 @@ export async function verifierCode(ecole: string, telephoneSaisi: string, codeSa
   if (!etab || !telephone || !/^\d{6}$/.test(code)) throw invalide;
 
   return horsIsolation(async () => {
-    const enCours = await prisma.codeConnexionFamille.findFirst({
+    // Plusieurs codes peuvent être valides en même temps (fiche QR de 30 jours + code du secrétariat).
+    const candidats = await prisma.codeConnexionFamille.findMany({
       where: { etablissement_id: etab.id, telephone, utilise_at: null, expires_at: { gt: new Date() }, tentatives: { lt: CODE_ESSAIS_MAX } },
-      orderBy: { created_at: 'desc' },
+      orderBy: { created_at: 'desc' }, take: 5,
     });
-    if (!enCours) throw invalide;
-    // L'essai est compté AVANT la comparaison : 5 essais au plus, même en parallèle.
+    if (candidats.length === 0) throw invalide;
+    // L'essai est compté AVANT la comparaison, sur TOUS les codes en cours : 5 essais au plus au
+    // total pour ce numéro, même en parallèle.
     const { count } = await prisma.codeConnexionFamille.updateMany({
-      where: { id: enCours.id, tentatives: { lt: CODE_ESSAIS_MAX }, utilise_at: null },
+      where: { id: { in: candidats.map(c => c.id) }, tentatives: { lt: CODE_ESSAIS_MAX }, utilise_at: null },
       data: { tentatives: { increment: 1 } },
     });
-    if (count === 0 || !egal(enCours.code_hash, hacherCode(code, etab.id, telephone))) throw invalide;
+    const hash = hacherCode(code, etab.id, telephone);
+    const bon = candidats.find(c => egal(c.code_hash, hash));
+    if (count === 0 || !bon) throw invalide;
     const { count: consomme } = await prisma.codeConnexionFamille.updateMany({
-      where: { id: enCours.id, utilise_at: null },
+      where: { id: bon.id, utilise_at: null },
       data: { utilise_at: new Date() },
     });
     if (consomme === 0) throw invalide;

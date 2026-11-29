@@ -2280,7 +2280,8 @@
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "withdrew the confirmation of parents' agreement to WhatsApp messages",
       "FAMILLE_REGLAGES.bulletins_annonces": "notified families of {{classe}} that report cards are available ({{count}} messages)",
       "JUSTIFICATION_ABSENCE.acceptee": "accepted the absence justification of {{nom}}",
-      "JUSTIFICATION_ABSENCE.refusee": "refused the absence justification of {{nom}}"
+      "JUSTIFICATION_ABSENCE.refusee": "refused the absence justification of {{nom}}",
+      "FAMILLE_CODE.fiches": "printed {{count}} sign-in sheets with a personal code"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",

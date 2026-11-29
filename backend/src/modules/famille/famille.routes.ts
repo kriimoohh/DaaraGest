@@ -5,7 +5,7 @@ import { env, isProd } from '../../config/env';
 import { donneesEleve, pdfBulletinEleve } from '../portail-parent/portail-parent.service';
 import {
   ACCES_DUREE, SESSION_DUREE_MS, AccesFamilleError, SessionOuverte,
-  demanderCode, verifierCode, renouvelerSession, fermerSessionParRefresh,
+  verifierCode, renouvelerSession, fermerSessionParRefresh,
   enfantsDuNumero, sessionsDuCompte, revoquerSession,
 } from './famille.service';
 import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonFamille } from './famille.middleware';
@@ -14,11 +14,11 @@ import { genererPdfRecu } from '../finances/finances.service';
 import { agendaEleve } from './agenda';
 import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
 import { JustificationError, MOTIFS } from '../justifications/regles';
+import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
 
-const MESSAGE_CODE = 'Si ce numéro figure sur la fiche d\'un élève de l\'école, un code vous a été envoyé sur WhatsApp. Rien reçu après quelques minutes ? Demandez un code au secrétariat.';
 
 const demandeSchema = z.object({ ecole: z.string().trim().min(1).max(20), telephone: z.string().trim().min(6).max(30) });
 const verifSchema = demandeSchema.extend({ code: z.string().trim().min(6).max(10) });
@@ -71,15 +71,6 @@ function erreur(reply: FastifyReply, e: unknown) {
 
 export async function familleRoutes(fastify: FastifyInstance) {
   // ── Connexion (public) ────────────────────────────────────────────────────
-  fastify.post('/code', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
-    const p = demandeSchema.safeParse(request.body);
-    if (!p.success) return reply.status(400).send({ error: 'École et numéro de téléphone requis' });
-    const r = await demanderCode(p.data.ecole, p.data.telephone);
-    request.log.info({ famille_code: { envoye: r.envoye, raison: r.raison } }, 'famille : demande de code');
-    // Même réponse dans tous les cas : on ne révèle pas si un numéro est connu de l'école.
-    return reply.send({ message: MESSAGE_CODE });
-  });
-
   fastify.post('/verifier', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
     const p = verifSchema.safeParse(request.body);
     if (!p.success) return reply.status(400).send({ error: 'École, numéro et code requis' });
@@ -150,7 +141,34 @@ export async function familleRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // Alertes WhatsApp : ce que l'école envoie et ce que CE numéro accepte de recevoir.
+  // Notifications de l'appli (Web Push) : clé publique, appareils abonnés, abonnement / désabonnement.
+  fastify.get('/notifications', connecte, async (request) => {
+    const j = f(request);
+    return { cle_publique: configPushDepuisEnv().cle_publique, appareils: await nombreAppareilsAbonnes(j.etab, j.cf) };
+  });
+
+  const abonnementSchema = z.object({
+    endpoint: z.string().url().max(1000),
+    keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(4).max(100) }),
+  });
+
+  fastify.post('/notifications/abonnement', { ...connecte, config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const p = abonnementSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Abonnement invalide' });
+    const j = f(request);
+    await enregistrerAbonnement(j.etab, j.cf, j.tel, { endpoint: p.data.endpoint, p256dh: p.data.keys.p256dh, auth: p.data.keys.auth, appareil: resumeAppareil(request.headers['user-agent']) });
+    return reply.status(201).send({ ok: true });
+  });
+
+  fastify.delete('/notifications/abonnement', connecte, async (request, reply) => {
+    const p = z.object({ endpoint: z.string().max(1000) }).safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Abonnement invalide' });
+    const j = f(request);
+    await supprimerAbonnement(j.etab, j.cf, p.data.endpoint);
+    return reply.send({ ok: true });
+  });
+
+  // Alertes : ce que l'école envoie et ce que CE numéro accepte de recevoir.
   fastify.get('/alertes', connecte, async (request) => {
     const j = f(request);
     return preferencesFamille(j.etab, j.tel);

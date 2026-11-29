@@ -1,6 +1,9 @@
 import prisma from '../../config/database';
 import { ROLE_GROUPS } from '../../config/roles';
 import { notifierRoles } from '../notifications/notifications.service';
+import { captureError } from '../../config/sentry';
+import { diffuser, elevesAvecNumeros, OptionsDiffusion } from '../alertes/envoi';
+import { dateCourte, nettoyerVariable, titreAlerte } from '../alertes/textes';
 import {
   DEMANDES_PAR_JOUR, JustificationError, Motif, absenceJustifiable, decoderPhoto, iso, jourUtc, joursDeCours, motifFiche, verifierPeriodePrevue,
 } from './regles';
@@ -189,3 +192,36 @@ export async function elevesJustifiesLe(etablissement_id: string, eleve_ids: str
   });
   return new Map(lignes.map(l => [l.eleve_id, motifFiche(l.motif as Motif, l.commentaire)]));
 }
+
+// ─── Notification de la décision aux parents ────────────────────────────────
+
+// Réponse à la demande du parent : envoyée même si l'école a coupé ses alertes programmées
+// (c'est une réponse, pas une alerte), mais pas au parent qui a coupé la catégorie « absences ».
+export async function notifierDecision(etablissement_id: string, id: string, o: OptionsDiffusion = {}) {
+  const d = await prisma.justificationAbsence.findFirst({
+    where: { id, etablissement_id },
+    select: { id: true, eleve_id: true, type: true, statut: true, motif_refus: true, date_debut: true, date_fin: true, etablissement: { select: { nom_fr: true } } },
+  });
+  if (!d || d.statut === 'en_attente') return null;
+  const eleve = (await elevesAvecNumeros(etablissement_id, [d.eleve_id])).get(d.eleve_id);
+  if (!eleve || eleve.telephones.length === 0) return null;
+  const periode = iso(d.date_debut) === iso(d.date_fin) ? dateCourte(d.date_debut) : `${dateCourte(d.date_debut)} → ${dateCourte(d.date_fin)}`;
+  const acceptee = d.statut === 'acceptee';
+  const corps = (langue: 'fr' | 'ar') => {
+    if (langue === 'ar') {
+      return nettoyerVariable(`${eleve.prenom_fr}، ${periode}: ${acceptee ? 'تم قبول التبرير' : `تم رفض التبرير${d.motif_refus ? ` — ${d.motif_refus}` : ''}`}`);
+    }
+    const objet = d.type === 'prevision' ? 'absence prévue' : 'justification d\'absence';
+    return nettoyerVariable(`${eleve.prenom_fr}, ${periode} : ${objet} ${acceptee ? 'acceptée' : `refusée${d.motif_refus ? ` — ${d.motif_refus}` : ''}`}`);
+  };
+  return diffuser(etablissement_id, 'justification', `justification:${d.id}`, eleve.telephones.map(telephone => ({
+    telephone,
+    notification: (langue: 'fr' | 'ar') => ({ titre: titreAlerte('justification', d.etablissement.nom_fr, langue), corps: corps(langue) }),
+  })), o);
+}
+
+// En arrière-plan après la décision : ne fait jamais échouer l'acceptation ou le refus.
+export function declencherNotificationDecision(etablissement_id: string, id: string): void {
+  void notifierDecision(etablissement_id, id).catch(e => { captureError(e); });
+}
+

@@ -6,7 +6,7 @@ import { ROLE_GROUPS } from '../../config/roles';
 import { captureError } from '../../config/sentry';
 import { JwtPayload } from '../../utils/jwt';
 import { logAction } from '../../utils/audit';
-import { configDepuisEnv } from '../whatsapp/whatsapp.service';
+import { configPushDepuisEnv } from '../notifications-famille/push';
 import { AlertesError, enregistrerReglages, reglagesSchema } from './alertes.service';
 import { alertesOuvertes, reglagesAlertes } from './envoi';
 import { envoyerAbsences } from './alertes-absences';
@@ -25,7 +25,7 @@ const cibleSchema = z.object({ classe_id: z.string().trim().min(1).max(64), fili
 export async function alertesRoutes(fastify: FastifyInstance) {
   fastify.get('/reglages', pre, async (request) => ({
     ...(await reglagesAlertes(u(request).etablissement_id)),
-    mode_whatsapp: configDepuisEnv().mode,
+    notifications_actives: !!configPushDepuisEnv().envoyer,
   }));
 
   fastify.put('/reglages', pre, async (request, reply) => {
@@ -33,10 +33,9 @@ export async function alertesRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: p.error.errors[0]?.message ?? 'Réglages invalides' });
     const { etablissement_id, id: acteur } = u(request);
     try {
-      const { reglages, attestation } = await enregistrerReglages(etablissement_id, p.data, acteur);
-      if (attestation) await logAction(etablissement_id, acteur, 'FAMILLE_REGLAGES', 'Etablissement', etablissement_id, { code: attestation === 'donnee' ? 'alertes_attestation' : 'alertes_attestation_retiree' });
+      const reglages = await enregistrerReglages(etablissement_id, p.data, acteur);
       await logAction(etablissement_id, acteur, 'FAMILLE_REGLAGES', 'Etablissement', etablissement_id, { code: 'alertes', actif: reglages.actif });
-      return { ...reglages, mode_whatsapp: configDepuisEnv().mode };
+      return { ...reglages, notifications_actives: !!configPushDepuisEnv().envoyer };
     } catch (e) {
       if (e instanceof AlertesError) return reply.status(e.statusCode).send({ error: e.message });
       throw e;

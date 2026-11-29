@@ -2280,7 +2280,8 @@
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "سحب إقرار موافقة الأولياء على رسائل واتساب",
       "FAMILLE_REGLAGES.bulletins_annonces": "أخبر أسر {{classe}} بتوفر الكشوف ({{count}} رسالة)",
       "JUSTIFICATION_ABSENCE.acceptee": "قبل تبرير غياب {{nom}}",
-      "JUSTIFICATION_ABSENCE.refusee": "رفض تبرير غياب {{nom}}"
+      "JUSTIFICATION_ABSENCE.refusee": "رفض تبرير غياب {{nom}}",
+      "FAMILLE_CODE.fiches": "طبع {{count}} بطاقة دخول برمز شخصي"
     },
     "hier": "أمس",
     "erreur_chargement": "تعذّر تحميل السجل. أعد المحاولة؛ وإن استمرت المشكلة فسجّل الخروج ثم ادخل من جديد.",

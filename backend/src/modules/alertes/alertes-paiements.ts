@@ -2,8 +2,8 @@ import prisma from '../../config/database';
 import { captureError } from '../../config/sentry';
 import { getReliquats } from '../finances/finances.service';
 import { cleMois } from './echeances';
-import { Bilan, OptionsDiffusion, alertesOuvertes, bilanVide, contenuDe, diffuser, elevesAvecNumeros, parNumero, reglagesAlertes } from './envoi';
-import { textePaiementRecu, texteRappel } from './textes';
+import { Bilan, OptionsDiffusion, alertesOuvertes, bilanVide, contenuDe, cumuler, diffuser, elevesAvecNumeros, parNumero, reglagesAlertes } from './envoi';
+import { textePaiementRecu, texteRappel, titreAlerte } from './textes';
 
 // Paiement reçu (dès l'enregistrement) et rappel mensuel de retard (horloge, jour fixé par l'école).
 
@@ -16,7 +16,7 @@ const LIBELLES_COURANTS: Record<string, string> = { mensualite: 'mensualité', i
 
 // Un message par paiement (clé paiement:<id>), à chaque parent de l'élève.
 export async function envoyerPaiementsRecus(etablissement_id: string, paiement_ids: string[], o: OptionsDiffusion = {}): Promise<Bilan> {
-  const bilan = { envoyes: 0, deja_envoyes: 0, coupes: 0, echecs: 0 };
+  let bilan = bilanVide();
   if (paiement_ids.length === 0) return bilan;
   const [ecole, paiements, libelles] = await Promise.all([
     prisma.etablissement.findUnique({ where: { id: etablissement_id }, select: { nom_fr: true, devise: true } }),
@@ -38,10 +38,9 @@ export async function envoyerPaiementsRecus(etablissement_id: string, paiement_i
     };
     const messages = eleve.telephones.map(telephone => ({
       telephone,
-      corps: (langue: 'fr' | 'ar') => [ecole.nom_fr, textePaiementRecu(texte, ecole.devise, langue)],
+      notification: (langue: 'fr' | 'ar') => ({ titre: titreAlerte('paiement', ecole.nom_fr, langue), corps: textePaiementRecu(texte, ecole.devise, langue) }),
     }));
-    const b = await diffuser(etablissement_id, 'paiement', `paiement:${p.id}`, 'paiement_recu', messages, o);
-    bilan.envoyes += b.envoyes; bilan.deja_envoyes += b.deja_envoyes; bilan.coupes += b.coupes; bilan.echecs += b.echecs;
+    bilan = cumuler(bilan, await diffuser(etablissement_id, 'paiement', `paiement:${p.id}`, messages, o));
   }
   return bilan;
 }
@@ -70,10 +69,10 @@ export async function envoyerRappels(etablissement_id: string, maintenant: Date,
   const contenu = contenuDe(reglages);
   const messages = [...parNumero([...eleves.values()])].map(([telephone, enfants]) => ({
     telephone,
-    corps: (langue: 'fr' | 'ar') => [
-      ecole.nom_fr,
-      texteRappel(enfants.map(e => ({ prenom: e.prenom_fr, mois: dus.get(e.id)!.mois_manquants, montant_du: dus.get(e.id)!.montant_du })), contenu, ecole.devise, langue),
-    ],
+    notification: (langue: 'fr' | 'ar') => ({
+      titre: titreAlerte('rappel', ecole.nom_fr, langue),
+      corps: texteRappel(enfants.map(e => ({ prenom: e.prenom_fr, mois: dus.get(e.id)!.mois_manquants, montant_du: dus.get(e.id)!.montant_du })), contenu, ecole.devise, langue),
+    }),
   }));
-  return diffuser(etablissement_id, 'rappel', cleMois(maintenant), 'rappel_paiement', messages, o);
+  return diffuser(etablissement_id, 'rappel', cleMois(maintenant), messages, o);
 }

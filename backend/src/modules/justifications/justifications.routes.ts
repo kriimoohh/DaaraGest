@@ -6,7 +6,7 @@ import { ROLE_GROUPS } from '../../config/roles';
 import { JwtPayload } from '../../utils/jwt';
 import { logAction } from '../../utils/audit';
 import prisma from '../../config/database';
-import { accepterDemande, compterEnAttente, listerDemandes, photoDemande, refuserDemande } from './justifications.service';
+import { accepterDemande, compterEnAttente, declencherNotificationDecision, listerDemandes, photoDemande, refuserDemande } from './justifications.service';
 import { JustificationError } from './regles';
 
 // Vie scolaire : file des justifications d'absence envoyées par les familles (lot B2).
@@ -46,6 +46,7 @@ export async function justificationsRoutes(fastify: FastifyInstance) {
     try {
       const r = await accepterDemande(etablissement_id, id, acteur);
       await journaliser(etablissement_id, acteur, id, 'acceptee', r.fiches);
+      declencherNotificationDecision(etablissement_id, id);
       return r;
     } catch (e) { return erreur(e, reply); }
   });
@@ -58,6 +59,7 @@ export async function justificationsRoutes(fastify: FastifyInstance) {
     try {
       await refuserDemande(etablissement_id, id, acteur, p.data.motif_refus);
       await journaliser(etablissement_id, acteur, id, 'refusee');
+      declencherNotificationDecision(etablissement_id, id);
       return { ok: true };
     } catch (e) { return erreur(e, reply); }
   });

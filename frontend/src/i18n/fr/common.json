@@ -2280,7 +2280,8 @@
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "a retiré l'attestation d'accord des parents pour les messages WhatsApp",
       "FAMILLE_REGLAGES.bulletins_annonces": "a prévenu les familles de {{classe}} que les bulletins sont disponibles ({{count}} messages)",
       "JUSTIFICATION_ABSENCE.acceptee": "a accepté la justification d'absence de {{nom}}",
-      "JUSTIFICATION_ABSENCE.refusee": "a refusé la justification d'absence de {{nom}}"
+      "JUSTIFICATION_ABSENCE.refusee": "a refusé la justification d'absence de {{nom}}",
+      "FAMILLE_CODE.fiches": "a imprimé {{count}} fiches de connexion avec code personnel"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",

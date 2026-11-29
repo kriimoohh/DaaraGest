@@ -1,11 +1,10 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/database';
-import { NomModele } from '../whatsapp/modeles';
-import { ConfigWhatsAppPlateforme, configDepuisEnv, envoyerModele } from '../whatsapp/whatsapp.service';
+import { ConfigPush, configPushDepuisEnv, envoyerNotificationFamille } from '../notifications-famille/push';
 import { Contenu, LangueAlerte } from './textes';
 
 // Socle commun des alertes : réglages de l'école, destinataires (numéros des fiches parents),
-// coupures décidées par les parents, journal anti-doublon, envoi.
+// coupures décidées par les parents, journal anti-doublon, envoi en notification de l'appli.
 
 // Type d'alerte (journal) → catégorie que le parent peut couper.
 export const CATEGORIE = {
@@ -14,6 +13,7 @@ export const CATEGORIE = {
   paiement: 'paiements',
   rappel: 'paiements',
   bulletin: 'bulletins',
+  justification: 'absences',
 } as const;
 export type TypeAlerte = keyof typeof CATEGORIE;
 export type Categorie = (typeof CATEGORIE)[TypeAlerte];
@@ -46,9 +46,10 @@ export async function reglagesAlertes(etablissement_id: string): Promise<Reglage
   return r;
 }
 
-// Les alertes ne partent que si l'école les a activées ET a attesté l'accord des parents.
-export function alertesOuvertes(r: Pick<ReglagesAlertes, 'actif' | 'accord_atteste_le'>): boolean {
-  return r.actif && !!r.accord_atteste_le;
+// Les alertes ne partent que si l'école les a activées. (L'attestation d'accord exigée pour WhatsApp
+// n'a plus lieu d'être : c'est le parent qui active lui-même les notifications sur son appareil.)
+export function alertesOuvertes(r: Pick<ReglagesAlertes, 'actif'>): boolean {
+  return r.actif;
 }
 
 // ─── Destinataires ──────────────────────────────────────────────────────────
@@ -110,28 +111,31 @@ async function languesDesNumeros(etablissement_id: string, telephones: string[])
 
 export interface MessageAlerte {
   telephone: string;
-  // Corps du modèle selon la langue du destinataire (variables {{1}}, {{2}}…).
-  corps: (langue: LangueAlerte) => string[];
+  // Titre et texte de la notification, dans la langue du destinataire.
+  notification: (langue: LangueAlerte) => { titre: string; corps: string };
 }
 
-export interface Bilan { envoyes: number; deja_envoyes: number; coupes: number; echecs: number }
-export const bilanVide = (): Bilan => ({ envoyes: 0, deja_envoyes: 0, coupes: 0, echecs: 0 });
+export interface Bilan { envoyes: number; sans_appareil: number; deja_envoyes: number; coupes: number; echecs: number }
+export const bilanVide = (): Bilan => ({ envoyes: 0, sans_appareil: 0, deja_envoyes: 0, coupes: 0, echecs: 0 });
+export function cumuler(a: Bilan, b: Bilan): Bilan {
+  return { envoyes: a.envoyes + b.envoyes, sans_appareil: a.sans_appareil + b.sans_appareil, deja_envoyes: a.deja_envoyes + b.deja_envoyes, coupes: a.coupes + b.coupes, echecs: a.echecs + b.echecs };
+}
 
 export interface OptionsDiffusion {
-  whatsapp?: ConfigWhatsAppPlateforme;
-  pauseMs?: number; // débit : 10 messages par seconde au plus pour une école
+  push?: ConfigPush;  // injectable (tests) ; défaut : clés VAPID de l'environnement
+  pauseMs?: number;   // débit : 10 notifications par seconde au plus pour une école
 }
 
 // Envoie une alerte à chaque numéro : coupures du parent respectées, puis journal (l'insertion
-// échoue si la même alerte est déjà partie → rien n'est envoyé), puis envoi WhatsApp.
+// échoue si la même alerte est déjà partie → rien n'est envoyé), puis notification de l'appli.
 export async function diffuser(
-  etablissement_id: string, type: TypeAlerte, cle: string, modele: NomModele, messages: MessageAlerte[], o: OptionsDiffusion = {},
+  etablissement_id: string, type: TypeAlerte, cle: string, messages: MessageAlerte[], o: OptionsDiffusion = {},
 ): Promise<Bilan> {
   const bilan = bilanVide();
   if (messages.length === 0) return bilan;
   const tels = messages.map(m => m.telephone);
   const [coupes, langues] = await Promise.all([coupures(etablissement_id, tels), languesDesNumeros(etablissement_id, tels)]);
-  const cfg = o.whatsapp ?? configDepuisEnv();
+  const cfg = o.push ?? configPushDepuisEnv();
   const pause = o.pauseMs ?? 100;
 
   for (const m of messages) {
@@ -143,11 +147,13 @@ export async function diffuser(
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') { bilan.deja_envoyes++; continue; }
       throw e;
     }
-    const langue = langues.get(m.telephone) ?? 'fr';
-    const r = await envoyerModele({ etablissement_id, telephone: m.telephone, modele, langue, corps: m.corps(langue), type_alerte: CATEGORIE[type] }, cfg);
-    await prisma.envoiAlerte.update({ where: { id: journal.id }, data: { message_whatsapp_id: r.id } });
-    if (r.statut === 'envoye') bilan.envoyes++; else bilan.echecs++;
-    if (pause > 0) await new Promise(res => setTimeout(res, pause));
+    const contenu = m.notification(langues.get(m.telephone) ?? 'fr');
+    const r = await envoyerNotificationFamille(etablissement_id, m.telephone, { type: CATEGORIE[type], ...contenu, url: '/famille' }, cfg);
+    await prisma.envoiAlerte.update({ where: { id: journal.id }, data: { notification_id: r.id } });
+    if (r.statut === 'envoyee' || r.statut === 'journal') bilan.envoyes++;
+    else if (r.statut === 'aucun_appareil') bilan.sans_appareil++;
+    else bilan.echecs++;
+    if (pause > 0 && r.statut === 'envoyee') await new Promise(res => setTimeout(res, pause));
   }
   return bilan;
 }
