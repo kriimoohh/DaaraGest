@@ -2867,7 +2867,8 @@
     "alerte_annonces": "School announcements",
     "alerte_messages": "Messages from the school",
     "alerte_rendez_vous": "Meetings and summons",
-    "alerte_cours": "Lesson changes"
+    "alerte_cours": "Lesson changes",
+    "alerte_devoirs": "Marked homework"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
@@ -3197,5 +3198,37 @@
     "plage": "From {{min}} to {{max}} in the class",
     "lecture": "Dot: your child · line: class average · band: lowest to highest mark in the class.",
     "legende_tableau": "Your child’s mark (class average)"
+  },
+  "rendus": {
+    "onglet": "Handed-in homework",
+    "rendre": "Hand in a photo",
+    "rendu": "Handed in",
+    "modifier": "edit",
+    "corrige": "Marked",
+    "voir": "View",
+    "titre": "Handed-in homework",
+    "deposees": "Photos sent",
+    "commentaire_prof": "The teacher:",
+    "remplacer": "Replace with new photos (3 max)",
+    "photos": "Homework photos (3 max)",
+    "enlever": "Remove",
+    "mot": "A note for the teacher (optional)",
+    "retirer": "Withdraw",
+    "confirmer_retrait": "Withdraw this handed-in homework?",
+    "envoyer": "Send to the teacher",
+    "aucun_ecole": "No homework handed in yet. Families upload photos from their space.",
+    "pour_le": "due",
+    "n_rendus": "{{n}} handed in",
+    "n_a_voir": "{{n}} to review",
+    "tous": "All handed-in homework",
+    "depose_le": "sent on",
+    "vu": "Reviewed",
+    "a_voir": "To review",
+    "mot_famille": "Family note:",
+    "commentaire_ph": "Your comment for the pupil and family…",
+    "mettre_a_jour": "Update",
+    "commenter": "Comment",
+    "commentaire_envoye": "Comment sent to the family.",
+    "photo": "Homework photo"
   }
 }

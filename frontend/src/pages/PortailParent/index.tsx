@@ -177,7 +177,8 @@ function NotesTab({ notes, bulletins, base, periodeLabels }: { notes: PortailDat
   );
 }
 
-function DevoirsTab({ devoirs }: { devoirs: PortailData['devoirs'] }) {
+// `action` : « Rendre en photo » / état du rendu (espace famille seulement, lot E).
+function DevoirsTab({ devoirs, action }: { devoirs: PortailData['devoirs']; action?: (d: PortailData['devoirs'][number]) => ReactNode }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'ar' ? 'ar-SN' : 'fr-FR';
   if (devoirs.length === 0) {
@@ -208,6 +209,7 @@ function DevoirsTab({ devoirs }: { devoirs: PortailData['devoirs'] }) {
               <Badge label={t(`portail_parent.devoir_type_${d.type.toLowerCase()}`, d.type)} variant="info" />
               <strong style={{ fontSize: 13 }}>{nomMat(d.matiere)}</strong>
               <span style={{ fontSize: 13, flex: 1, minWidth: 160 }}>{d.consigne}</span>
+              {action?.(d)}
             </div>
           ))}
         </div>
@@ -470,7 +472,7 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 export interface AbsencesExtra { enTete: ReactNode; action: (a: PortailData['absences'][number]) => ReactNode }
 
 // `agenda` : onglet Agenda (espace famille seulement), affiché en premier. `absences` : justification.
-export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode }) {
+export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques, devoirsAction }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode; devoirsAction?: (d: PortailData['devoirs'][number]) => ReactNode }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'rdv' | 'graphiques' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
@@ -545,7 +547,7 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
 
         {/* Tab content */}
         {tab === 'notes' && <NotesTab notes={data.notes} bulletins={data.bulletins} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
-        {tab === 'devoirs' && <DevoirsTab devoirs={data.devoirs} />}
+        {tab === 'devoirs' && <DevoirsTab devoirs={data.devoirs} action={devoirsAction} />}
         {tab === 'evaluations' && <EvaluationsFormativesTab evaluations={data.evaluations_formatives} periodeLabels={data.periode_labels} />}
         {tab === 'agenda' && agenda}
         {tab === 'carnet' && carnet}

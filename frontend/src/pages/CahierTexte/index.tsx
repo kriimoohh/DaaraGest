@@ -11,6 +11,7 @@ import { useAnneeScolaire } from '../../store/anneeStore';
 import { useAuthStore } from '../../store/authStore';
 import { nomClasse, nomMatiere } from '../../lib/noms';
 import { RapportCahier } from './RapportCahier';
+import { RendusDevoirs } from './RendusDevoirs';
 
 interface Classe  { id: string; nom_fr: string; nom_ar?: string | null; filiere: string; }
 interface RefMat  { id: string; nom_fr: string; nom_ar: string | null; }
@@ -62,7 +63,13 @@ export function CahierTextePage() {
   const role = useAuthStore(s2 => s2.user?.role ?? '');
   const estDirection = ['admin', 'directeur', 'conseiller pédagogique'].includes(role);
 
-  const [onglet, setOnglet] = useState<'journee' | 'consultation' | 'rapport'>('journee');
+  const [onglet, setOnglet] = useState<'journee' | 'consultation' | 'rapport' | 'rendus'>('journee');
+  const [rendusAVoir, setRendusAVoir] = useState(0);
+  const voitRendus = ['admin', 'directeur', 'conseiller pédagogique', 'professeur'].includes(role);
+  useEffect(() => {
+    if (!voitRendus) return;
+    api.get<{ count: number }>('/api/v1/rendus-devoirs/a-voir').then(r => setRendusAVoir(r.count)).catch(() => undefined);
+  }, [voitRendus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Ma journée ──────────────────────────────────────────────────────────────
   const [date, setDate] = useState(todayISO());
@@ -267,6 +274,7 @@ export function CahierTextePage() {
         <button style={pill(onglet === 'journee')} onClick={() => setOnglet('journee')}>{t('cahier.ma_journee')}</button>
         <button style={pill(onglet === 'consultation')} onClick={() => setOnglet('consultation')}>{t('cahier.consultation')}</button>
         <button style={pill(onglet === 'rapport')} onClick={() => setOnglet('rapport')}>{t('cahier.rapport')}</button>
+        {voitRendus && <button style={pill(onglet === 'rendus')} onClick={() => setOnglet('rendus')}>{rendusAVoir ? `${t('rendus.onglet', 'Devoirs rendus')} (${rendusAVoir})` : t('rendus.onglet', 'Devoirs rendus')}</button>}
       </div>
 
       {/* ── Ma journée ── */}
@@ -372,6 +380,7 @@ export function CahierTextePage() {
 
       {/* ── Consultation ── */}
       {onglet === 'rapport' && <RapportCahier anneeId={anneeId} classes={classes} />}
+      {onglet === 'rendus' && <RendusDevoirs onAVoir={setRendusAVoir} />}
 
       {onglet === 'consultation' && (
         <>

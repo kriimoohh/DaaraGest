@@ -2867,7 +2867,8 @@
     "alerte_annonces": "Annonces de l’école",
     "alerte_messages": "Messages de l’école",
     "alerte_rendez_vous": "Rendez-vous et convocations",
-    "alerte_cours": "Changements de cours"
+    "alerte_cours": "Changements de cours",
+    "alerte_devoirs": "Devoirs corrigés"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",
@@ -3197,5 +3198,37 @@
     "plage": "De {{min}} à {{max}} dans la classe",
     "lecture": "Point : votre enfant · trait : moyenne de la classe · bande : de la plus basse à la plus haute note de la classe.",
     "legende_tableau": "Note de votre enfant (moyenne de la classe)"
+  },
+  "rendus": {
+    "onglet": "Devoirs rendus",
+    "rendre": "Rendre en photo",
+    "rendu": "Rendu",
+    "modifier": "modifier",
+    "corrige": "Corrigé",
+    "voir": "Voir",
+    "titre": "Devoir rendu",
+    "deposees": "Photos déposées",
+    "commentaire_prof": "Le professeur :",
+    "remplacer": "Remplacer par de nouvelles photos (3 au plus)",
+    "photos": "Photos du devoir (3 au plus)",
+    "enlever": "Enlever",
+    "mot": "Un mot pour le professeur (facultatif)",
+    "retirer": "Retirer",
+    "confirmer_retrait": "Retirer ce devoir rendu ?",
+    "envoyer": "Envoyer au professeur",
+    "aucun_ecole": "Aucun devoir rendu pour l’instant. Les familles déposent les photos depuis leur espace.",
+    "pour_le": "pour le",
+    "n_rendus": "{{n}} rendu(s)",
+    "n_a_voir": "{{n}} à voir",
+    "tous": "Tous les devoirs rendus",
+    "depose_le": "déposé le",
+    "vu": "Commenté",
+    "a_voir": "À voir",
+    "mot_famille": "Mot de la famille :",
+    "commentaire_ph": "Votre commentaire pour l’élève et sa famille…",
+    "mettre_a_jour": "Mettre à jour",
+    "commenter": "Commenter",
+    "commentaire_envoye": "Commentaire envoyé à la famille.",
+    "photo": "Photo du devoir"
   }
 }

@@ -262,12 +262,13 @@ export async function supprimerEleve(id: string, etablissement_id: string, acteu
     await tx.progressionEleve.deleteMany({ where: { eleve_id: id } });
     await tx.portailParentToken.deleteMany({ where: { eleve_id: id } });
     await tx.emprunt.deleteMany({ where: { eleve_id: id } });
-    // Espace famille : justifications (pièce jointe en cascade), carnet, messagerie et rendez-vous
-    // (messages, signatures, lectures et réponses en cascade). Sans cela, la clé étrangère bloquait la suppression.
+    // Espace famille : justifications (pièce jointe en cascade), carnet, messagerie, rendez-vous et devoirs
+    // rendus (messages, signatures, lectures, réponses et photos en cascade). Sans cela, la clé étrangère bloquait la suppression.
     await tx.justificationAbsence.deleteMany({ where: { eleve_id: id } });
     await tx.motCarnet.deleteMany({ where: { eleve_id: id } });
     await tx.conversationFamille.deleteMany({ where: { eleve_id: id } });
     await tx.rendezVous.deleteMany({ where: { eleve_id: id } });
+    await tx.renduDevoir.deleteMany({ where: { eleve_id: id } });
     await tx.parent.deleteMany({ where: { eleve_id: id } });
     await tx.inscriptionClasse.deleteMany({ where: { inscription: { eleve_id: id } } });
     await tx.inscription.deleteMany({ where: { eleve_id: id } });
