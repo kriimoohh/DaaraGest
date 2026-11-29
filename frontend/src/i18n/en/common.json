@@ -2196,7 +2196,8 @@
       "BULLETIN_DEVERROUILLAGE": "Entry reopened",
       "FAMILLE_CODE": "Family code given",
       "FAMILLE_ACCES": "Family access changed",
-      "FAMILLE_REGLAGES": "Family space settings"
+      "FAMILLE_REGLAGES": "Family space settings",
+      "JUSTIFICATION_ABSENCE": "Absence justification processed"
     },
     "entites": {
       "Eleve": "Student",
@@ -2216,7 +2217,8 @@
       "Devoir": "Homework",
       "CahierVisa": "Class log (sign-off)",
       "Etablissement": "School",
-      "CompteFamille": "Family access"
+      "CompteFamille": "Family access",
+      "JustificationAbsence": "Absence justification"
     },
     "phrases": {
       "defaut": "performed an action: {{action}} — {{entite}}",
@@ -2276,7 +2278,9 @@
       "FAMILLE_REGLAGES.alertes": "changed the WhatsApp family alert settings",
       "FAMILLE_REGLAGES.alertes_attestation": "confirmed that parents agreed to receive WhatsApp messages from the school",
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "withdrew the confirmation of parents' agreement to WhatsApp messages",
-      "FAMILLE_REGLAGES.bulletins_annonces": "notified families of {{classe}} that report cards are available ({{count}} messages)"
+      "FAMILLE_REGLAGES.bulletins_annonces": "notified families of {{classe}} that report cards are available ({{count}} messages)",
+      "JUSTIFICATION_ABSENCE.acceptee": "accepted the absence justification of {{nom}}",
+      "JUSTIFICATION_ABSENCE.refusee": "refused the absence justification of {{nom}}"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",
@@ -2954,5 +2958,53 @@
     "bulletin_aide": "Sent when you click “Notify families” on the report cards screen (per class and period).",
     "envoyer_notes": "Send this week’s grades now",
     "confirm_notes_titre": "Send this week’s grades?"
+  },
+  "justif": {
+    "onglet": "Justifications",
+    "aide": "Justify an absence recorded by the school, or let it know about an upcoming absence. The school office approves your request.",
+    "prevenir": "Report an upcoming absence",
+    "justifier": "Justify",
+    "titre_justifier": "Justify the absence",
+    "mes_demandes": "Requests sent",
+    "type_prevision": "planned absence",
+    "type_justification": "justification",
+    "type_prevision_court": "Planned absence",
+    "type_justification_court": "Justification",
+    "statut": {
+      "en_attente": "Pending",
+      "acceptee": "Accepted",
+      "refusee": "Refused"
+    },
+    "motifs": {
+      "maladie": "Illness",
+      "famille": "Family reason",
+      "transport": "Transport",
+      "autre": "Other"
+    },
+    "motif": "Reason",
+    "motif_refus": "Reason:",
+    "commentaire": "Comment (optional)",
+    "photo": "Photo of the certificate or note (optional)",
+    "photo_trop_lourde": "Photo too large: take it closer or smaller.",
+    "du": "From",
+    "au": "To",
+    "absence_du": "Absence on {{date}}",
+    "retard_du": "Late arrival on {{date}}",
+    "envoyer": "Send",
+    "vue": "View",
+    "a_traiter": "To process",
+    "traitees": "Processed",
+    "rien_a_traiter": "No request to process.",
+    "aucune_traitee": "No processed request.",
+    "envoyee_par": "Sent on {{date}} by {{tel}}",
+    "voir_photo": "View the photo",
+    "photo_indisponible": "Photo unavailable",
+    "accepter": "Accept",
+    "refuser": "Refuse",
+    "refuser_titre": "Refuse the request",
+    "motif_refus_label": "Reason for refusal (the family will see it)",
+    "acceptee": "Accepted: the absence is justified.",
+    "acceptee_prevision": "Accepted: {{n}} day(s) recorded as justified absence.",
+    "refusee": "Request refused: the family sees your reason."
   }
 }

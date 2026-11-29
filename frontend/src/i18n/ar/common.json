@@ -2196,7 +2196,8 @@
       "BULLETIN_DEVERROUILLAGE": "إعادة فتح الإدخال",
       "FAMILLE_CODE": "رمز دخول الأسرة",
       "FAMILLE_ACCES": "تعديل دخول الأسرة",
-      "FAMILLE_REGLAGES": "إعدادات فضاء الأسرة"
+      "FAMILLE_REGLAGES": "إعدادات فضاء الأسرة",
+      "JUSTIFICATION_ABSENCE": "تمت معالجة تبرير غياب"
     },
     "entites": {
       "Eleve": "تلميذ",
@@ -2216,7 +2217,8 @@
       "Devoir": "واجب",
       "CahierVisa": "دفتر النصوص (تأشيرة)",
       "Etablissement": "مؤسسة",
-      "CompteFamille": "دخول الأسرة"
+      "CompteFamille": "دخول الأسرة",
+      "JustificationAbsence": "تبرير غياب"
     },
     "phrases": {
       "defaut": "قام بإجراء : {{action}} — {{entite}}",
@@ -2276,7 +2278,9 @@
       "FAMILLE_REGLAGES.alertes": "عدّل إعدادات تنبيهات واتساب للأسر",
       "FAMILLE_REGLAGES.alertes_attestation": "أقرّ بأن الأولياء وافقوا على تلقي رسائل واتساب من المدرسة",
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "سحب إقرار موافقة الأولياء على رسائل واتساب",
-      "FAMILLE_REGLAGES.bulletins_annonces": "أخبر أسر {{classe}} بتوفر الكشوف ({{count}} رسالة)"
+      "FAMILLE_REGLAGES.bulletins_annonces": "أخبر أسر {{classe}} بتوفر الكشوف ({{count}} رسالة)",
+      "JUSTIFICATION_ABSENCE.acceptee": "قبل تبرير غياب {{nom}}",
+      "JUSTIFICATION_ABSENCE.refusee": "رفض تبرير غياب {{nom}}"
     },
     "hier": "أمس",
     "erreur_chargement": "تعذّر تحميل السجل. أعد المحاولة؛ وإن استمرت المشكلة فسجّل الخروج ثم ادخل من جديد.",
@@ -2954,5 +2958,53 @@
     "bulletin_aide": "يُرسل عند النقر على «إخبار الأسر» في شاشة الكشوف (حسب القسم والفترة).",
     "envoyer_notes": "إرسال نقاط الأسبوع الآن",
     "confirm_notes_titre": "إرسال نقاط الأسبوع؟"
+  },
+  "justif": {
+    "onglet": "التبريرات",
+    "aide": "برّروا غيابًا سجّلته المدرسة، أو أخبروها بغياب قادم. تصادق الإدارة التربوية على طلبكم.",
+    "prevenir": "الإخبار بغياب",
+    "justifier": "تبرير",
+    "titre_justifier": "تبرير الغياب",
+    "mes_demandes": "الطلبات المرسلة",
+    "type_prevision": "غياب متوقع",
+    "type_justification": "تبرير",
+    "type_prevision_court": "غياب متوقع",
+    "type_justification_court": "تبرير",
+    "statut": {
+      "en_attente": "قيد الانتظار",
+      "acceptee": "مقبول",
+      "refusee": "مرفوض"
+    },
+    "motifs": {
+      "maladie": "مرض",
+      "famille": "سبب عائلي",
+      "transport": "النقل",
+      "autre": "آخر"
+    },
+    "motif": "السبب",
+    "motif_refus": "السبب:",
+    "commentaire": "تعليق (اختياري)",
+    "photo": "صورة الشهادة أو الرسالة (اختياري)",
+    "photo_trop_lourde": "الصورة كبيرة جدًا: التقطوها عن قرب أو بحجم أصغر.",
+    "du": "من",
+    "au": "إلى",
+    "absence_du": "غياب يوم {{date}}",
+    "retard_du": "تأخر يوم {{date}}",
+    "envoyer": "إرسال",
+    "vue": "العرض",
+    "a_traiter": "للمعالجة",
+    "traitees": "تمت معالجتها",
+    "rien_a_traiter": "لا توجد طلبات للمعالجة.",
+    "aucune_traitee": "لا توجد طلبات معالجة.",
+    "envoyee_par": "أُرسل يوم {{date}} من الرقم {{tel}}",
+    "voir_photo": "عرض الصورة",
+    "photo_indisponible": "الصورة غير متوفرة",
+    "accepter": "قبول",
+    "refuser": "رفض",
+    "refuser_titre": "رفض الطلب",
+    "motif_refus_label": "سبب الرفض (ستراه الأسرة)",
+    "acceptee": "مقبول: الغياب مبرَّر.",
+    "acceptee_prevision": "مقبول: سُجّل {{n}} يوم كغياب مبرَّر.",
+    "refusee": "تم رفض الطلب: ترى الأسرة سببكم."
   }
 }

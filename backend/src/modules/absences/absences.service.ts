@@ -2,6 +2,7 @@ import prisma from '../../config/database';
 import { AbsenceInput, BulkAbsenceInput } from './absences.schema';
 import { notifierRoles } from '../notifications/notifications.service';
 import { declencherAbsencesImmediates } from '../alertes/alertes-absences';
+import { elevesJustifiesLe } from '../justifications/justifications.service';
 import { assertProfPeutAccederClasse } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { assertDateNonVacances } from '../../utils/calendrier';
@@ -96,10 +97,13 @@ export async function upsertAbsence(etablissement_id: string, data: AbsenceInput
   await assertDateNonVacances(etablissement_id, data.date, 'absence');
 
   const date = new Date(data.date);
+  // Une justification acceptée (espace famille) n'est jamais retirée par l'appel : l'élève
+  // absent ou en retard reste justifié. « Présent » fait foi (l'élève est finalement venu).
+  const justifie = data.statut !== 'present' ? (await elevesJustifiesLe(etablissement_id, [data.eleve_id], date)).get(data.eleve_id) : undefined;
   const payload = {
     statut: data.statut,
-    justifiee: data.justifiee ?? false,
-    motif: data.motif ?? null,
+    justifiee: justifie !== undefined ? true : (data.justifiee ?? false),
+    motif: data.motif || justifie || null,
     heure_arrivee: data.heure_arrivee ?? null,
     cree_par,
   };
@@ -150,14 +154,17 @@ export async function bulkUpsertAbsences(
 
   const date = new Date(data.date);
   const results = [];
+  // Justifications acceptées couvrant ce jour : jamais retirées par l'appel (voir upsertAbsence).
+  const justifies = await elevesJustifiesLe(etablissement_id, [...eleveIdSet], date);
 
   for (const a of data.absences) {
     if (!eleveIdSet.has(a.eleve_id)) continue;
 
+    const justifie = a.statut !== 'present' ? justifies.get(a.eleve_id) : undefined;
     const payload = {
       statut: a.statut,
-      justifiee: a.justifiee ?? false,
-      motif: a.motif ?? null,
+      justifiee: justifie !== undefined ? true : (a.justifiee ?? false),
+      motif: a.motif || justifie || null,
       heure_arrivee: a.heure_arrivee ?? null,
       cree_par,
     };

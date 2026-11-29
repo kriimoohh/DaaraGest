@@ -48,6 +48,7 @@ import { mentionsRoutes } from './modules/mentions/mentions.routes';
 import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes';
 import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.routes';
 import { alertesRoutes } from './modules/alertes/alertes.routes';
+import { justificationsRoutes } from './modules/justifications/justifications.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { familleRoutes } from './modules/famille/famille.routes';
 
@@ -229,6 +230,7 @@ async function build() {
       await api.register(whatsappRoutes,    { prefix: '/whatsapp' });
       await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
       await api.register(alertesRoutes, { prefix: '/alertes' });
+      await api.register(justificationsRoutes, { prefix: '/justifications' });
       await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }

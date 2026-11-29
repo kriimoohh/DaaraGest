@@ -89,6 +89,8 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'alertes_attestation' }), ctx()).cle).toBe('FAMILLE_REGLAGES.alertes_attestation');
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'alertes_attestation_retiree' }), ctx()).cle).toBe('FAMILLE_REGLAGES.alertes_attestation_retiree');
     expect(construirePhrase(e('FAMILLE_REGLAGES', 'Etablissement', 'e', { code: 'bulletins_annonces', classe_id: 'x', count: 12 }), ctx())).toMatchObject({ cle: 'FAMILLE_REGLAGES.bulletins_annonces', params: { count: 12 } });
+    expect(construirePhrase(e('JUSTIFICATION_ABSENCE', 'JustificationAbsence', 'j', { code: 'acceptee', nom: 'Awa Diop', count: 2 }), ctx())).toMatchObject({ cle: 'JUSTIFICATION_ABSENCE.acceptee', params: { nom: 'Awa Diop', count: 2 } });
+    expect(construirePhrase(e('JUSTIFICATION_ABSENCE', 'JustificationAbsence', 'j', { code: 'refusee', nom: 'Awa Diop' }), ctx()).cle).toBe('JUSTIFICATION_ABSENCE.refusee');
     expect(construirePhrase(e('PROGRESSION_VALIDATE', 'ProgressionEleve', 'p', { nom: 'Fatou', matricule: 'M1', code: 'admis' }), ctx()).params)
       .toMatchObject({ nom: 'Fatou', decision: 'admis' });
   });

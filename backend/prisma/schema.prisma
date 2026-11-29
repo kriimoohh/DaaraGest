@@ -37,43 +37,45 @@ model Etablissement {
   created_at          DateTime @default(now())
   updated_at          DateTime @updatedAt
 
-  directeur             Personnel?                @relation("EtablissementDirecteur", fields: [directeur_id], references: [id])
-  utilisateurs          Utilisateur[]
-  annees_scolaires      AnneeScolaire[]
-  classes               Classe[]
-  eleves                Eleve[]
-  matieres              Matiere[]
-  domaines              Domaine[]
-  niveaux               Niveau[]
-  tarifs                Tarif[]
-  config_notes          ConfigNotes?
-  absences_eleves       AbsenceEleve[]
-  creneaux              Creneau[]
-  cahier_seances        CahierSeance[]
-  cahier_visas          CahierVisa[]
-  devoirs               Devoir[]
-  evenements_calendrier EvenementCalendrier[]
-  notifications         Notification[]
-  conversations         Conversation[]
-  portail_tokens        PortailParentToken[]
-  evaluations           Evaluation[]
-  progressions_eleves   ProgressionEleve[]
-  activites             Activite[]
-  document_templates    DocumentTemplate[]
-  documents_generes     DocumentGenere[]
-  bulletin_templates    BulletinTemplate[]
-  demandes_absence      DemandeAbsencePersonnel[]
-  fonctions             Fonction[]
-  mentions              Mention[]
-  filieres              Filiere[]
-  comptes_famille       CompteFamille[]
-  codes_famille         CodeConnexionFamille[]
-  sessions_famille      SessionFamille[]
-  config_whatsapp       ConfigWhatsApp?
-  messages_whatsapp     MessageWhatsApp[]
-  config_alertes        ConfigAlertes?
-  preferences_alertes   PreferenceAlerte[]
-  envois_alertes        EnvoiAlerte[]
+  directeur              Personnel?                @relation("EtablissementDirecteur", fields: [directeur_id], references: [id])
+  utilisateurs           Utilisateur[]
+  annees_scolaires       AnneeScolaire[]
+  classes                Classe[]
+  eleves                 Eleve[]
+  matieres               Matiere[]
+  domaines               Domaine[]
+  niveaux                Niveau[]
+  tarifs                 Tarif[]
+  config_notes           ConfigNotes?
+  absences_eleves        AbsenceEleve[]
+  creneaux               Creneau[]
+  cahier_seances         CahierSeance[]
+  cahier_visas           CahierVisa[]
+  devoirs                Devoir[]
+  evenements_calendrier  EvenementCalendrier[]
+  notifications          Notification[]
+  conversations          Conversation[]
+  portail_tokens         PortailParentToken[]
+  evaluations            Evaluation[]
+  progressions_eleves    ProgressionEleve[]
+  activites              Activite[]
+  document_templates     DocumentTemplate[]
+  documents_generes      DocumentGenere[]
+  bulletin_templates     BulletinTemplate[]
+  demandes_absence       DemandeAbsencePersonnel[]
+  fonctions              Fonction[]
+  mentions               Mention[]
+  filieres               Filiere[]
+  comptes_famille        CompteFamille[]
+  codes_famille          CodeConnexionFamille[]
+  sessions_famille       SessionFamille[]
+  config_whatsapp        ConfigWhatsApp?
+  messages_whatsapp      MessageWhatsApp[]
+  config_alertes         ConfigAlertes?
+  preferences_alertes    PreferenceAlerte[]
+  envois_alertes         EnvoiAlerte[]
+  justifications_absence JustificationAbsence[]
+  pieces_justificatives  PieceJustificative[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -590,7 +592,7 @@ model Eleve {
   actif            Boolean  @default(true)
   created_at       DateTime @default(now())
 
-  etablissement          Etablissement         @relation(fields: [etablissement_id], references: [id])
+  etablissement          Etablissement          @relation(fields: [etablissement_id], references: [id])
   parents                Parent[]
   inscriptions           Inscription[]
   paiements              PaiementEleve[]
@@ -603,6 +605,7 @@ model Eleve {
   inscriptions_activites InscriptionActivite[]
   presences_activites    PresenceActivite[]
   emprunts               Emprunt[]
+  justifications_absence JustificationAbsence[]
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1483,4 +1486,49 @@ model EnvoiAlerte {
 
   @@unique([etablissement_id, telephone, type, cle])
   @@index([etablissement_id, type, created_at])
+}
+
+// ─── Justification d'absence par les familles (lot B2) ──────────────────────
+// Conception : docs/superpowers/specs/2026-11-29-espace-famille-lot-b2-justifications-design.md
+
+// Demande d'un parent : justifier une absence déjà relevée, ou prévenir d'une absence à venir.
+// Validée ou refusée par la vie scolaire.
+model JustificationAbsence {
+  id               String    @id @default(uuid())
+  etablissement_id String
+  eleve_id         String
+  telephone        String // numéro (E.164) du parent qui a envoyé la demande
+  type             String // justification | prevision
+  absence_id       String? // justification : la fiche AbsenceEleve visée
+  date_debut       DateTime  @db.Date
+  date_fin         DateTime  @db.Date
+  motif            String // maladie | famille | transport | autre
+  commentaire      String?
+  statut           String    @default("en_attente") // en_attente | acceptee | refusee
+  motif_refus      String?
+  traite_par       String?
+  traite_le        DateTime?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  etablissement Etablissement       @relation(fields: [etablissement_id], references: [id])
+  eleve         Eleve               @relation(fields: [eleve_id], references: [id])
+  piece         PieceJustificative?
+
+  @@index([etablissement_id, statut, created_at])
+  @@index([eleve_id])
+}
+
+// Photo jointe à une demande (certificat, mot). Chargée seulement à l'ouverture.
+model PieceJustificative {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  justification_id String   @unique
+  mime             String
+  donnees          Bytes
+  taille           Int
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement        @relation(fields: [etablissement_id], references: [id])
+  justification JustificationAbsence @relation(fields: [justification_id], references: [id], onDelete: Cascade)
 }

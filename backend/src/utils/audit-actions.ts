@@ -25,6 +25,7 @@ export const AUDIT_ACTIONS = [
   'FAMILLE_CODE',          // Espace famille — code de connexion donné par le secrétariat
   'FAMILLE_ACCES',         // Espace famille — accès d'un numéro coupé/rétabli, appareil déconnecté
   'FAMILLE_REGLAGES',      // Espace famille — anciens liens activés/désactivés, WhatsApp de l'école
+  'JUSTIFICATION_ABSENCE', // Espace famille — justification d'absence acceptée / refusée par la vie scolaire
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -34,7 +35,7 @@ export const AUDIT_ENTITES = [
   'Eleve', 'Inscription', 'Utilisateur', 'Filiere', 'PaiementEleve',
   'PaiementPersonnel', 'Note', 'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode',
   'ProgressionEleve', 'PortailParentToken',
-  'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement', 'CompteFamille',
+  'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement', 'CompteFamille', 'JustificationAbsence',
 ] as const;
 
 // Libellés FR — servent UNIQUEMENT à composer la description stockée en base
@@ -53,6 +54,7 @@ const ACTION_LABEL_FR: Record<AuditAction, string> = {
   FAMILLE_CODE: 'Code de connexion famille donné',
   FAMILLE_ACCES: 'Accès famille modifié',
   FAMILLE_REGLAGES: 'Réglages de l\'espace famille modifiés',
+  JUSTIFICATION_ABSENCE: 'Justification d\'absence traitée',
 };
 
 const ENTITE_LABEL_FR: Record<string, string> = {
@@ -74,6 +76,7 @@ const ENTITE_LABEL_FR: Record<string, string> = {
   CahierVisa: 'Cahier de texte (visa)',
   Etablissement: 'Établissement',
   CompteFamille: 'Accès famille',
+  JustificationAbsence: 'Justification d\'absence',
 };
 
 type Details = Record<string, unknown> | null | undefined;
