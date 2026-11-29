@@ -83,6 +83,8 @@ model Etablissement {
   annonces               Annonce[]
   lectures_annonces      LectureAnnonce[]
   reponses_sondages      ReponseSondage[]
+  conversations_famille  ConversationFamille[]
+  messages_famille       MessageFamille[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -614,6 +616,7 @@ model Eleve {
   emprunts               Emprunt[]
   justifications_absence JustificationAbsence[]
   mots_carnet            MotCarnet[]
+  conversations_famille  ConversationFamille[]
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1664,4 +1667,45 @@ model ReponseSondage {
   annonce       Annonce       @relation(fields: [annonce_id], references: [id], onDelete: Cascade)
 
   @@unique([annonce_id, telephone])
+}
+
+// ─── Messagerie avec les familles (lot C2) ──────────────────────────────────
+// Échanges libres entre UN parent (numéro) et la vie scolaire ou un professeur de son enfant.
+// Distincte du carnet (mots officiels, signature). Conception :
+// docs/superpowers/specs/2026-11-29-espace-famille-lot-c-communication-design.md
+model ConversationFamille {
+  id                 String    @id @default(uuid())
+  etablissement_id   String
+  eleve_id           String
+  telephone          String
+  interlocuteur      String // vie_scolaire | professeur
+  professeur_id      String? // Utilisateur.id quand interlocuteur = professeur
+  sujet              String
+  origine            String // famille | ecole
+  non_lu_ecole       Boolean   @default(false)
+  lu_famille_le      DateTime?
+  dernier_message_le DateTime  @default(now())
+  created_at         DateTime  @default(now())
+
+  etablissement Etablissement    @relation(fields: [etablissement_id], references: [id])
+  eleve         Eleve            @relation(fields: [eleve_id], references: [id])
+  messages      MessageFamille[]
+
+  @@index([etablissement_id, interlocuteur, dernier_message_le])
+  @@index([eleve_id, telephone])
+}
+
+model MessageFamille {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  conversation_id  String
+  auteur           String // famille | ecole
+  utilisateur_id   String?
+  texte            String
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement       @relation(fields: [etablissement_id], references: [id])
+  conversation  ConversationFamille @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, created_at])
 }

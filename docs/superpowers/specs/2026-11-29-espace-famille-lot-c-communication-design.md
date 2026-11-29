@@ -58,7 +58,7 @@ Elle se distingue du carnet de correspondance (B3) :
   - `interlocuteur` (`vie_scolaire` \| `professeur`) et `professeur_id` (Utilisateur) ;
   - `sujet`, `non_lu_ecole`, `dernier_message_le`.
 - `MessageFamille` : `conversation_id`, `auteur` (`famille` \| `ecole`), `utilisateur_id` ou `telephone`, `texte`, `created_at`.
-- `LectureConversationFamille` : dernière lecture du parent.
+- ~~`LectureConversationFamille`~~ : inutile, une conversation appartient à **un seul numéro** ; la dernière lecture du parent est la colonne `lu_famille_le` de la conversation.
 
 **Parcours**
 
@@ -68,6 +68,16 @@ Elle se distingue du carnet de correspondance (B3) :
 - Côté école, le tout est réuni dans un onglet **« Familles »** de la page Messagerie existante.
 - Les notifications vont dans les deux sens : notification de l'appli au parent (catégorie **« messages »**), notification interne au destinataire côté école.
 - Limites : 30 messages par jour et par numéro, 2000 caractères par message.
+
+**Écarts et précisions de l'implémentation (C2, livré)**
+
+- Quand l'école écrit aux parents d'un élève, elle crée **une conversation par numéro** (tous les parents, ou un seul choisi). Chaque parent a son propre fil ; l'autre parent ne le voit pas.
+- Les « professeurs de l'enfant » sont les comptes **actifs**, de rôle professeur, affectés **cette année** (`PersonnelMatiereClasse` de l'année active) à une classe où l'enfant est inscrit. Le parent les voit avec leurs matières.
+- Si le professeur n'enseigne plus à l'enfant (affectation retirée, compte désactivé), le parent **lit toujours** la conversation mais **ne peut plus y répondre** (409) : il est invité à écrire à la vie scolaire.
+- Côté famille, un message de l'école est signé « Vie scolaire » ou du nom du professeur ; le nom de l'agent de la vie scolaire qui a écrit n'est pas montré (comme le carnet). Côté école, chaque message porte le nom de son auteur.
+- La direction (groupe `SCOLARITE`) ne lit **pas** les conversations adressées à un professeur : chacun ne voit que ce qui lui est adressé.
+- Le pointeur n'a pas l'onglet « Familles ».
+- Les compteurs « Messages (n) » et « Carnet (n) » de l'espace famille sont chargés dès le choix de l'enfant (avant, le compteur du carnet n'apparaissait qu'après l'ouverture de l'onglet).
 
 ## C3 — Rendez-vous et convocations
 

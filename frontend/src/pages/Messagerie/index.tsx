@@ -9,6 +9,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
+import { MessagerieFamilles } from './MessagerieFamilles';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -231,7 +232,41 @@ function NouvelleConversationModal({ isOpen, onClose, onCreated, api }: Nouvelle
 
 // ── Page principale ────────────────────────────────────────────────────────────
 
+// Rôles qui échangent avec les familles (vie scolaire + professeurs) : même liste que l'API.
+const ROLES_FAMILLES = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur'];
+
 export function MessageriePage() {
+  const { t } = useTranslation();
+  const api = useApi();
+  const role = useAuthStore(s => s.user?.role ?? '');
+  const avecFamilles = ROLES_FAMILLES.includes(role);
+  const [onglet, setOnglet] = useState<'equipe' | 'familles'>('equipe');
+  const [nonLuesFamilles, setNonLuesFamilles] = useState(0);
+
+  // Compteur de l'onglet Familles dès l'ouverture de la page.
+  useEffect(() => {
+    if (!avecFamilles) return;
+    api.get<{ count: number }>('/api/v1/messagerie-familles/non-lues').then(r => setNonLuesFamilles(r.count)).catch(() => undefined);
+  }, [avecFamilles]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <>
+      <PageHeader title={t('messagerie.titre')} />
+      {avecFamilles && (
+        <div style={{ marginBottom: 12 }}>
+          <Segmented value={onglet} onChange={v => setOnglet(v as typeof onglet)} ariaLabel={t('messagerie.titre')}
+            options={[
+              { value: 'equipe', label: t('messages_famille.onglet_equipe', 'Équipe') },
+              { value: 'familles', label: nonLuesFamilles ? `${t('messages_famille.onglet_familles', 'Familles')} (${nonLuesFamilles})` : t('messages_famille.onglet_familles', 'Familles') },
+            ]} />
+        </div>
+      )}
+      {onglet === 'familles' && avecFamilles ? <MessagerieFamilles onNonLues={setNonLuesFamilles} /> : <MessagerieEquipe />}
+    </>
+  );
+}
+
+function MessagerieEquipe() {
   const { t } = useTranslation();
   const api = useApi();
   const userId = useAuthStore(s => s.user?.id ?? '');
@@ -308,8 +343,6 @@ export function MessageriePage() {
 
   return (
     <>
-      <PageHeader title={t('messagerie.titre')} />
-
       <NouvelleConversationModal
         isOpen={newConvOpen}
         onClose={() => setNewConvOpen(false)}

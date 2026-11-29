@@ -15,6 +15,10 @@ import { agendaEleve } from './agenda';
 import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
 import { JustificationError, MOTIFS } from '../justifications/regles';
 import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
+import {
+  MessagerieFamilleError, conversationsFamille, creerConversationFamille, lireConversationFamille,
+  nouvelleConversationFamilleSchema, professeursDeLEleve, repondreFamille as repondreMessageFamille,
+} from '../messagerie-familles/messagerie-familles.service';
 import { CarnetError, OBJET_MAX, TEXTE_MAX, creerMotFamille, lireMotFamille, motsFamille, repondreFamille, signerMot } from '../carnet/carnet.service';
 import { AnnonceError, annoncesFamille, marquerLue, repondreSondage } from '../annonces/annonces.service';
 
@@ -282,6 +286,38 @@ export async function familleRoutes(fastify: FastifyInstance) {
 
   fastify.post('/enfants/:eleve_id/carnet/:mot_id/signer', connecte, (request, reply) =>
     carnet(request, reply, (j, eleve_id) => signerMot(j.etab, j.tel, eleve_id, (request.params as { mot_id: string }).mot_id)));
+
+  // Messagerie (lot C2) : échanges libres avec la vie scolaire ou un professeur de l'enfant.
+  const messages = async (request: FastifyRequest, reply: FastifyReply, action: (j: JetonFamille, eleve_id: string) => Promise<unknown>, code = 200) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try { return reply.status(code).send(await action(f(request), eleve_id)); }
+    catch (e) {
+      if (e instanceof MessagerieFamilleError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
+  };
+
+  fastify.get('/enfants/:eleve_id/messages', connecte, (request, reply) =>
+    messages(request, reply, async (j, eleve_id) => ({
+      conversations: await conversationsFamille(j.etab, j.tel, eleve_id),
+      professeurs: (await professeursDeLEleve(j.etab, eleve_id)).map(p => ({ id: p.id, nom: p.nom, matieres: p.matieres })),
+    })));
+
+  fastify.get('/enfants/:eleve_id/messages/:conv_id', connecte, (request, reply) =>
+    messages(request, reply, (j, eleve_id) => lireConversationFamille(j.etab, j.tel, eleve_id, (request.params as { conv_id: string }).conv_id)));
+
+  fastify.post('/enfants/:eleve_id/messages', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = nouvelleConversationFamilleSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Indiquez le destinataire, le sujet et le message.' });
+    return messages(request, reply, (j, eleve_id) => creerConversationFamille(j.etab, j.tel, eleve_id, p.data), 201);
+  });
+
+  fastify.post('/enfants/:eleve_id/messages/:conv_id', { ...connecte, config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = texteSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Le message est vide.' });
+    return messages(request, reply, (j, eleve_id) => repondreMessageFamille(j.etab, j.tel, eleve_id, (request.params as { conv_id: string }).conv_id, p.data.texte), 201);
+  });
 
   // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).
   fastify.get('/enfants/:eleve_id/paiements/:paiement_id/recu', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {

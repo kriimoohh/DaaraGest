@@ -52,7 +52,7 @@ export interface ProfilFamille {
 }
 export interface AppareilFamille { id: string; appareil: string | null; created_at: string; derniere_activite: string; courante: boolean }
 
-export type CategorieAlerte = 'absences' | 'notes' | 'paiements' | 'bulletins' | 'carnet' | 'annonces';
+export type CategorieAlerte = 'absences' | 'notes' | 'paiements' | 'bulletins' | 'carnet' | 'annonces' | 'messages';
 export interface AlertesFamille {
   ecole: Record<CategorieAlerte, boolean>;   // ce que l'école envoie
   recues: Record<CategorieAlerte, boolean>;  // ce que ce numéro accepte

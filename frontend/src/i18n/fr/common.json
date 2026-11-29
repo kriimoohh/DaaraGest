@@ -2863,7 +2863,8 @@
     "err_champs_code": "Choisissez votre école, puis saisissez votre numéro et le code à 6 chiffres.",
     "code_aide": "Le code est imprimé sur la fiche remise par l’école. Fiche perdue ou code expiré ? Le secrétariat vous en donne un nouveau.",
     "alerte_carnet": "Carnet de correspondance",
-    "alerte_annonces": "Annonces de l’école"
+    "alerte_annonces": "Annonces de l’école",
+    "alerte_messages": "Messages de l’école"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",
@@ -3049,5 +3050,38 @@
     "repondre": "Répondre",
     "moins": "Voir moins",
     "toutes": "Voir toutes les annonces ({{n}})"
+  },
+  "messages_famille": {
+    "aide": "Écrivez à la vie scolaire ou à un professeur de votre enfant.",
+    "aide_ecole": "Chaque parent reçoit une notification et répond dans son espace famille.",
+    "aucun_numero": "Aucun numéro de parent enregistré pour cet élève.",
+    "avec": "Avec : {{nom}}",
+    "choisir": "Choisissez une conversation, ou écrivez à une famille.",
+    "destinataire": "Destinataire",
+    "ecrire_famille": "Écrire à une famille",
+    "envoye": "Message envoyé à {{n}} parent(s).",
+    "envoyer": "Envoyer",
+    "filtre": "Filtre",
+    "message": "Message",
+    "non_lue": "Non lue",
+    "non_lues": "Non lues",
+    "nouveau": "Nouveau message",
+    "nouveau_badge": "Nouveau",
+    "onglet": "Messages",
+    "onglet_equipe": "Équipe",
+    "onglet_familles": "Familles",
+    "parent": "Parent",
+    "parents": "Parents",
+    "prof_parti": "Ce professeur n’enseigne plus à votre enfant. Pour continuer, écrivez à la vie scolaire.",
+    "repondre_ph": "Votre réponse…",
+    "retour": "Toutes les conversations",
+    "sujet": "Sujet",
+    "tous_parents": "Tous les parents ({{n}})",
+    "toutes": "Toutes",
+    "un_professeur": "Un professeur",
+    "vide": "Aucun message pour l’instant.",
+    "vide_ecole": "Aucune conversation avec les familles.",
+    "vie_scolaire": "Vie scolaire",
+    "vous": "Vous"
   }
 }

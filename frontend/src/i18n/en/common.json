@@ -2863,7 +2863,8 @@
     "err_champs_code": "Choose your school, then enter your number and the 6-digit code.",
     "code_aide": "The code is printed on the sheet given by the school. Lost sheet or expired code? The school office will give you a new one.",
     "alerte_carnet": "Correspondence notebook",
-    "alerte_annonces": "School announcements"
+    "alerte_annonces": "School announcements",
+    "alerte_messages": "Messages from the school"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
@@ -3049,5 +3050,38 @@
     "repondre": "Answer",
     "moins": "Show less",
     "toutes": "See all announcements ({{n}})"
+  },
+  "messages_famille": {
+    "aide": "Write to the school office or to one of your child’s teachers.",
+    "aide_ecole": "Each parent gets a notification and replies from their family space.",
+    "aucun_numero": "No parent number recorded for this pupil.",
+    "avec": "With: {{nom}}",
+    "choisir": "Choose a conversation, or write to a family.",
+    "destinataire": "Recipient",
+    "ecrire_famille": "Write to a family",
+    "envoye": "Message sent to {{n}} parent(s).",
+    "envoyer": "Send",
+    "filtre": "Filter",
+    "message": "Message",
+    "non_lue": "Unread",
+    "non_lues": "Unread",
+    "nouveau": "New message",
+    "nouveau_badge": "New",
+    "onglet": "Messages",
+    "onglet_equipe": "Staff",
+    "onglet_familles": "Families",
+    "parent": "Parent",
+    "parents": "Parents",
+    "prof_parti": "This teacher no longer teaches your child. To continue, write to the school office.",
+    "repondre_ph": "Your reply…",
+    "retour": "All conversations",
+    "sujet": "Subject",
+    "tous_parents": "All parents ({{n}})",
+    "toutes": "All",
+    "un_professeur": "A teacher",
+    "vide": "No messages yet.",
+    "vide_ecole": "No conversations with families.",
+    "vie_scolaire": "School office",
+    "vous": "You"
   }
 }
