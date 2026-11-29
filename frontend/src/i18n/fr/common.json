@@ -2866,7 +2866,8 @@
     "alerte_carnet": "Carnet de correspondance",
     "alerte_annonces": "Annonces de l’école",
     "alerte_messages": "Messages de l’école",
-    "alerte_rendez_vous": "Rendez-vous et convocations"
+    "alerte_rendez_vous": "Rendez-vous et convocations",
+    "alerte_cours": "Changements de cours"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",
@@ -3152,5 +3153,28 @@
     "statut_annule": "Annulé",
     "statut_honore": "Honoré",
     "modifier_reponse": "Modifier ma réponse"
+  },
+  "changements_cours": {
+    "vue_semaine": "Semaine type",
+    "vue_changements": "Changements (annulés, remplacés)",
+    "jour": "Jour",
+    "aide": "Une annulation d’ici 7 jours prévient les parents de la classe. Un remplacement ne les dérange pas.",
+    "aucun_cours": "Pas de cours pour cette classe ce jour-là.",
+    "annule": "Annulé",
+    "cours_annule": "Cours annulé",
+    "remplace_par": "Remplacé par {{nom}}",
+    "annuler": "Annuler le cours",
+    "remplacant": "Remplaçant",
+    "retablir": "Rétablir",
+    "salle": "Salle (si elle change)",
+    "commentaire": "Mot pour les familles (facultatif)",
+    "commentaire_ph": "Ex. : les élèves sortent à 10 h",
+    "confirmer_annulation": "Annuler ce cours le {{jour}}",
+    "enregistrer": "Enregistrer",
+    "a_venir": "Changements à venir pour cette classe",
+    "aucun": "Aucun changement prévu.",
+    "annule_ok": "Cours annulé. Les familles le voient dans l’agenda.",
+    "remplace_ok": "Remplacement enregistré.",
+    "retabli_ok": "Cours rétabli."
   }
 }

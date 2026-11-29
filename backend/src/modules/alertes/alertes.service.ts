@@ -46,6 +46,7 @@ export function categoriesOuvertes(r: ReglagesAlertes): Record<Categorie, boolea
     annonces: true,
     messages: true,
     rendez_vous: true,
+    cours: true,
   };
 }
 

@@ -52,6 +52,7 @@ import { carnetRoutes } from './modules/carnet/carnet.routes';
 import { annoncesRoutes } from './modules/annonces/annonces.routes';
 import { messagerieFamillesRoutes } from './modules/messagerie-familles/messagerie-familles.routes';
 import { rendezVousRoutes } from './modules/rendez-vous/rendez-vous.routes';
+import { changementsCoursRoutes } from './modules/changements-cours/changements-cours.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { familleRoutes } from './modules/famille/famille.routes';
 
@@ -237,6 +238,7 @@ async function build() {
       await api.register(annoncesRoutes, { prefix: '/annonces' });
       await api.register(messagerieFamillesRoutes, { prefix: '/messagerie-familles' });
       await api.register(rendezVousRoutes, { prefix: '/rendez-vous' });
+      await api.register(changementsCoursRoutes, { prefix: '/changements-cours' });
       await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }

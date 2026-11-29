@@ -3,12 +3,14 @@ import prisma from '../../config/database';
 // Agenda d'un élève pour l'espace famille : la semaine (lundi → dimanche) avec, jour par jour,
 // les cours de l'emploi du temps de ses classes, les devoirs à rendre ce jour-là et les événements
 // du calendrier de l'école marqués « visibles par les familles ». Un jour de vacances ou de
-// fermeture n'affiche pas de cours.
+// fermeture n'affiche pas de cours. Un cours annulé ou remplacé ce jour-là (lot D1) porte son
+// `changement` : il reste affiché (barré côté famille) pour que le parent comprenne.
 
 export const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as const;
 const SANS_COURS = new Set(['vacances', 'fermeture']);
 
-export interface CoursAgenda { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null }
+export interface ChangementAgenda { type: 'annule' | 'remplace'; remplacant: string | null; salle: string | null; commentaire: string | null }
+export interface CoursAgenda { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null; changement: ChangementAgenda | null }
 export interface DevoirAgenda { id: string; matiere: string; matiere_ar: string | null; type: string; consigne: string }
 export interface EvenementAgenda { id: string; titre: string; type: string; description: string | null; date_debut: string; date_fin: string }
 export interface JourAgenda { date: string; jour: string; cours_annules: boolean; cours: CoursAgenda[]; devoirs: DevoirAgenda[]; evenements: EvenementAgenda[] }
@@ -39,7 +41,7 @@ export async function agendaEleve(etablissement_id: string, eleve_id: string, re
     inscription && classes.length ? prisma.creneau.findMany({
       where: { etablissement_id, annee_scolaire_id: inscription.annee_scolaire_id, classe_id: { in: classes } },
       select: {
-        jour: true, heure_debut: true, heure_fin: true, salle: true,
+        id: true, jour: true, heure_debut: true, heure_fin: true, salle: true,
         matiere: { select: { nom_fr: true, nom_ar: true } },
         personnel: { select: { utilisateur: { select: { nom_fr: true, prenom_fr: true } } } },
       },
@@ -56,6 +58,15 @@ export async function agendaEleve(etablissement_id: string, eleve_id: string, re
       orderBy: { date_debut: 'asc' },
     }),
   ]);
+  const nom = (u: { prenom_fr: string | null; nom_fr: string } | undefined | null) => (u ? [u.prenom_fr, u.nom_fr].filter(Boolean).join(' ') : null);
+  const changements = creneaux.length ? await prisma.changementCours.findMany({
+    where: { etablissement_id, creneau_id: { in: creneaux.map(c => c.id) }, date: { gte: lundi, lte: dimanche } },
+    select: { creneau_id: true, date: true, type: true, salle: true, commentaire: true, remplacant: { select: { utilisateur: { select: { prenom_fr: true, nom_fr: true } } } } },
+  }) : [];
+  const changement = (creneau_id: string, d: Date): ChangementAgenda | null => {
+    const c = changements.find(x => x.creneau_id === creneau_id && iso(x.date) === iso(d));
+    return c ? { type: c.type as ChangementAgenda['type'], remplacant: nom(c.remplacant?.utilisateur), salle: c.salle, commentaire: c.commentaire } : null;
+  };
   const joursCours = new Set((config?.jours_cours as string[] | null) ?? ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi']);
 
   const jours: JourAgenda[] = dates.map(d => {
@@ -70,6 +81,7 @@ export async function agendaEleve(etablissement_id: string, eleve_id: string, re
         heure_debut: c.heure_debut, heure_fin: c.heure_fin, salle: c.salle,
         matiere: c.matiere.nom_fr, matiere_ar: c.matiere.nom_ar,
         professeur: c.personnel?.utilisateur ? [c.personnel.utilisateur.prenom_fr, c.personnel.utilisateur.nom_fr].filter(Boolean).join(' ') : null,
+        changement: changement(c.id, d),
       })),
       devoirs: devoirs.filter(v => iso(v.pour_le) === iso(d)).map(v => ({
         id: v.id, type: v.type, consigne: v.consigne, matiere: v.matiere.nom_fr, matiere_ar: v.matiere.nom_ar,

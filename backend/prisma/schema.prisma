@@ -87,6 +87,7 @@ model Etablissement {
   messages_famille       MessageFamille[]
   rendez_vous            RendezVous[]
   reponses_rendez_vous   ReponseRendezVous[]
+  changements_cours      ChangementCours[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -225,6 +226,7 @@ model Personnel {
   devoirs               Devoir[]
   demandes_absence      DemandeAbsencePersonnel[]
   etablissements_dirige Etablissement[]           @relation("EtablissementDirecteur")
+  remplacements         ChangementCours[]
 }
 
 // TODO(NFC): Ces trois modèles sont réservés au futur module de pointage automatique
@@ -806,11 +808,12 @@ model Creneau {
   created_at        DateTime @default(now())
   updated_at        DateTime @updatedAt
 
-  etablissement  Etablissement @relation(fields: [etablissement_id], references: [id])
-  annee_scolaire AnneeScolaire @relation(fields: [annee_scolaire_id], references: [id])
-  classe         Classe        @relation(fields: [classe_id], references: [id])
-  matiere        Matiere       @relation(fields: [matiere_id], references: [id])
-  personnel      Personnel     @relation(fields: [personnel_id], references: [id])
+  etablissement  Etablissement     @relation(fields: [etablissement_id], references: [id])
+  annee_scolaire AnneeScolaire     @relation(fields: [annee_scolaire_id], references: [id])
+  classe         Classe            @relation(fields: [classe_id], references: [id])
+  matiere        Matiere           @relation(fields: [matiere_id], references: [id])
+  personnel      Personnel         @relation(fields: [personnel_id], references: [id])
+  changements    ChangementCours[]
 
   @@index([etablissement_id])
   @@index([personnel_id, annee_scolaire_id])
@@ -1760,4 +1763,29 @@ model ReponseRendezVous {
   rendez_vous   RendezVous    @relation(fields: [rendez_vous_id], references: [id], onDelete: Cascade)
 
   @@unique([rendez_vous_id, telephone])
+}
+
+// ─── Changements de cours (lot D1) ──────────────────────────────────────────
+// Un cours de l'emploi du temps annulé ou remplacé un jour donné, saisi À LA MAIN par la vie
+// scolaire (une absence de professeur n'annule rien : il y a souvent un remplaçant).
+// Conception : docs/superpowers/specs/2026-11-29-espace-famille-lot-d-suivi-design.md
+model ChangementCours {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  creneau_id       String
+  date             DateTime @db.Date
+  type             String // annule | remplace
+  remplacant_id    String? // Personnel.id (remplacement)
+  salle            String?
+  commentaire      String?
+  cree_par         String
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  creneau       Creneau       @relation(fields: [creneau_id], references: [id], onDelete: Cascade)
+  remplacant    Personnel?    @relation(fields: [remplacant_id], references: [id])
+
+  @@unique([creneau_id, date])
+  @@index([etablissement_id, date])
 }

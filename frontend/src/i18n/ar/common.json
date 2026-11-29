@@ -2866,7 +2866,8 @@
     "alerte_carnet": "دفتر المراسلة",
     "alerte_annonces": "إعلانات المدرسة",
     "alerte_messages": "رسائل المدرسة",
-    "alerte_rendez_vous": "المواعيد والاستدعاءات"
+    "alerte_rendez_vous": "المواعيد والاستدعاءات",
+    "alerte_cours": "تغييرات الحصص"
   },
   "alertes": {
     "enregistre": "تم حفظ إعدادات التنبيهات",
@@ -3152,5 +3153,28 @@
     "statut_annule": "ملغى",
     "statut_honore": "مُنجَز",
     "modifier_reponse": "تعديل ردّي"
+  },
+  "changements_cours": {
+    "vue_semaine": "الأسبوع النموذجي",
+    "vue_changements": "التغييرات (ملغاة، معوَّضة)",
+    "jour": "اليوم",
+    "aide": "إلغاء حصة خلال 7 أيام يُبلغ أولياء القسم. التعويض لا يُرسل إشعارًا.",
+    "aucun_cours": "لا حصص لهذا القسم في ذلك اليوم.",
+    "annule": "ملغى",
+    "cours_annule": "حصة ملغاة",
+    "remplace_par": "يعوّضه {{nom}}",
+    "annuler": "إلغاء الحصة",
+    "remplacant": "المعوِّض",
+    "retablir": "إعادة الحصة",
+    "salle": "القاعة (إن تغيّرت)",
+    "commentaire": "كلمة للأسر (اختيارية)",
+    "commentaire_ph": "مثال: يخرج التلاميذ على الساعة العاشرة",
+    "confirmer_annulation": "إلغاء هذه الحصة يوم {{jour}}",
+    "enregistrer": "حفظ",
+    "a_venir": "التغييرات القادمة لهذا القسم",
+    "aucun": "لا تغييرات مبرمجة.",
+    "annule_ok": "أُلغيت الحصة. تراها الأسر في المفكرة.",
+    "remplace_ok": "سُجّل التعويض.",
+    "retabli_ok": "أُعيدت الحصة."
   }
 }
