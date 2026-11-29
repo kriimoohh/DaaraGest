@@ -13,6 +13,8 @@ import { StatusPicker } from '../../components/ui/StatusPicker';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
+import { useAuthStore } from '../../store/authStore';
+import { Justifications } from './Justifications';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -484,12 +486,21 @@ function Statistiques({ api }: { api: ReturnType<typeof useApi> }) {
 export function AbsencesPage() {
   const { t } = useTranslation();
   const api = useApi();
-  const [tab, setTab] = useState<'saisie' | 'historique' | 'stats'>('saisie');
+  const [tab, setTab] = useState<'saisie' | 'historique' | 'stats' | 'justifications'>('saisie');
+  // Justifications envoyées par les familles : vie scolaire (groupe SCOLARITE), pas les professeurs.
+  const role = useAuthStore(st => st.user?.role);
+  const voitJustifications = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'].includes(role ?? '');
+  const [aTraiter, setATraiter] = useState<number | null>(null);
+  useEffect(() => {
+    if (!voitJustifications) return;
+    api.get<{ en_attente: number }>('/api/v1/justifications/compteur').then(r => setATraiter(r.en_attente)).catch(() => undefined);
+  }, [voitJustifications]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const TABS = [
     { key: 'saisie'     as const, label: t('absences.tab_saisie') },
     { key: 'historique' as const, label: t('absences.tab_historique') },
     { key: 'stats'      as const, label: t('absences.tab_stats') },
+    ...(voitJustifications ? [{ key: 'justifications' as const, label: aTraiter ? `${t('justif.onglet', 'Justifications')} (${aTraiter})` : t('justif.onglet', 'Justifications') }] : []),
   ];
 
   return (
@@ -508,6 +519,7 @@ export function AbsencesPage() {
       {tab === 'saisie'     && <SaisieJour api={api} />}
       {tab === 'historique' && <Historique api={api} />}
       {tab === 'stats'      && <Statistiques api={api} />}
+      {tab === 'justifications' && voitJustifications && <Justifications api={api} onCompteur={setATraiter} />}
     </>
   );
 }

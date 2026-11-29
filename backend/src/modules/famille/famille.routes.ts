@@ -12,6 +12,8 @@ import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonF
 import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '../alertes/alertes.service';
 import { genererPdfRecu } from '../finances/finances.service';
 import { agendaEleve } from './agenda';
+import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
+import { JustificationError, MOTIFS } from '../justifications/regles';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -169,6 +171,36 @@ export async function familleRoutes(fastify: FastifyInstance) {
     const reference = semaine && /^\d{4}-\d{2}-\d{2}$/.test(semaine) ? new Date(`${semaine}T00:00:00Z`) : new Date();
     if (Number.isNaN(reference.getTime())) return reply.status(400).send({ error: 'Semaine invalide' });
     return agendaEleve(f(request).etab, eleve_id, reference);
+  });
+
+  // Justifications d'absence (lot B2) : demandes de l'enfant, et envoi d'une nouvelle demande.
+  fastify.get('/enfants/:eleve_id/justifications', connecte, async (request, reply) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    return demandesDeLEleve(f(request).etab, eleve_id);
+  });
+
+  const justificationSchema = z.discriminatedUnion('type', [
+    z.object({ type: z.literal('justification'), absence_id: z.string().min(1).max(64) }),
+    z.object({ type: z.literal('prevision'), date_debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), date_fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  ]).and(z.object({
+    motif: z.enum(MOTIFS),
+    commentaire: z.string().trim().max(500).optional(),
+    photo: z.string().max(900_000).optional(), // data URL ; la taille réelle est contrôlée au décodage
+  }));
+
+  fastify.post('/enfants/:eleve_id/justifications', { ...connecte, bodyLimit: 1_048_576, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    const p = justificationSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Demande incomplète : choisissez l\'absence ou les dates, et le motif.' });
+    const j = f(request);
+    try {
+      return reply.status(201).send(await creerDemande(j.etab, j.tel, eleve_id, p.data));
+    } catch (e) {
+      if (e instanceof JustificationError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
   });
 
   // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).

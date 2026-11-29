@@ -2196,7 +2196,8 @@
       "BULLETIN_DEVERROUILLAGE": "Saisie rouverte",
       "FAMILLE_CODE": "Code famille donné",
       "FAMILLE_ACCES": "Accès famille modifié",
-      "FAMILLE_REGLAGES": "Réglages espace famille"
+      "FAMILLE_REGLAGES": "Réglages espace famille",
+      "JUSTIFICATION_ABSENCE": "Justification d'absence traitée"
     },
     "entites": {
       "Eleve": "Élève",
@@ -2216,7 +2217,8 @@
       "Devoir": "Devoir",
       "CahierVisa": "Cahier de texte (visa)",
       "Etablissement": "Établissement",
-      "CompteFamille": "Accès famille"
+      "CompteFamille": "Accès famille",
+      "JustificationAbsence": "Justification d'absence"
     },
     "phrases": {
       "defaut": "a effectué une action : {{action}} — {{entite}}",
@@ -2276,7 +2278,9 @@
       "FAMILLE_REGLAGES.alertes": "a modifié les réglages des alertes WhatsApp aux familles",
       "FAMILLE_REGLAGES.alertes_attestation": "a attesté que les parents ont accepté de recevoir des messages WhatsApp de l'école",
       "FAMILLE_REGLAGES.alertes_attestation_retiree": "a retiré l'attestation d'accord des parents pour les messages WhatsApp",
-      "FAMILLE_REGLAGES.bulletins_annonces": "a prévenu les familles de {{classe}} que les bulletins sont disponibles ({{count}} messages)"
+      "FAMILLE_REGLAGES.bulletins_annonces": "a prévenu les familles de {{classe}} que les bulletins sont disponibles ({{count}} messages)",
+      "JUSTIFICATION_ABSENCE.acceptee": "a accepté la justification d'absence de {{nom}}",
+      "JUSTIFICATION_ABSENCE.refusee": "a refusé la justification d'absence de {{nom}}"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",
@@ -2954,5 +2958,53 @@
     "bulletin_aide": "Envoyé quand vous cliquez « Prévenir les familles » sur l’écran des bulletins (par classe et par période).",
     "envoyer_notes": "Envoyer les notes de la semaine maintenant",
     "confirm_notes_titre": "Envoyer les notes de la semaine ?"
+  },
+  "justif": {
+    "onglet": "Justifications",
+    "aide": "Justifiez une absence relevée par l’école, ou prévenez-la d’une absence à venir. La vie scolaire valide votre demande.",
+    "prevenir": "Prévenir d’une absence",
+    "justifier": "Justifier",
+    "titre_justifier": "Justifier l’absence",
+    "mes_demandes": "Demandes envoyées",
+    "type_prevision": "absence prévue",
+    "type_justification": "justification",
+    "type_prevision_court": "Absence prévue",
+    "type_justification_court": "Justification",
+    "statut": {
+      "en_attente": "En attente",
+      "acceptee": "Acceptée",
+      "refusee": "Refusée"
+    },
+    "motifs": {
+      "maladie": "Maladie",
+      "famille": "Raison familiale",
+      "transport": "Transport",
+      "autre": "Autre"
+    },
+    "motif": "Motif",
+    "motif_refus": "Motif :",
+    "commentaire": "Commentaire (facultatif)",
+    "photo": "Photo du certificat ou du mot (facultatif)",
+    "photo_trop_lourde": "Photo trop lourde : prenez-la de plus près ou en plus petit.",
+    "du": "Du",
+    "au": "Au",
+    "absence_du": "Absence du {{date}}",
+    "retard_du": "Retard du {{date}}",
+    "envoyer": "Envoyer",
+    "vue": "Vue",
+    "a_traiter": "À traiter",
+    "traitees": "Traitées",
+    "rien_a_traiter": "Aucune demande à traiter.",
+    "aucune_traitee": "Aucune demande traitée.",
+    "envoyee_par": "Envoyée le {{date}} par le {{tel}}",
+    "voir_photo": "Voir la photo",
+    "photo_indisponible": "Photo indisponible",
+    "accepter": "Accepter",
+    "refuser": "Refuser",
+    "refuser_titre": "Refuser la demande",
+    "motif_refus_label": "Motif du refus (la famille le verra)",
+    "acceptee": "Acceptée : l’absence est justifiée.",
+    "acceptee_prevision": "Acceptée : {{n}} journée(s) saisie(s) comme absence justifiée.",
+    "refusee": "Demande refusée : la famille voit votre motif."
   }
 }

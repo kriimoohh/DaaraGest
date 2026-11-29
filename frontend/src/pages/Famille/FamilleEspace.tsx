@@ -6,6 +6,7 @@ import { VueEleve, type PortailData } from '../PortailParent';
 import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille } from './pwa';
 import { AgendaFamille } from './AgendaFamille';
+import { useJustificationsFamille } from './JustificationsFamille';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
 const CLE_INSTALLATION_MASQUEE = 'daaragest_famille_installation_masquee';
@@ -139,6 +140,8 @@ export function FamilleEspacePage() {
     versConnexion();
   }
 
+  const justif = useJustificationsFamille(enfantId, versConnexion);
+
   const enfant = profil?.enfants.find(e => e.id === enfantId);
   const dateCourte = (iso: string) => new Date(iso).toLocaleDateString(i18n.language.startsWith('ar') ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -228,7 +231,9 @@ export function FamilleEspacePage() {
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{t('portail_parent.chargement')}</div>
         )}
 
-        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />} />}
+        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />}
+          absences={{ enTete: justif.enTete, action: justif.actionAbsence }} />}
+        {justif.modale}
       </div>
     </div>
   );
