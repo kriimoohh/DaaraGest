@@ -45,7 +45,8 @@
     "cahier_texte": "Class journal",
     "groupe_referentiels": "Reference data",
     "groupe_vie_scolaire": "School life",
-    "carnet": "Correspondence notebook"
+    "carnet": "Correspondence notebook",
+    "annonces": "Announcements to families"
   },
   "common": {
     "actif": "Active",
@@ -2861,7 +2862,8 @@
     "alertes_aide_push": "Choose what you want to receive for this number:",
     "err_champs_code": "Choose your school, then enter your number and the 6-digit code.",
     "code_aide": "The code is printed on the sheet given by the school. Lost sheet or expired code? The school office will give you a new one.",
-    "alerte_carnet": "Correspondence notebook"
+    "alerte_carnet": "Correspondence notebook",
+    "alerte_annonces": "School announcements"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
@@ -3007,5 +3009,45 @@
     "a_signer_badge": "To sign",
     "de_l_ecole": "From the school",
     "de_vous": "Sent by the family"
+  },
+  "annonces": {
+    "titre": "Announcements to families",
+    "sous_titre": "Publish an announcement (and a poll) for the whole school, a level or a class. Parents receive it as a notification.",
+    "sous_titre_prof": "Publish an announcement (and a poll) for the families of your classes.",
+    "nouvelle": "New announcement",
+    "vide": "No announcement published.",
+    "toute_ecole": "Whole school",
+    "une_classe": "A class",
+    "un_niveau": "A level",
+    "sondage": "Poll",
+    "lue_par": "Read by {{n}} of {{total}} families",
+    "reponses": "{{n}} answer(s)",
+    "detail": "Who read it?",
+    "retirer": "Remove",
+    "supprimee": "Announcement removed from family spaces.",
+    "lecture": "Read",
+    "retirer_titre": "Remove the announcement?",
+    "retirer_msg": "It disappears from family spaces. Reads and poll answers are deleted.",
+    "publiee": "Announcement published: the families concerned are notified.",
+    "titre_champ": "Title",
+    "texte": "Text",
+    "pour": "For",
+    "classe": "Class",
+    "niveau": "Level",
+    "ajouter_sondage": "Add a poll",
+    "question": "Question",
+    "choix_n": "Choice {{n}}",
+    "ajouter_choix": "Add a choice",
+    "multiple": "Several answers allowed",
+    "sondage_aide": "One final answer per parent. Only the school sees the results.",
+    "publier": "Publish",
+    "titre_famille": "School announcements",
+    "nouvelles": "{{n}} new",
+    "non_lue": "Unread",
+    "a_repondre": "Poll to answer",
+    "votre_reponse": "Your answer:",
+    "repondre": "Answer",
+    "moins": "Show less",
+    "toutes": "See all announcements ({{n}})"
   }
 }

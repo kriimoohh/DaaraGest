@@ -65,7 +65,8 @@
     "cahier_texte": "Cahier de texte",
     "groupe_referentiels": "Référentiels",
     "groupe_vie_scolaire": "Vie scolaire",
-    "carnet": "Carnet de correspondance"
+    "carnet": "Carnet de correspondance",
+    "annonces": "Annonces aux familles"
   },
   "theme": {
     "light": "Mode clair",
@@ -2861,7 +2862,8 @@
     "alertes_aide_push": "Choisissez ce que vous voulez recevoir, pour ce numéro :",
     "err_champs_code": "Choisissez votre école, puis saisissez votre numéro et le code à 6 chiffres.",
     "code_aide": "Le code est imprimé sur la fiche remise par l’école. Fiche perdue ou code expiré ? Le secrétariat vous en donne un nouveau.",
-    "alerte_carnet": "Carnet de correspondance"
+    "alerte_carnet": "Carnet de correspondance",
+    "alerte_annonces": "Annonces de l’école"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",
@@ -3007,5 +3009,45 @@
     "a_signer_badge": "À signer",
     "de_l_ecole": "De l’école",
     "de_vous": "Envoyé par la famille"
+  },
+  "annonces": {
+    "titre": "Annonces aux familles",
+    "sous_titre": "Publiez une annonce (et un sondage) pour toute l’école, un niveau ou une classe. Les parents la reçoivent en notification.",
+    "sous_titre_prof": "Publiez une annonce (et un sondage) pour les familles de vos classes.",
+    "nouvelle": "Nouvelle annonce",
+    "vide": "Aucune annonce publiée.",
+    "toute_ecole": "Toute l’école",
+    "une_classe": "Une classe",
+    "un_niveau": "Un niveau",
+    "sondage": "Sondage",
+    "lue_par": "Lue par {{n}} famille(s) sur {{total}}",
+    "reponses": "{{n}} réponse(s)",
+    "detail": "Qui a lu ?",
+    "retirer": "Retirer",
+    "supprimee": "Annonce retirée des espaces famille.",
+    "lecture": "Lecture",
+    "retirer_titre": "Retirer l’annonce ?",
+    "retirer_msg": "Elle disparaît des espaces famille. Les lectures et les réponses au sondage sont effacées.",
+    "publiee": "Annonce publiée : les familles concernées sont notifiées.",
+    "titre_champ": "Titre",
+    "texte": "Texte",
+    "pour": "Pour",
+    "classe": "Classe",
+    "niveau": "Niveau",
+    "ajouter_sondage": "Ajouter un sondage",
+    "question": "Question",
+    "choix_n": "Choix {{n}}",
+    "ajouter_choix": "Ajouter un choix",
+    "multiple": "Plusieurs réponses possibles",
+    "sondage_aide": "Une réponse par parent, définitive. Seule l’école voit les résultats.",
+    "publier": "Publier",
+    "titre_famille": "Annonces de l’école",
+    "nouvelles": "{{n}} nouvelle(s)",
+    "non_lue": "Non lue",
+    "a_repondre": "Sondage à répondre",
+    "votre_reponse": "Votre réponse :",
+    "repondre": "Répondre",
+    "moins": "Voir moins",
+    "toutes": "Voir toutes les annonces ({{n}})"
   }
 }

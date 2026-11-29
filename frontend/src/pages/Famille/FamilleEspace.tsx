@@ -7,6 +7,7 @@ import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, typ
 import { activerAppliFamille, useInstallationFamille, etatNotifications, activerNotifications, type EtatNotifications } from './pwa';
 import { AgendaFamille } from './AgendaFamille';
 import { CarnetFamille } from './CarnetFamille';
+import { AnnoncesFamille } from './AnnoncesFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
@@ -214,7 +215,7 @@ export function FamilleEspacePage() {
               </div>
             )}
             <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide_push', 'Choisissez ce que vous voulez recevoir, pour ce numéro :')}</p>
-            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet'] as CategorieAlerte[]).map(c => {
+            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces'] as CategorieAlerte[]).map(c => {
               const ouverte = alertes.ecole[c];
               return (
                 <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid var(--rule)', fontSize: 14, color: ouverte ? 'var(--ink)' : 'var(--ink-4)' }}>
@@ -243,6 +244,8 @@ export function FamilleEspacePage() {
         )}
 
         {profil && <InviteInstallation />}
+
+        {profil && profil.enfants.length > 0 && <AnnoncesFamille onDeconnecte={versConnexion} />}
 
         {erreur && <div role="alert" className="card card-pad" style={{ color: 'var(--danger-text)', marginBottom: 16 }}>{erreur}</div>}
 

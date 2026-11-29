@@ -145,6 +145,7 @@ const TITRES: Record<string, { fr: string; ar: string }> = {
   bulletin: { fr: 'Bulletin disponible', ar: 'الكشف متوفر' },
   justification: { fr: 'Justification d\'absence', ar: 'تبرير الغياب' },
   carnet: { fr: 'Carnet de correspondance', ar: 'دفتر المراسلة' },
+  annonce: { fr: 'Annonce', ar: 'إعلان' },
 };
 
 // « École X · Absences et retards du 28/11 » : le nom de l'école d'abord (un parent peut en avoir deux).

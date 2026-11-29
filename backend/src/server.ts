@@ -49,6 +49,7 @@ import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.rou
 import { alertesRoutes } from './modules/alertes/alertes.routes';
 import { justificationsRoutes } from './modules/justifications/justifications.routes';
 import { carnetRoutes } from './modules/carnet/carnet.routes';
+import { annoncesRoutes } from './modules/annonces/annonces.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { familleRoutes } from './modules/famille/famille.routes';
 
@@ -231,6 +232,7 @@ async function build() {
       await api.register(alertesRoutes, { prefix: '/alertes' });
       await api.register(justificationsRoutes, { prefix: '/justifications' });
       await api.register(carnetRoutes, { prefix: '/carnet' });
+      await api.register(annoncesRoutes, { prefix: '/annonces' });
       await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }
