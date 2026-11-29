@@ -149,6 +149,7 @@ const TITRES: Record<string, { fr: string; ar: string }> = {
   message: { fr: 'Nouveau message', ar: 'رسالة جديدة' },
   rdv: { fr: 'Rendez-vous', ar: 'موعد' },
   cours: { fr: 'Changement de cours', ar: 'تغيير في الحصص' },
+  devoir: { fr: 'Devoir corrigé', ar: 'تصحيح الواجب' },
 };
 
 // « École X · Absences et retards du 28/11 » : le nom de l'école d'abord (un parent peut en avoir deux).

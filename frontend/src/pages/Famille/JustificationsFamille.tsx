@@ -18,7 +18,7 @@ const JOURS_RETRO = 30;
 const PHOTO_MAX = 600 * 1024;
 
 // Réduit la photo sur le téléphone (1600 px, JPEG) pour rester sous 600 Ko.
-async function compresserPhoto(fichier: File): Promise<string> {
+export async function compresserPhoto(fichier: File): Promise<string> {
   const image = await createImageBitmap(fichier);
   const echelle = Math.min(1, 1600 / Math.max(image.width, image.height));
   const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * echelle), height: Math.round(image.height * echelle) });

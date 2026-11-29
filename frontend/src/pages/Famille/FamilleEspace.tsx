@@ -10,6 +10,7 @@ import { CarnetFamille } from './CarnetFamille';
 import { MessagesFamille } from './MessagesFamille';
 import { RendezVousFamille, convocationsSansReponse } from './RendezVousFamille';
 import { GraphiquesFamille } from './GraphiquesFamille';
+import { useRendusFamille } from './RendusFamille';
 import { AnnoncesFamille } from './AnnoncesFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
@@ -162,6 +163,7 @@ export function FamilleEspacePage() {
   }
 
   const justif = useJustificationsFamille(enfantId, versConnexion);
+  const rendus = useRendusFamille(enfantId, versConnexion);
   const [carnetNonLus, setCarnetNonLus] = useState(0);
   const [messagesNonLus, setMessagesNonLus] = useState(0);
   const [rdvAFaire, setRdvAFaire] = useState(0);
@@ -232,7 +234,7 @@ export function FamilleEspacePage() {
               </div>
             )}
             <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide_push', 'Choisissez ce que vous voulez recevoir, pour ce numéro :')}</p>
-            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages', 'rendez_vous', 'cours'] as CategorieAlerte[]).map(c => {
+            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages', 'rendez_vous', 'cours', 'devoirs'] as CategorieAlerte[]).map(c => {
               const ouverte = alertes.ecole[c];
               return (
                 <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid var(--rule)', fontSize: 14, color: ouverte ? 'var(--ink)' : 'var(--ink-4)' }}>
@@ -282,8 +284,10 @@ export function FamilleEspacePage() {
           carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus}
           messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus}
           rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire}
-          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={donnees.periode_labels} />} />}
+          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={donnees.periode_labels} />}
+          devoirsAction={rendus.action} />}
         {justif.modale}
+        {rendus.modale}
       </div>
     </div>
   );

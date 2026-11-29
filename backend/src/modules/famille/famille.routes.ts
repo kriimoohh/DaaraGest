@@ -13,6 +13,7 @@ import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '.
 import { genererPdfRecu } from '../finances/finances.service';
 import { agendaEleve } from './agenda';
 import { graphiquesEleve } from './graphiques';
+import { RenduError, deposerRendu, photoFamille, renduSchema, rendusEnfant, retirerRendu } from '../rendus-devoirs/rendus-devoirs.service';
 import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
 import { JustificationError, MOTIFS } from '../justifications/regles';
 import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
@@ -189,6 +190,41 @@ export async function familleRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: 'Préférences invalides' });
     const j = f(request);
     return enregistrerPreferences(j.etab, j.tel, p.data);
+  });
+
+  // Devoirs rendus en photo (lot E) : un rendu par enfant et par devoir, visible de tous ses parents.
+  const rendu = async (request: FastifyRequest, reply: FastifyReply, action: (j: JetonFamille, eleve_id: string, devoir_id: string) => Promise<unknown>, code = 200) => {
+    const { eleve_id, devoir_id } = request.params as { eleve_id: string; devoir_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try { return reply.status(code).send(await action(f(request), eleve_id, devoir_id)); }
+    catch (e) {
+      if (e instanceof RenduError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
+  };
+
+  fastify.get('/enfants/:eleve_id/rendus', connecte, (request, reply) =>
+    rendu(request, reply, (j, eleve_id) => rendusEnfant(j.etab, eleve_id)));
+
+  fastify.put('/enfants/:eleve_id/devoirs/:devoir_id/rendu', { ...connecte, bodyLimit: 3_500_000, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = renduSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Ajoutez de 1 à 3 photos.' });
+    return rendu(request, reply, (j, eleve_id, devoir_id) => deposerRendu(j.etab, j.tel, eleve_id, devoir_id, p.data));
+  });
+
+  fastify.delete('/enfants/:eleve_id/devoirs/:devoir_id/rendu', connecte, (request, reply) =>
+    rendu(request, reply, (j, eleve_id, devoir_id) => retirerRendu(j.etab, eleve_id, devoir_id)));
+
+  fastify.get('/enfants/:eleve_id/devoirs/:devoir_id/rendu/photos/:ordre', { ...connecte, config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { eleve_id, devoir_id, ordre } = request.params as { eleve_id: string; devoir_id: string; ordre: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try {
+      const p = await photoFamille(f(request).etab, eleve_id, devoir_id, Number(ordre) || 0);
+      return reply.header('Content-Type', p.mime).header('Cache-Control', 'private, no-store').send(Buffer.from(p.donnees));
+    } catch (e) {
+      if (e instanceof RenduError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
   });
 
   // Graphiques de notes (lot D2) : l'enfant comparé à sa classe, statistiques de classe seulement.

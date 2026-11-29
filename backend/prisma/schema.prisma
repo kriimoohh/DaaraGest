@@ -88,6 +88,8 @@ model Etablissement {
   rendez_vous            RendezVous[]
   reponses_rendez_vous   ReponseRendezVous[]
   changements_cours      ChangementCours[]
+  rendus_devoirs         RenduDevoir[]
+  photos_rendus          PhotoRendu[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -622,6 +624,7 @@ model Eleve {
   mots_carnet            MotCarnet[]
   conversations_famille  ConversationFamille[]
   rendez_vous            RendezVous[]
+  rendus_devoirs         RenduDevoir[]
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1322,6 +1325,7 @@ model Devoir {
   classe         Classe        @relation(fields: [classe_id], references: [id])
   matiere        Matiere       @relation(fields: [matiere_id], references: [id])
   personnel      Personnel     @relation(fields: [personnel_id], references: [id])
+  rendus         RenduDevoir[]
 
   @@index([classe_id, annee_scolaire_id, pour_le])
   @@index([personnel_id, donne_le])
@@ -1788,4 +1792,46 @@ model ChangementCours {
 
   @@unique([creneau_id, date])
   @@index([etablissement_id, date])
+}
+
+// ─── Devoirs rendus en photo (lot E) ────────────────────────────────────────
+// La famille (puis l'élève, lot F) dépose des photos du devoir fait ; le professeur de la matière
+// les voit dans le cahier de texte et commente. Conception :
+// docs/superpowers/specs/2026-11-29-espace-famille-lot-e-devoirs-photo-design.md
+model RenduDevoir {
+  id                  String    @id @default(uuid())
+  etablissement_id    String
+  devoir_id           String
+  eleve_id            String
+  telephone           String // numéro qui a déposé
+  commentaire_famille String?
+  commentaire_prof    String?
+  commente_par        String? // Utilisateur.id
+  commente_le         DateTime?
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  devoir        Devoir        @relation(fields: [devoir_id], references: [id], onDelete: Cascade)
+  eleve         Eleve         @relation(fields: [eleve_id], references: [id])
+  photos        PhotoRendu[]
+
+  @@unique([devoir_id, eleve_id])
+  @@index([etablissement_id, eleve_id])
+}
+
+model PhotoRendu {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  rendu_id         String
+  ordre            Int
+  mime             String
+  donnees          Bytes
+  taille           Int
+  created_at       DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  rendu         RenduDevoir   @relation(fields: [rendu_id], references: [id], onDelete: Cascade)
+
+  @@unique([rendu_id, ordre])
 }
