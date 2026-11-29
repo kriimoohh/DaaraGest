@@ -18,6 +18,9 @@ const inscId = `sup-insc-${RUN}`;
 const acteurId = 'sup-acteur';
 
 async function nettoyer() {
+  await prisma.justificationAbsence.deleteMany({ where: { etablissement_id: etabId } });
+  await prisma.motCarnet.deleteMany({ where: { etablissement_id: etabId } });
+  await prisma.conversationFamille.deleteMany({ where: { etablissement_id: etabId } });
   await prisma.note.deleteMany({ where: { annee_scolaire_id: anneeId } });
   await prisma.bulletin.deleteMany({ where: { annee_scolaire_id: anneeId } });
   await prisma.inscriptionClasse.deleteMany({ where: { inscription: { annee_scolaire_id: anneeId } } });
@@ -62,6 +65,22 @@ describe('Suppression définitive d\'un élève (P0)', () => {
     expect(await prisma.inscription.count({ where: { eleve_id: eleveId } })).toBe(0);
     expect(await prisma.inscriptionClasse.count({ where: { inscription_id: inscId } })).toBe(0);
     expect(await prisma.parent.count({ where: { eleve_id: eleveId } })).toBe(0);
+  });
+
+  it('purge aussi l\'espace famille : justification, carnet, messagerie (avec leurs messages)', async () => {
+    const tel = '+221770000000';
+    await prisma.justificationAbsence.create({ data: { etablissement_id: etabId, eleve_id: eleveId, telephone: tel, type: 'prevision', date_debut: new Date(), date_fin: new Date(), motif: 'maladie' } });
+    await prisma.motCarnet.create({ data: { etablissement_id: etabId, eleve_id: eleveId, objet: 'Mot', origine: 'ecole', messages: { create: { etablissement_id: etabId, auteur: 'ecole', texte: 'x' } }, signatures: { create: { etablissement_id: etabId, telephone: tel } } } });
+    await prisma.conversationFamille.create({ data: { etablissement_id: etabId, eleve_id: eleveId, telephone: tel, interlocuteur: 'vie_scolaire', sujet: 'S', origine: 'famille', messages: { create: { etablissement_id: etabId, auteur: 'famille', texte: 'y' } } } });
+
+    await supprimerEleve(eleveId, etabId, acteurId);
+
+    expect(await prisma.eleve.findUnique({ where: { id: eleveId } })).toBeNull();
+    expect(await prisma.justificationAbsence.count({ where: { etablissement_id: etabId } })).toBe(0);
+    expect(await prisma.motCarnet.count({ where: { etablissement_id: etabId } })).toBe(0);
+    expect(await prisma.messageCarnet.count({ where: { etablissement_id: etabId } })).toBe(0);
+    expect(await prisma.conversationFamille.count({ where: { etablissement_id: etabId } })).toBe(0);
+    expect(await prisma.messageFamille.count({ where: { etablissement_id: etabId } })).toBe(0);
   });
 });
 
