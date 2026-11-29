@@ -1470,7 +1470,10 @@
     "jour_dim": "Dim",
     "ajouter_evenement": "Ajouter un événement",
     "modifier_evenement": "Modifier l'événement",
-    "chargement": "Chargement…"
+    "chargement": "Chargement…",
+    "visible_familles": "Visible par les familles",
+    "visible_familles_aide": "Affiché dans l’agenda de l’espace famille. Décochez pour un événement interne (réunion du personnel…).",
+    "interne": "Interne"
   },
   "notifications": {
     "titre": "Notifications",
@@ -2882,7 +2885,18 @@
     "alerte_notes": "Nouvelles notes",
     "alerte_paiements": "Paiements (reçus et rappels)",
     "alerte_bulletins": "Bulletins disponibles",
-    "alerte_ecole_off": "non envoyé par l’école"
+    "alerte_ecole_off": "non envoyé par l’école",
+    "agenda": "Agenda",
+    "agenda_precedente": "Semaine précédente",
+    "agenda_suivante": "Semaine suivante",
+    "agenda_semaine": "Semaine du {{debut}} au {{fin}}",
+    "agenda_cette_semaine": "Revenir à cette semaine",
+    "agenda_vide": "Rien de prévu cette semaine.",
+    "agenda_aujourdhui": "Aujourd’hui",
+    "agenda_du_au": "du {{debut}} au {{fin}}",
+    "agenda_pas_de_cours": "Pas de cours ce jour-là.",
+    "agenda_salle": "salle {{salle}}",
+    "agenda_a_rendre": "À faire pour ce jour"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",

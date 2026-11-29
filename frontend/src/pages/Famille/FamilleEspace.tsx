@@ -5,6 +5,7 @@ import { LanguageSelect, applyDocumentLang, currentLang } from '../../components
 import { VueEleve, type PortailData } from '../PortailParent';
 import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille } from './pwa';
+import { AgendaFamille } from './AgendaFamille';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
 const CLE_INSTALLATION_MASQUEE = 'daaragest_famille_installation_masquee';
@@ -227,7 +228,7 @@ export function FamilleEspacePage() {
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{t('portail_parent.chargement')}</div>
         )}
 
-        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} />}
+        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />} />}
       </div>
     </div>
   );

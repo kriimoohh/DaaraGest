@@ -463,11 +463,13 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 // Contenu affiché pour UN élève (en-tête + onglets). Partagé par le lien portail (par enfant) et
 // l'espace famille (compte multi-enfants). `enTete` remplace l'en-tête de l'établissement (sélecteur
 // d'enfant…).
-export function VueEleve({ data, enTete, onRecu }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void }) {
+// `agenda` : onglet Agenda (espace famille seulement), affiché en premier.
+export function VueEleve({ data, enTete, onRecu, agenda }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>('notes');
+  const [tab, setTab] = useState<'agenda' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
   const TABS: { key: typeof tab; label: string }[] = [
+    ...(agenda ? [{ key: 'agenda' as const, label: t('famille.agenda', 'Agenda') }] : []),
     { key: 'notes', label: t('portail_parent.notes') },
     { key: 'devoirs', label: t('portail_parent.devoirs') },
     { key: 'evaluations', label: t('portail_parent.evaluations') },
@@ -535,6 +537,7 @@ export function VueEleve({ data, enTete, onRecu }: { data: PortailData; enTete?:
         {tab === 'notes' && <NotesTab notes={data.notes} bulletins={data.bulletins} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
         {tab === 'devoirs' && <DevoirsTab devoirs={data.devoirs} />}
         {tab === 'evaluations' && <EvaluationsFormativesTab evaluations={data.evaluations_formatives} periodeLabels={data.periode_labels} />}
+        {tab === 'agenda' && agenda}
         {tab === 'paiements' && <PaiementsTab paiements={data.paiements} onRecu={onRecu} />}
         {tab === 'absences' && <AbsencesTab absences={data.absences} />}
         {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}

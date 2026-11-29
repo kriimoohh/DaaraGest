@@ -1470,7 +1470,10 @@
     "jour_dim": "أح",
     "ajouter_evenement": "إضافة حدث",
     "modifier_evenement": "تعديل الحدث",
-    "chargement": "جارٍ التحميل…"
+    "chargement": "جارٍ التحميل…",
+    "visible_familles": "مرئي للأسر",
+    "visible_familles_aide": "يظهر في مفكرة فضاء الأسرة. أزيلوا العلامة لحدث داخلي (اجتماع الطاقم…).",
+    "interne": "داخلي"
   },
   "notifications": {
     "titre": "الإشعارات",
@@ -2882,7 +2885,18 @@
     "alerte_notes": "النقاط الجديدة",
     "alerte_paiements": "المدفوعات (الوصولات والتذكيرات)",
     "alerte_bulletins": "الكشوف المتوفرة",
-    "alerte_ecole_off": "لا ترسله المدرسة"
+    "alerte_ecole_off": "لا ترسله المدرسة",
+    "agenda": "المفكرة",
+    "agenda_precedente": "الأسبوع السابق",
+    "agenda_suivante": "الأسبوع التالي",
+    "agenda_semaine": "أسبوع {{debut}} إلى {{fin}}",
+    "agenda_cette_semaine": "العودة إلى هذا الأسبوع",
+    "agenda_vide": "لا شيء مبرمج هذا الأسبوع.",
+    "agenda_aujourdhui": "اليوم",
+    "agenda_du_au": "من {{debut}} إلى {{fin}}",
+    "agenda_pas_de_cours": "لا دروس في هذا اليوم.",
+    "agenda_salle": "القاعة {{salle}}",
+    "agenda_a_rendre": "مطلوب لهذا اليوم"
   },
   "alertes": {
     "enregistre": "تم حفظ إعدادات التنبيهات",
