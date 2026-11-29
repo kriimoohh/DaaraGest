@@ -86,10 +86,11 @@ export async function listerComptesFamille(etablissement_id: string) {
   return comptes.map(c => ({ ...c, enfants: parNumero.get(c.telephone) ?? [] }));
 }
 
-export async function historiqueWhatsApp(etablissement_id: string, limite = 100) {
-  return prisma.messageWhatsApp.findMany({
+// Historique des notifications envoyées aux familles (statut : envoyée, sans appareil, échec, journal).
+export async function historiqueNotifications(etablissement_id: string, limite = 100) {
+  return prisma.notificationFamille.findMany({
     where: { etablissement_id },
-    select: { id: true, telephone: true, modele: true, langue: true, expediteur: true, statut: true, erreur: true, type_alerte: true, created_at: true, updated_at: true },
+    select: { id: true, telephone: true, type: true, titre: true, corps: true, statut: true, appareils: true, erreur: true, created_at: true },
     orderBy: { created_at: 'desc' },
     take: Math.min(Math.max(limite, 1), 500),
   });

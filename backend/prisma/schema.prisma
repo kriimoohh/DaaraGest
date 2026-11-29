@@ -69,8 +69,8 @@ model Etablissement {
   comptes_famille        CompteFamille[]
   codes_famille          CodeConnexionFamille[]
   sessions_famille       SessionFamille[]
-  config_whatsapp        ConfigWhatsApp?
-  messages_whatsapp      MessageWhatsApp[]
+  abonnements_push       AbonnementPush[]
+  notifications_famille  NotificationFamille[]
   config_alertes         ConfigAlertes?
   preferences_alertes    PreferenceAlerte[]
   envois_alertes         EnvoiAlerte[]
@@ -1347,9 +1347,9 @@ model CompteFamille {
   created_at         DateTime  @default(now())
   updated_at         DateTime  @updatedAt
 
-  etablissement Etablissement     @relation(fields: [etablissement_id], references: [id])
+  etablissement Etablissement    @relation(fields: [etablissement_id], references: [id])
   sessions      SessionFamille[]
-  messages      MessageWhatsApp[]
+  abonnements   AbonnementPush[]
 
   @@unique([etablissement_id, telephone])
 }
@@ -1360,7 +1360,7 @@ model CodeConnexionFamille {
   etablissement_id String
   telephone        String
   code_hash        String
-  origine          String // whatsapp | secretariat
+  origine          String // secretariat | fiche (fiche QR imprimée, 30 jours) — « whatsapp » pour les anciens codes
   expires_at       DateTime
   tentatives       Int       @default(0)
   utilise_at       DateTime?
@@ -1390,45 +1390,44 @@ model SessionFamille {
   @@index([compte_famille_id])
 }
 
-// Numéro WhatsApp PROPRE d'une école (facultatif) ; à défaut, le numéro de la plateforme (variables
-// d'environnement) est utilisé. Secrets chiffrés (utils/chiffrement.ts), jamais renvoyés par l'API.
-model ConfigWhatsApp {
-  id                 String   @id @default(uuid())
-  etablissement_id   String   @unique
-  phone_number_id    String
-  token_chiffre      String
-  app_secret_chiffre String? // secret de l'application Meta de l'école (signature du webhook)
-  actif              Boolean  @default(false)
-  updated_by         String?
-  created_at         DateTime @default(now())
-  updated_at         DateTime @updatedAt
+// Appareil d'un parent abonné aux notifications de l'appli (Web Push). Un abonnement par appareil.
+model AbonnementPush {
+  id                   String    @id @default(uuid())
+  etablissement_id     String
+  telephone            String
+  compte_famille_id    String
+  endpoint             String    @unique
+  p256dh               String
+  auth                 String
+  appareil             String?
+  created_at           DateTime  @default(now())
+  derniere_utilisation DateTime?
 
   etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  compte        CompteFamille @relation(fields: [compte_famille_id], references: [id], onDelete: Cascade)
+
+  @@index([etablissement_id, telephone])
 }
 
-// Historique des messages WhatsApp (jamais le contenu d'un code). Statut mis à jour par le webhook Meta.
-model MessageWhatsApp {
-  id                String   @id @default(uuid())
-  etablissement_id  String
-  compte_famille_id String?
-  telephone         String
-  modele            String
-  langue            String
-  expediteur        String // plateforme | ecole
-  statut            String   @default("en_attente") // en_attente | envoye | remis | lu | echec
-  erreur            String?
-  meta_message_id   String?  @unique
-  type_alerte       String? // absences | notes | paiements | bulletins (null = code de connexion, test)
-  created_at        DateTime @default(now())
-  updated_at        DateTime @updatedAt
+// Historique des notifications envoyées aux familles (alertes, décisions, carnet…).
+model NotificationFamille {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  telephone        String
+  type             String // absences | notes | paiements | bulletins | justification | carnet…
+  titre            String
+  corps            String
+  statut           String // envoyee | aucun_appareil | echec
+  appareils        Int      @default(0)
+  erreur           String?
+  created_at       DateTime @default(now())
 
-  etablissement Etablissement  @relation(fields: [etablissement_id], references: [id])
-  compte        CompteFamille? @relation(fields: [compte_famille_id], references: [id], onDelete: SetNull)
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
 
   @@index([etablissement_id, created_at])
 }
 
-// ─── Alertes WhatsApp aux familles (lot B1) ─────────────────────────────────
+// ─── Alertes aux familles (lot B1, envoyées en notifications depuis le lot Notifications) ─────────────────────────────────
 // Conception : docs/superpowers/specs/2026-11-28-espace-famille-lot-b1-alertes-design.md
 
 // Réglages des alertes d'une école. Rien ne part tant que `actif` est faux ou que l'école n'a pas
@@ -1474,13 +1473,13 @@ model PreferenceAlerte {
 // Journal des alertes envoyées : l'unicité (numéro, type, clé) garantit qu'une alerte ne part
 // jamais deux fois (redémarrage, double tour d'horloge, feuille d'appel réenregistrée).
 model EnvoiAlerte {
-  id                  String   @id @default(uuid())
-  etablissement_id    String
-  telephone           String
-  type                String
-  cle                 String
-  message_whatsapp_id String?
-  created_at          DateTime @default(now())
+  id               String   @id @default(uuid())
+  etablissement_id String
+  telephone        String
+  type             String
+  cle              String
+  notification_id  String?
+  created_at       DateTime @default(now())
 
   etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
 

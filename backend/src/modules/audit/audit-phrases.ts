@@ -60,7 +60,7 @@ export const CLES_PHRASES = [
   'CREATE.Devoir', 'UPDATE.Devoir', 'DELETE.Devoir',
   'CREATE.CahierVisa', 'DELETE.CahierVisa',
   'PORTAIL_GENERATE', 'PORTAIL_GENERATE.rotation', 'PORTAIL_REVOKE',
-  'FAMILLE_CODE', 'FAMILLE_ACCES.desactive', 'FAMILLE_ACCES.reactive', 'FAMILLE_ACCES.appareil',
+  'FAMILLE_CODE', 'FAMILLE_CODE.fiches', 'FAMILLE_ACCES.desactive', 'FAMILLE_ACCES.reactive', 'FAMILLE_ACCES.appareil',
   'FAMILLE_REGLAGES.liens_actifs', 'FAMILLE_REGLAGES.liens_inactifs', 'FAMILLE_REGLAGES.whatsapp', 'FAMILLE_REGLAGES.whatsapp_supprime',
   'FAMILLE_REGLAGES.alertes', 'FAMILLE_REGLAGES.alertes_attestation', 'FAMILLE_REGLAGES.alertes_attestation_retiree', 'FAMILLE_REGLAGES.bulletins_annonces',
   'JUSTIFICATION_ABSENCE.acceptee', 'JUSTIFICATION_ABSENCE.refusee',
@@ -215,7 +215,7 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
       return ph('PORTAIL_REVOKE', { nom: str(d.nom), matricule: str(d.matricule) });
 
     case 'FAMILLE_CODE.CompteFamille':
-      return ph('FAMILLE_CODE', { telephone: str(d.telephone) });
+      return d.code === 'fiches' ? ph('FAMILLE_CODE.fiches', { count: num(d.count) }) : ph('FAMILLE_CODE', { telephone: str(d.telephone) });
     case 'FAMILLE_ACCES.CompteFamille':
       return ph(d.code === 'reactive' ? 'FAMILLE_ACCES.reactive' : d.code === 'appareil' ? 'FAMILLE_ACCES.appareil' : 'FAMILLE_ACCES.desactive', { telephone: str(d.telephone) });
     case 'FAMILLE_REGLAGES.Etablissement': {

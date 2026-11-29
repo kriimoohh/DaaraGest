@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { assembler, nettoyerVariable, texteAbsences, textePaiementRecu, texteRappel, montant, LONGUEUR_MAX, texteNotes, texteBulletin, nombre } from './textes';
+import { assembler, nettoyerVariable, texteAbsences, textePaiementRecu, texteRappel, montant, LONGUEUR_MAX, texteNotes, texteBulletin, nombre, titreAlerte } from './textes';
 import { echeancesDues, cleSemaine, cleJour, cleMois, ReglagesProgrammes } from './echeances';
-import { estStop, extraireStops } from './alertes.service';
 import { estCoupe, parNumero, alertesOuvertes } from './envoi';
 
 describe('textes des alertes', () => {
@@ -139,29 +138,16 @@ describe('coupures et destinataires', () => {
     expect(m.get('+221781')?.map(e => e.id)).toEqual(['a']);
   });
 
-  it('alertes ouvertes seulement si activées ET attestées', () => {
-    expect(alertesOuvertes({ actif: true, accord_atteste_le: new Date() })).toBe(true);
-    expect(alertesOuvertes({ actif: true, accord_atteste_le: null })).toBe(false);
-    expect(alertesOuvertes({ actif: false, accord_atteste_le: new Date() })).toBe(false);
+  it('alertes ouvertes dès que l\'école les active (plus d\'attestation WhatsApp)', () => {
+    expect(alertesOuvertes({ actif: true })).toBe(true);
+    expect(alertesOuvertes({ actif: false })).toBe(false);
   });
 });
 
-describe('STOP', () => {
-  it('reconnaît les variantes, en français et en arabe', () => {
-    for (const s of ['STOP', 'stop', ' Stop ', 'arret', 'Arrêt', 'توقف']) expect(estStop(s)).toBe(true);
-    for (const s of ['stopper', 'ok', '', null]) expect(estStop(s)).toBe(false);
-  });
-
-  it('extrait le numéro (normalisé) et le numéro WhatsApp qui a reçu le message', () => {
-    const payload = { entry: [{ changes: [{ value: {
-      metadata: { phone_number_id: '111' },
-      messages: [
-        { from: '221771112233', type: 'text', text: { body: 'STOP' } },
-        { from: '221781112233', type: 'text', text: { body: 'Merci' } },
-        { from: '221701112233', type: 'image' },
-      ],
-    } }] }] };
-    expect(extraireStops(payload)).toEqual([{ telephone: '+221771112233', phone_number_id: '111' }]);
-    expect(extraireStops({})).toEqual([]);
+describe('titres des notifications', () => {
+  it('nom de l\'école d\'abord, puis le type (et la date pour les absences)', () => {
+    expect(titreAlerte('absences', 'École X', 'fr', '28/11')).toBe('École X · Absences et retards du 28/11');
+    expect(titreAlerte('notes', 'École X', 'fr')).toBe('École X · Notes de la semaine');
+    expect(titreAlerte('paiement', 'École X', 'ar')).toBe('École X · تم استلام الدفع');
   });
 });

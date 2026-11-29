@@ -1,17 +1,15 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import Fastify, { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import jwt from '@fastify/jwt';
 import prisma, { brancherContexteTenant } from '../../config/database';
 import { env } from '../../config/env';
-import { dechiffrer } from '../../utils/chiffrement';
 import { accesFamillesRoutes } from './acces-familles.routes';
 import { portailParentRoutes } from '../portail-parent/portail-parent.routes';
 import { preparerFiches } from './fiches';
-import { listerEtablissements } from '../plateforme/plateforme.service';
-import { ConfigWhatsAppPlateforme } from '../whatsapp/whatsapp.service';
-import { IdentifiantsMeta, MessageModele, ResultatEnvoi } from '../whatsapp/meta';
+import { familleRoutes } from '../famille/famille.routes';
+import { creerCodesFiches } from '../famille/famille.service';
 
 // Lot A3 : interrupteur des anciens liens par enfant, numéro WhatsApp de l'école (jeton chiffré,
 // jamais renvoyé, message de test), fiches de connexion, compteur de la console plateforme.
@@ -21,23 +19,19 @@ const A = `a3-a-${RUN}`, B = `a3-b-${RUN}`;
 const anneeA = `a3-an-a-${RUN}`, anneeB = `a3-an-b-${RUN}`;
 const filA = `a3-fil-${RUN}`, cm1 = `a3-cm1-${RUN}`, ce2 = `a3-ce2-${RUN}`, classeB = `a3-clb-${RUN}`, filB = `a3-filb-${RUN}`;
 const staffId = `a3-staff-${RUN}`;
-const CLE = 'cle-de-test-chiffrement-whatsapp-0123456789';
-const JETON = `EAAG-jeton-secret-${RUN}`;
-const SECRET_APP = `secret-app-${RUN}`;
+const CODE = `A3${RUN.slice(0, 4)}`;
 const TOKEN_LIEN = randomUUID();
 const TOKEN_EXPIRE = randomUUID();
 const TOKEN_REVOQUE = randomUUID();
 
 let app: FastifyInstance;
-let envois: { id: IdentifiantsMeta; m: MessageModele }[] = [];
-let reponseMeta: ResultatEnvoi = { ok: true, message_id: 'wamid.test' };
-let cfg: ConfigWhatsAppPlateforme;
 
 async function nettoyer() {
   const etabs = { in: [A, B] };
   await prisma.auditLog.deleteMany({ where: { etablissement_id: etabs } });
-  await prisma.messageWhatsApp.deleteMany({ where: { etablissement_id: etabs } });
-  await prisma.configWhatsApp.deleteMany({ where: { etablissement_id: etabs } });
+  await prisma.sessionFamille.deleteMany({ where: { etablissement_id: etabs } });
+  await prisma.codeConnexionFamille.deleteMany({ where: { etablissement_id: etabs } });
+  await prisma.compteFamille.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.portailParentToken.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.configNotes.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.inscriptionClasse.deleteMany({ where: { inscription: { annee_scolaire_id: { in: [anneeA, anneeB] } } } });
@@ -61,7 +55,7 @@ async function eleve(id: string, etab: string, annee: string, fil: string, class
 beforeAll(async () => {
   await nettoyer();
   await prisma.etablissement.createMany({ data: [
-    { id: A, nom_fr: 'École A3', code: `A3${RUN.slice(0, 4)}` },
+    { id: A, nom_fr: 'École A3', code: CODE },
     { id: B, nom_fr: 'École B3', code: `B3${RUN.slice(0, 4)}` },
   ] });
   const dates = { date_debut: new Date(Date.now() - 90 * 86_400_000), date_fin: new Date(Date.now() + 200 * 86_400_000) };
@@ -87,21 +81,14 @@ beforeAll(async () => {
   await app.register(cookie);
   await app.register(jwt, { secret: env.JWT_SECRET, cookie: { cookieName: 'daaragest_token', signed: false } });
   await app.register(async (api) => {
-    await api.register(accesFamillesRoutes, { prefix: '/acces-familles', whatsapp: () => cfg });
+    await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
+    await api.register(familleRoutes, { prefix: '/famille' });
     await api.register(portailParentRoutes, { prefix: '/portail-parent' });
   }, { prefix: '/api/v1' });
 });
 
 afterAll(async () => { await app?.close(); await nettoyer(); await prisma.$disconnect(); });
 
-beforeEach(() => {
-  envois = [];
-  reponseMeta = { ok: true, message_id: `wamid.${randomUUID()}` };
-  cfg = {
-    mode: 'meta', version: 'v23.0', plateforme: {}, cle_chiffrement: CLE,
-    envoyer: async (id, m) => { envois.push({ id, m }); return reponseMeta; },
-  };
-});
 
 const jeton = (role: string) => ({ daaragest_token: app.jwt.sign({ id: staffId, role, etablissement_id: A, langue: 'fr', theme: 'light', doit_changer_mdp: false, tv: 0 }) });
 const admin = () => jeton('admin');
@@ -144,82 +131,6 @@ describe('anciens liens par enfant (interrupteur)', () => {
   });
 });
 
-describe('WhatsApp de l\'école', () => {
-  const url = '/api/v1/acces-familles/whatsapp';
-
-  it('réservé à l\'administrateur', async () => {
-    for (const role of ['gestionnaire', 'directeur', 'professeur']) {
-      expect((await app.inject({ method: 'GET', url, cookies: jeton(role) })).statusCode).toBe(403);
-      expect((await app.inject({ method: 'PUT', url, payload: { phone_number_id: '123456', token: JETON, actif: true }, cookies: jeton(role) })).statusCode).toBe(403);
-    }
-  });
-
-  it('sans clé de chiffrement sur le serveur : enregistrement refusé (503)', async () => {
-    cfg.cle_chiffrement = undefined;
-    const r = await app.inject({ method: 'PUT', url, payload: { phone_number_id: '123456', token: JETON, actif: true }, cookies: admin() });
-    expect(r.statusCode).toBe(503);
-    expect(await prisma.configWhatsApp.count({ where: { etablissement_id: A } })).toBe(0);
-  });
-
-  it('première saisie sans jeton refusée ; identifiant non numérique refusé', async () => {
-    expect((await app.inject({ method: 'PUT', url, payload: { phone_number_id: '123456', actif: true }, cookies: admin() })).statusCode).toBe(400);
-    expect((await app.inject({ method: 'PUT', url, payload: { phone_number_id: 'abc', token: JETON, actif: true }, cookies: admin() })).statusCode).toBe(400);
-  });
-
-  it('jeton et secret chiffrés en base, JAMAIS renvoyés ; mise à jour sans jeton = jeton conservé', async () => {
-    const r = await app.inject({ method: 'PUT', url, payload: { phone_number_id: '111222333', token: JETON, app_secret: SECRET_APP, actif: false }, cookies: admin() });
-    expect(r.statusCode).toBe(200);
-    expect(r.body).not.toContain(JETON);
-    expect(r.body).not.toContain(SECRET_APP);
-    expect(r.json().ecole).toMatchObject({ phone_number_id: '111222333', actif: false, jeton_configure: true, app_secret_configure: true });
-
-    const ligne = await prisma.configWhatsApp.findUniqueOrThrow({ where: { etablissement_id: A } });
-    expect(ligne.token_chiffre).not.toContain(JETON);
-    expect(dechiffrer(ligne.token_chiffre, CLE)).toBe(JETON);
-    expect(dechiffrer(ligne.app_secret_chiffre!, CLE)).toBe(SECRET_APP);
-
-    const lu = await app.inject({ method: 'GET', url, cookies: admin() });
-    expect(lu.body).not.toContain(JETON);
-    expect(lu.body).not.toContain(ligne.token_chiffre);
-
-    await app.inject({ method: 'PUT', url, payload: { phone_number_id: '444555666', token: '', actif: true }, cookies: admin() });
-    const apres = await prisma.configWhatsApp.findUniqueOrThrow({ where: { etablissement_id: A } });
-    expect(apres.phone_number_id).toBe('444555666');
-    expect(apres.actif).toBe(true);
-    expect(dechiffrer(apres.token_chiffre, CLE)).toBe(JETON);
-  });
-
-  it('message de test envoyé AVEC les identifiants de l\'école, tracé dans l\'historique', async () => {
-    const r = await app.inject({ method: 'POST', url: `${url}/test`, payload: { telephone: '77 111 22 33' }, cookies: admin() });
-    expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ statut: 'envoye' });
-    expect(r.json().telephone).not.toBe('+221771112233'); // masqué
-    expect(envois).toHaveLength(1);
-    expect(envois[0].id).toEqual({ phone_number_id: '444555666', token: JETON });
-    expect(envois[0].m).toMatchObject({ telephone: '+221771112233', modele: 'hello_world', langue: 'en_US' });
-    const msg = await prisma.messageWhatsApp.findFirstOrThrow({ where: { etablissement_id: A, modele: 'hello_world' }, orderBy: { created_at: 'desc' } });
-    expect(msg).toMatchObject({ expediteur: 'ecole', statut: 'envoye' });
-  });
-
-  it('échec Meta → statut « echec » avec l\'erreur ; mode journal → rien envoyé', async () => {
-    reponseMeta = { ok: false, erreur: 'Meta 401 (190) : jeton expiré', reessayable: false };
-    const r = await app.inject({ method: 'POST', url: `${url}/test`, payload: { telephone: '771112233' }, cookies: admin() });
-    expect(r.json()).toMatchObject({ statut: 'echec', erreur: 'Meta 401 (190) : jeton expiré' });
-
-    cfg.mode = 'journal';
-    const j = await app.inject({ method: 'POST', url: `${url}/test`, payload: { telephone: '771112233' }, cookies: admin() });
-    expect(j.json()).toMatchObject({ statut: 'journal' });
-    expect(envois).toHaveLength(1); // seulement l'appel en échec
-  });
-
-  it('suppression, puis test impossible (404)', async () => {
-    expect((await app.inject({ method: 'DELETE', url, cookies: admin() })).statusCode).toBe(200);
-    expect((await app.inject({ method: 'DELETE', url, cookies: admin() })).statusCode).toBe(404);
-    expect((await app.inject({ method: 'POST', url: `${url}/test`, payload: { telephone: '771112233' }, cookies: admin() })).statusCode).toBe(404);
-    expect((await app.inject({ method: 'GET', url, cookies: admin() })).json().ecole).toBeNull();
-  });
-});
-
 describe('fiches de connexion', () => {
   it('toute l\'école : une fiche par numéro, fratrie regroupée, élève sans numéro à part, autre école exclue', async () => {
     const r = await preparerFiches(A);
@@ -245,23 +156,36 @@ describe('fiches de connexion', () => {
   });
 });
 
-describe('console plateforme : messages WhatsApp du mois', () => {
-  it('compte par expéditeur les messages acceptés ce mois-ci (ni échecs, ni mode journal, ni mois précédent)', async () => {
-    await prisma.messageWhatsApp.deleteMany({ where: { etablissement_id: { in: [A, B] } } });
-    const base = { etablissement_id: A, telephone: '+221771112233', modele: 'code_connexion', langue: 'fr' };
-    const moisDernier = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1) - 86_400_000);
-    await prisma.messageWhatsApp.createMany({ data: [
-      { ...base, expediteur: 'plateforme', statut: 'envoye', meta_message_id: `wamid.1-${RUN}` },
-      { ...base, expediteur: 'plateforme', statut: 'lu', meta_message_id: `wamid.2-${RUN}` },
-      { ...base, expediteur: 'ecole', statut: 'remis', meta_message_id: `wamid.3-${RUN}` },
-      { ...base, expediteur: 'plateforme', statut: 'echec' },
-      // Accepté par Meta puis échoué (statut renvoyé par le webhook) : non facturé, non compté.
-      { ...base, expediteur: 'plateforme', statut: 'echec', meta_message_id: `wamid.5-${RUN}` },
-      { ...base, expediteur: 'plateforme', statut: 'envoye', meta_message_id: `journal-${RUN}` },
-      { ...base, expediteur: 'plateforme', statut: 'envoye', meta_message_id: `wamid.4-${RUN}`, created_at: moisDernier },
-    ] });
-    const ecoles = await listerEtablissements();
-    expect(ecoles.find(e => e.id === A)?.whatsapp_mois).toEqual({ plateforme: 2, ecole: 1 });
-    expect(ecoles.find(e => e.id === B)?.whatsapp_mois).toEqual({ plateforme: 0, ecole: 0 });
+describe('code personnel des fiches QR', () => {
+  const verifier = (code: string) => app.inject({ method: 'POST', url: '/api/v1/famille/verifier', payload: { ecole: CODE, telephone: '+221771112233', code } });
+
+  it('valable 30 jours, une seule fois ; un code du secrétariat donné ensuite ne l\'annule pas', async () => {
+    const codes = await creerCodesFiches(A, ['+221771112233'], staffId);
+    const code = codes.get('+221771112233')!;
+    expect(code).toMatch(/^\d{6}$/);
+    const ligne = await prisma.codeConnexionFamille.findFirstOrThrow({ where: { etablissement_id: A, telephone: '+221771112233', origine: 'fiche' }, orderBy: { created_at: 'desc' } });
+    expect(Math.abs(ligne.expires_at.getTime() - Date.now() - 30 * 86_400_000)).toBeLessThan(60_000); // 30 jours
+    expect(ligne.code_hash).not.toContain(code);
+
+    const secretariat = await app.inject({ method: 'POST', url: '/api/v1/acces-familles/code', payload: { telephone: '+221771112233' }, cookies: admin() });
+    expect(secretariat.statusCode).toBe(201);
+    expect((await verifier(code)).statusCode).toBe(200);           // le code de la fiche marche toujours
+    expect((await verifier(code)).statusCode).toBe(401);           // une seule fois
+    expect((await verifier(secretariat.json().code)).statusCode).toBe(200);
+  });
+
+  it('réimprimer annule les codes de fiche encore inutilisés', async () => {
+    const ancien = (await creerCodesFiches(A, ['+221771112233'], staffId)).get('+221771112233')!;
+    const nouveau = (await creerCodesFiches(A, ['+221771112233'], staffId)).get('+221771112233')!;
+    expect((await verifier(ancien)).statusCode).toBe(401);
+    expect((await verifier(nouveau)).statusCode).toBe(200);
+  });
+
+  it('mauvais codes : 5 essais au plus, au total, pour un numéro qui a plusieurs codes valides', async () => {
+    const codes = [...(await creerCodesFiches(A, ['+221781112233'], staffId)).values()];
+    await app.inject({ method: 'POST', url: '/api/v1/acces-familles/code', payload: { telephone: '+221781112233' }, cookies: admin() });
+    const essai = (code: string) => app.inject({ method: 'POST', url: '/api/v1/famille/verifier', payload: { ecole: CODE, telephone: '+221781112233', code } });
+    for (let i = 0; i < 5; i++) expect((await essai('000000')).statusCode).toBe(401);
+    expect((await essai(codes[0])).statusCode).toBe(401); // bloqué : plus aucun essai
   });
 });

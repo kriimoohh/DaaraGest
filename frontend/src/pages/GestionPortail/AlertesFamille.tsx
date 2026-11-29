@@ -9,7 +9,6 @@ import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 interface Reglages {
   actif: boolean;
-  accord_atteste_le: string | null;
   absences_mode: 'off' | 'soir' | 'immediat';
   absences_heure: string;
   notes_actif: boolean;
@@ -21,23 +20,21 @@ interface Reglages {
   rappel_heure: string;
   bulletin_actif: boolean;
   contenu: 'detail' | 'avis';
-  mode_whatsapp: 'journal' | 'meta';
+  notifications_actives: boolean;
 }
 
 const champHeure: React.CSSProperties = { width: 120 };
 
-// Alertes WhatsApp envoyées aux familles : absences et retards, notes, bulletins, paiements. Rien ne part tant que
-// l'école n'a pas attesté l'accord des parents.
+// Alertes envoyées aux familles en notifications de l'appli : absences et retards, notes, bulletins,
+// paiements. Chaque parent choisit ce qu'il reçoit dans l'espace famille.
 export function AlertesFamille() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const api = useApi();
-  const locale = i18n.language.startsWith('ar') ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR';
   const [r, setR] = useState<Reglages | null>(null);
-  const [attester, setAttester] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmEnvoi, setConfirmEnvoi] = useState<'absences' | 'notes' | 'rappel' | null>(null);
 
-  const appliquer = (x: Reglages) => { setR(x); setAttester(!!x.accord_atteste_le); };
+  const appliquer = (x: Reglages) => setR(x);
   useEffect(() => {
     api.get<Reglages>('/api/v1/alertes/reglages').then(appliquer).catch(() => toast.error(t('common.erreur', 'Erreur de chargement')));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,8 +46,8 @@ export function AlertesFamille() {
     if (!r) return;
     setBusy('save');
     try {
-      const { mode_whatsapp: _m, accord_atteste_le: _a, ...champs } = r;
-      appliquer(await api.put<Reglages>('/api/v1/alertes/reglages', { ...champs, attester }));
+      const { notifications_actives: _n, ...champs } = r;
+      appliquer(await api.put<Reglages>('/api/v1/alertes/reglages', champs));
       toast.success(t('alertes.enregistre', 'Réglages des alertes enregistrés'));
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(null); }
   }
@@ -59,39 +56,28 @@ export function AlertesFamille() {
     setBusy(type);
     try {
       await api.post('/api/v1/alertes/envoyer', { type });
-      toast.success(t('alertes.envoi_lance', 'Envoi lancé : suivez-le dans l’onglet Messages WhatsApp.'));
+      toast.success(t('alertes.envoi_lance_push', 'Envoi lancé : suivez-le dans l’onglet Notifications envoyées.'));
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(null); setConfirmEnvoi(null); }
   }
 
-  const ouvert = r.actif && !!r.accord_atteste_le;
+  const ouvert = r.actif;
   const section: React.CSSProperties = { display: 'grid', gap: 10 };
   const ligne: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: 13, color: 'var(--ink-2)' };
 
   return (
     <div style={{ display: 'grid', gap: 16, maxWidth: 760 }}>
-      {r.mode_whatsapp === 'journal' && (
+      {!r.notifications_actives && (
         <div className="card card-pad" role="note" style={{ fontSize: 13, color: 'var(--ink-2)' }}>
-          {t('alertes.mode_journal', 'Le serveur est en mode « journal » : les alertes sont calculées et apparaissent dans Messages WhatsApp, mais aucune n’est réellement envoyée tant que WhatsApp n’est pas branché.')}
+          {t('alertes.serveur_sans_cle', 'Les notifications ne sont pas encore branchées sur le serveur : les alertes sont calculées et apparaissent dans « Notifications envoyées », mais n’arrivent pas encore sur les téléphones.')}
         </div>
       )}
 
       <section className="card card-pad" style={section}>
-        <h2 style={{ fontSize: 15, fontWeight: 600 }}>{t('alertes.titre', 'Alertes WhatsApp aux familles')}</h2>
+        <h2 style={{ fontSize: 15, fontWeight: 600 }}>{t('alertes.titre_push', 'Alertes aux familles')}</h2>
         <p style={{ fontSize: 13, color: 'var(--ink-3)' }}>
-          {t('alertes.aide', 'Chaque parent dont le numéro figure sur la fiche d’un élève reçoit les alertes de ses enfants. Il peut les couper depuis l’espace famille ou en répondant STOP.')}
+          {t('alertes.aide_push', 'Les parents qui ont activé les notifications dans l’espace famille reçoivent les alertes de leurs enfants sur leur téléphone. Chacun choisit les types d’alerte qu’il veut recevoir.')}
         </p>
-        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, padding: '10px 12px', border: '1px solid var(--rule)', borderRadius: 'var(--r-md)', background: 'var(--paper-2)' }}>
-          <input type="checkbox" checked={attester} onChange={e => { setAttester(e.target.checked); if (!e.target.checked) maj('actif', false); }} style={{ marginTop: 2 }} />
-          <span>
-            <strong>{t('alertes.attestation', 'J’atteste que les parents ont accepté de recevoir des messages de l’école sur WhatsApp.')}</strong>
-            {r.accord_atteste_le && (
-              <span style={{ display: 'block', color: 'var(--ink-4)', marginTop: 2 }}>
-                {t('alertes.atteste_le', 'Attesté le {{date}}', { date: new Date(r.accord_atteste_le).toLocaleDateString(locale, { dateStyle: 'long' }) })}
-              </span>
-            )}
-          </span>
-        </label>
-        <Toggle checked={r.actif} onChange={v => { if (v && !attester) { toast.error(t('alertes.attester_dabord', 'Cochez d’abord l’attestation.')); return; } maj('actif', v); }}
+        <Toggle checked={r.actif} onChange={v => maj('actif', v)}
           label={t('alertes.activer', 'Envoyer les alertes')}
           description={ouvert ? t('alertes.actives', 'Les alertes partent selon les réglages ci-dessous.') : t('alertes.inactives', 'Aucune alerte ne part pour l’instant.')} />
       </section>
@@ -195,7 +181,7 @@ export function AlertesFamille() {
         title={confirmEnvoi === 'rappel' ? t('alertes.confirm_rappel_titre', 'Envoyer le rappel de paiement ?')
           : confirmEnvoi === 'notes' ? t('alertes.confirm_notes_titre', 'Envoyer les notes de la semaine ?')
           : t('alertes.confirm_absences_titre', 'Envoyer les absences du jour ?')}
-        message={t('alertes.confirm_msg', 'Les familles concernées recevront le message sur WhatsApp maintenant. L’envoi automatique ne repartira pas pour la même période.')}
+        message={t('alertes.confirm_msg_push', 'Les familles concernées recevront la notification maintenant. L’envoi automatique ne repartira pas pour la même période.')}
         confirmLabel={t('alertes.envoyer', 'Envoyer')}
       />
     </div>

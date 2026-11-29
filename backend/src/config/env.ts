@@ -15,17 +15,11 @@ const envSchema = z.object({
   // Observabilité (optionnel) : si SENTRY_DSN absent, Sentry est désactivé (no-op).
   SENTRY_DSN: z.string().optional(),
   SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).default(0),
-  // WhatsApp (espace famille). « journal » = rien n'est envoyé, les messages sont seulement tracés
-  // (local, CI, tant que Meta n'est pas configuré). « meta » = WhatsApp Cloud API officielle.
-  WHATSAPP_MODE: z.enum(['journal', 'meta']).default('journal'),
-  WHATSAPP_API_VERSION: z.string().default('v23.0'),
-  // Numéro de la plateforme (DaaraGest), utilisé par défaut pour toutes les écoles.
-  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
-  WHATSAPP_TOKEN: z.string().optional(),
-  WHATSAPP_APP_SECRET: z.string().optional(),       // signature des appels du webhook
-  WHATSAPP_VERIFY_TOKEN: z.string().optional(),     // vérification initiale du webhook par Meta
-  // Chiffre les jetons des écoles qui branchent leur propre numéro.
-  WHATSAPP_CLE_CHIFFREMENT: z.string().min(32, 'WHATSAPP_CLE_CHIFFREMENT doit faire au moins 32 caractères').optional(),
+  // Notifications de l'appli (Web Push) pour l'espace famille. Sans clés : mode « journal » (rien
+  // n'est envoyé). Générer une paire : npx web-push generate-vapid-keys
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUJET: z.string().optional(), // mailto:… ou https://… (contact pour les services d'envoi)
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -57,13 +51,9 @@ export const env: Env = isTestRun
       PUPPETEER_EXECUTABLE_PATH: process.env.PUPPETEER_EXECUTABLE_PATH,
       SENTRY_DSN: undefined,
       SENTRY_TRACES_SAMPLE_RATE: 0,
-      WHATSAPP_MODE: 'journal',
-      WHATSAPP_API_VERSION: 'v23.0',
-      WHATSAPP_PHONE_NUMBER_ID: undefined,
-      WHATSAPP_TOKEN: undefined,
-      WHATSAPP_APP_SECRET: undefined,
-      WHATSAPP_VERIFY_TOKEN: undefined,
-      WHATSAPP_CLE_CHIFFREMENT: process.env.WHATSAPP_CLE_CHIFFREMENT,
+      VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
+      VAPID_SUJET: process.env.VAPID_SUJET,
     } as Env)
   : loadEnv();
 

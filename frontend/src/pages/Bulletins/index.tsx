@@ -220,7 +220,7 @@ export function BulletinsPage() {
     api.get<Classe[]>(`/api/v1/classes?annee_scolaire_id=${anneeId}`).then(setClasses).catch(() => {});
   }, [anneeId]);
 
-  // « Prévenir les familles » (alerte WhatsApp « bulletin disponible ») : direction et gestion,
+  // « Prévenir les familles » (notification « bulletin disponible ») : direction et gestion,
   // année active seulement, si l'école a activé cette alerte.
   const role = useAuthStore(st => st.user?.role);
   const peutPrevenir = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'].includes(role ?? '');
@@ -429,7 +429,7 @@ export function BulletinsPage() {
         onConfirm={prevenirFamilles}
         loading={envoiAvis}
         title={t('bulletin.prevenir_titre', 'Prévenir les familles ?')}
-        message={t('bulletin.prevenir_msg', 'Les parents des élèves de cette classe qui ont un bulletin pour cette période recevront un message WhatsApp « bulletin disponible ». L’envoi ne se fait qu’une fois.')}
+        message={t('bulletin.prevenir_msg', 'Les parents des élèves de cette classe qui ont un bulletin pour cette période recevront une notification « bulletin disponible ». L’envoi ne se fait qu’une fois.')}
         confirmLabel={t('bulletin.prevenir', 'Prévenir')}
       />
 

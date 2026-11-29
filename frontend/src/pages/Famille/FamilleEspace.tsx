@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LanguageSelect, applyDocumentLang, currentLang } from '../../components/ui/LanguageSelect';
 import { VueEleve, type PortailData } from '../PortailParent';
 import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
-import { activerAppliFamille, useInstallationFamille } from './pwa';
+import { activerAppliFamille, useInstallationFamille, etatNotifications, activerNotifications, type EtatNotifications } from './pwa';
 import { AgendaFamille } from './AgendaFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
@@ -57,6 +57,8 @@ export function FamilleEspacePage() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [panneau, setPanneau] = useState<'aucun' | 'appareils' | 'alertes'>('aucun');
   const [alertes, setAlertes] = useState<AlertesFamille | null>(null);
+  const [push, setPush] = useState<{ cle: string | null; etat: EtatNotifications } | null>(null);
+  const [activation, setActivation] = useState(false);
   const [appareils, setAppareils] = useState<AppareilFamille[]>([]);
 
   const versConnexion = () => navigate('/famille/connexion', { replace: true });
@@ -98,18 +100,32 @@ export function FamilleEspacePage() {
     try { setAppareils(await appelFamille<AppareilFamille[]>('/sessions')); } catch (e) { if (e instanceof NonConnecteError) versConnexion(); }
   }
 
+  async function chargerPush() {
+    try {
+      const info = await appelFamille<{ cle_publique: string | null; appareils: number }>('/notifications');
+      setPush({ cle: info.cle_publique, etat: await etatNotifications(info.cle_publique) });
+    } catch (e) { if (e instanceof NonConnecteError) versConnexion(); }
+  }
+
   async function ouvrirAlertes() {
     setPanneau(p => (p === 'alertes' ? 'aucun' : 'alertes'));
+    void chargerPush();
     try { setAlertes(await appelFamille<AlertesFamille>('/alertes')); } catch (e) { if (e instanceof NonConnecteError) versConnexion(); }
+  }
+
+  async function activerPush() {
+    if (!push?.cle) return;
+    setActivation(true);
+    try { setPush({ ...push, etat: await activerNotifications(push.cle) }); }
+    catch (e) { if (e instanceof NonConnecteError) versConnexion(); else setErreur((e as Error).message); }
+    finally { setActivation(false); }
   }
 
   async function changerAlerte(c: CategorieAlerte, v: boolean) {
     if (!alertes) return;
-    // Cocher une case annule un STOP : on repart de ce que l'école envoie, type par type.
-    const base = alertes.stop ? { absences: false, notes: false, paiements: false, bulletins: false } : alertes.recues;
     const avant = alertes;
-    const voulu = { ...base, [c]: v };
-    setAlertes({ ...alertes, stop: false, recues: voulu }); // affichage immédiat, annulé si l'envoi échoue
+    const voulu = { ...alertes.recues, [c]: v };
+    setAlertes({ ...alertes, recues: voulu }); // affichage immédiat, annulé si l'envoi échoue
     try {
       setAlertes(await appelFamille<AlertesFamille>('/alertes', { method: 'PUT', body: JSON.stringify(voulu) }));
     } catch (e) {
@@ -174,20 +190,28 @@ export function FamilleEspacePage() {
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <LanguageSelect onChange={changerLangue} />
-          <button type="button" className="btn btn-ghost btn-sm" onClick={ouvrirAlertes}>{t('famille.alertes', 'Alertes WhatsApp')}</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={ouvrirAlertes}>{t('famille.notifications', 'Notifications')}</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={ouvrirAppareils}>{t('famille.appareils', 'Appareils connectés')}</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={deconnexion}>{t('famille.deconnexion', 'Se déconnecter')}</button>
         </div>
 
         {panneau === 'alertes' && alertes && (
           <div className="card card-pad" style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t('famille.alertes', 'Alertes WhatsApp')}</h2>
-            <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide', 'Choisissez les messages que l’école vous envoie sur WhatsApp, pour ce numéro.')}</p>
-            {alertes.stop && (
-              <div role="note" style={{ fontSize: 13, color: 'var(--ink-2)', background: 'var(--paper-2)', borderRadius: 'var(--r-md)', padding: '8px 10px', marginBottom: 8 }}>
-                {t('famille.alertes_stop', 'Vous avez répondu STOP : vous ne recevez plus aucune alerte. Cochez celles que vous voulez recevoir à nouveau.')}
+            <h2 style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t('famille.notifications', 'Notifications')}</h2>
+            {push && (
+              <div role="status" style={{ fontSize: 13, background: 'var(--paper-2)', borderRadius: 'var(--r-md)', padding: '10px 12px', marginBottom: 10, display: 'grid', gap: 8 }}>
+                {push.etat === 'actives' && <span>✓ {t('famille.notif_actives', 'Les notifications sont activées sur cet appareil.')}</span>}
+                {push.etat === 'a_activer' && (<>
+                  <span>{t('famille.notif_a_activer', 'Recevez les absences, notes, bulletins et paiements de vos enfants directement sur ce téléphone.')}</span>
+                  <button type="button" className="btn btn-primary btn-sm" style={{ justifySelf: 'start' }} onClick={() => void activerPush()} disabled={activation}>{t('famille.notif_activer', 'Activer les notifications')}</button>
+                </>)}
+                {push.etat === 'iphone_installer' && <span>{t('famille.notif_iphone', 'Sur iPhone : ajoutez d’abord l’espace famille à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvrez-le depuis l’icône, puis revenez ici.')}</span>}
+                {push.etat === 'refusees' && <span>{t('famille.notif_refusees', 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.')}</span>}
+                {push.etat === 'non_supportees' && <span>{t('famille.notif_non_supportees', 'Ce navigateur ne permet pas les notifications. Ouvrez l’espace famille avec Chrome.')}</span>}
+                {push.etat === 'serveur_sans_cle' && <span>{t('famille.notif_bientot', 'Les notifications seront bientôt disponibles. En attendant, tout est visible ici, dans l’espace famille.')}</span>}
               </div>
             )}
+            <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide_push', 'Choisissez ce que vous voulez recevoir, pour ce numéro :')}</p>
             {(['absences', 'notes', 'paiements', 'bulletins'] as CategorieAlerte[]).map(c => {
               const ouverte = alertes.ecole[c];
               return (

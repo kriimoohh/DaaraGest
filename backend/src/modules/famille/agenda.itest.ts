@@ -30,7 +30,7 @@ let app: FastifyInstance;
 
 async function nettoyer() {
   const etabs = { in: [A, B] };
-  for (const t of ['auditLog', 'messageWhatsApp', 'sessionFamille', 'codeConnexionFamille', 'compteFamille'] as const) {
+  for (const t of ['auditLog', 'notificationFamille', 'abonnementPush', 'sessionFamille', 'codeConnexionFamille', 'compteFamille'] as const) {
     await (prisma[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({ where: { etablissement_id: etabs } });
   }
   await prisma.evenementCalendrier.deleteMany({ where: { etablissement_id: etabs } });

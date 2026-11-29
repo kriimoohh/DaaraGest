@@ -16,7 +16,7 @@ export interface ResultatTour { etablissement_id: string; type: string; cle: str
 export async function tourHorloge(maintenant = new Date(), o: OptionsDiffusion = {}): Promise<ResultatTour[]> {
   return horsIsolation(async () => {
     const configs = await prisma.configAlertes.findMany({
-      where: { actif: true, accord_atteste_le: { not: null }, etablissement: { actif: true, est_plateforme: false } },
+      where: { actif: true, etablissement: { actif: true, est_plateforme: false } },
     });
     const resultats: ResultatTour[] = [];
     for (const c of configs) {

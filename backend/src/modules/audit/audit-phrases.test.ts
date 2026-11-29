@@ -78,6 +78,7 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
   it('portail parent et décision de passage', () => {
     expect(construirePhrase(e('PORTAIL_GENERATE', 'PortailParentToken', 't', { nom: 'Fatou Gueye', matricule: 'M1', code: 'rotation' }), ctx()).cle).toBe('PORTAIL_GENERATE.rotation');
     expect(construirePhrase(e('FAMILLE_CODE', 'CompteFamille', 't', { telephone: '+22177•••••67' }), ctx())).toEqual({ cle: 'FAMILLE_CODE', params: { telephone: '+22177•••••67' } });
+    expect(construirePhrase(e('FAMILLE_CODE', 'CompteFamille', 'fiches', { code: 'fiches', count: 20 }), ctx())).toEqual({ cle: 'FAMILLE_CODE.fiches', params: { count: 20 } });
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'desactive' }), ctx()).cle).toBe('FAMILLE_ACCES.desactive');
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 'c', { telephone: 'x', code: 'reactive' }), ctx()).cle).toBe('FAMILLE_ACCES.reactive');
     expect(construirePhrase(e('FAMILLE_ACCES', 'CompteFamille', 's', { telephone: 'x', code: 'appareil' }), ctx()).cle).toBe('FAMILLE_ACCES.appareil');

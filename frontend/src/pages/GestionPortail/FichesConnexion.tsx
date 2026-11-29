@@ -48,7 +48,7 @@ export function FichesConnexion({ isOpen, onClose }: { isOpen: boolean; onClose:
   return (
     <Modal isOpen={isOpen} onClose={fermer} title={t('acces_familles.fiches_titre', 'Fiches de connexion à imprimer')} size="sm">
       <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 12 }}>
-        {t('acces_familles.fiches_aide', 'Une fiche par numéro de parent (frères et sœurs regroupés), avec un QR code qui ouvre l’espace famille. Deux fiches par page A4, à découper. Les élèves sans numéro utilisable sont listés à la fin.')}
+        {t('acces_familles.fiches_aide')}
       </p>
       <Select
         label={t('acces_familles.fiches_classe', 'Classe')}

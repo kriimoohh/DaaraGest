@@ -45,7 +45,6 @@ import { plateformeRoutes } from './modules/plateforme/plateforme.routes';
 import { fonctionsRoutes } from './modules/fonctions/fonctions.routes';
 import { tarifsRoutes } from './modules/tarifs/tarifs.routes';
 import { mentionsRoutes } from './modules/mentions/mentions.routes';
-import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes';
 import { accesFamillesRoutes } from './modules/acces-familles/acces-familles.routes';
 import { alertesRoutes } from './modules/alertes/alertes.routes';
 import { justificationsRoutes } from './modules/justifications/justifications.routes';
@@ -227,7 +226,6 @@ async function build() {
       await api.register(bibliothequeRoutes,{ prefix: '/bibliotheque' });
       await api.register(cahierRoutes,      { prefix: '/cahier' });
       await api.register(plateformeRoutes,  { prefix: '/plateforme' });
-      await api.register(whatsappRoutes,    { prefix: '/whatsapp' });
       await api.register(accesFamillesRoutes, { prefix: '/acces-familles' });
       await api.register(alertesRoutes, { prefix: '/alertes' });
       await api.register(justificationsRoutes, { prefix: '/justifications' });

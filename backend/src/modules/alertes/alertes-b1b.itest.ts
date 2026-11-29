@@ -11,8 +11,7 @@ import { accesFamillesRoutes } from '../acces-familles/acces-familles.routes';
 import { envoyerNotes, debutFenetreNotes, FENETRE_NOTES_MS } from './alertes-notes';
 import { envoyerBulletins } from './alertes-bulletins';
 import { tourHorloge } from './horloge';
-import { ConfigWhatsAppPlateforme } from '../whatsapp/whatsapp.service';
-import { MessageModele } from '../whatsapp/meta';
+import { abonnerAppareil, NotificationCapturee, pushFactice } from '../notifications-famille/push-test-utils';
 
 // Lot B1b : récapitulatif hebdomadaire des notes, « bulletin disponible », reçu PDF côté famille.
 
@@ -27,18 +26,13 @@ const T1 = '+221771234611', T2 = '+221781234612', T3 = '+221701234613';
 const ids = { awa: `b1b-awa-${RUN}`, moussa: `b1b-mou-${RUN}`, voisin: `b1b-voi-${RUN}`, autre: `b1b-aut-${RUN}` };
 
 let app: FastifyInstance;
-let envois: MessageModele[] = [];
-const o = () => ({
-  pauseMs: 0,
-  whatsapp: {
-    mode: 'meta', version: 'v23.0', plateforme: { phone_number_id: '999', token: 't' },
-    envoyer: async (_id: unknown, m: MessageModele) => { envois.push(m); return { ok: true as const, message_id: `wamid.${randomUUID()}` }; },
-  } as ConfigWhatsAppPlateforme,
-});
+let fake = pushFactice();
+let envois: NotificationCapturee[] = fake.envois;
+const o = () => ({ pauseMs: 0, push: fake.cfg });
 
 async function nettoyer() {
   const etabs = { in: [A, B] };
-  for (const t of ['envoiAlerte', 'preferenceAlerte', 'configAlertes', 'messageWhatsApp', 'auditLog', 'notification', 'sessionFamille', 'codeConnexionFamille', 'compteFamille'] as const) {
+  for (const t of ['envoiAlerte', 'preferenceAlerte', 'configAlertes', 'notificationFamille', 'abonnementPush', 'auditLog', 'notification', 'sessionFamille', 'codeConnexionFamille', 'compteFamille'] as const) {
     await (prisma[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({ where: { etablissement_id: etabs } });
   }
   await prisma.noteEvaluation.deleteMany({ where: { eleve: { etablissement_id: etabs } } });
@@ -92,7 +86,9 @@ beforeAll(async () => {
   await eleve(ids.autre, B, anneeB, filB, classeB, 'Autre', [T1]);
   const role = await prisma.role.upsert({ where: { libelle_fr: 'admin' }, create: { libelle_fr: 'admin' }, update: {} });
   await prisma.utilisateur.create({ data: { id: staffId, etablissement_id: A, role_id: role.id, nom_fr: 'Staff', identifiant: `b1b-staff-${RUN}`, mot_de_passe: 'x' } });
-  await prisma.configAlertes.create({ data: { etablissement_id: A, actif: true, accord_atteste_le: new Date(), accord_atteste_par: staffId } });
+  await prisma.configAlertes.create({ data: { etablissement_id: A, actif: true } });
+  for (const tel of [T1, T2, T3]) await abonnerAppareil(A, tel);
+  await abonnerAppareil(B, T1);
 
   app = Fastify();
   brancherContexteTenant(app);
@@ -106,7 +102,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => { await app?.close(); await nettoyer(); await prisma.$disconnect(); });
-beforeEach(() => { envois = []; });
+beforeEach(() => { fake = pushFactice(); envois = fake.envois; });
 
 const perso = (role = 'admin') => ({ daaragest_token: app.jwt.sign({ id: staffId, role, etablissement_id: A, langue: 'fr', theme: 'light', doit_changer_mdp: false, tv: 0 }) });
 
@@ -130,12 +126,11 @@ describe('notes de la semaine', () => {
     expect(b).toMatchObject({ envoyes: 2, echecs: 0 });
     expect(envois.map(m => m.telephone).sort()).toEqual([T1, T2]);
     const t1 = envois.find(m => m.telephone === T1)!;
-    expect(t1.modele).toBe('alerte_notes');
-    expect(t1.corps).toEqual(['École Notes', 'Awa : Lecture 8/10, Maths 15/20 — Moussa : Maths 14,5/20']);
-    expect(envois.find(m => m.telephone === T2)!.corps![1]).toBe('Awa : Lecture 8/10, Maths 15/20');
+    expect(t1).toMatchObject({ type: 'notes', titre: 'École Notes · Notes de la semaine', corps: 'Awa : Lecture 8/10, Maths 15/20 — Moussa : Maths 14,5/20' });
+    expect(envois.find(m => m.telephone === T2)!.corps).toBe('Awa : Lecture 8/10, Maths 15/20');
     expect(await prisma.envoiAlerte.count({ where: { etablissement_id: B } })).toBe(0);
 
-    envois = [];
+    envois.length = 0;
     expect(await envoyerNotes(A, maintenant, o())).toMatchObject({ envoyes: 0 }); // même semaine : rien de neuf à envoyer
   });
 
@@ -157,7 +152,7 @@ describe('notes de la semaine', () => {
     expect(pourA(await tourHorloge(new Date('2026-12-03T18:30:00Z'), o()))).toEqual([]); // jeudi
     const r = pourA(await tourHorloge(new Date('2026-12-04T18:05:00Z'), o()));
     expect(r).toEqual([expect.objectContaining({ cle: '2026-W49', bilan: expect.objectContaining({ envoyes: 1 }) })]);
-    expect(envois.filter(m => m.modele === 'alerte_notes')).toEqual([expect.objectContaining({ telephone: T3, corps: ['École Notes', 'Voisin : 1 nouvelle note'] })]);
+    expect(envois.filter(m => m.type === 'notes')).toEqual([expect.objectContaining({ telephone: T3, corps: 'Voisin : 1 nouvelle note' })]);
     await prisma.configAlertes.update({ where: { etablissement_id: A }, data: { contenu: 'detail' } });
   });
 });
@@ -182,8 +177,8 @@ describe('bulletin disponible', () => {
     expect(lu.dernier_envoi).toBeTruthy();
     const encore = await app.inject({ method: 'POST', url: '/api/v1/alertes/bulletins', payload: cible, cookies: perso('directeur') });
     expect(encore.json()).toMatchObject({ envoyes: 0, deja_envoyes: 3 });
-    const msgs = await prisma.messageWhatsApp.findMany({ where: { etablissement_id: A, modele: 'bulletin_disponible' } });
-    expect(msgs.map(m => m.type_alerte)).toEqual(['bulletins', 'bulletins', 'bulletins']);
+    const notifs = await prisma.notificationFamille.findMany({ where: { etablissement_id: A, type: 'bulletins' } });
+    expect(notifs.map(n => n.titre)).toEqual(Array(3).fill('École Notes · Bulletin disponible'));
   });
 
   it('seuls les élèves de la classe : le frère d\'une autre classe n\'apparaît pas dans le message du parent commun', async () => {
@@ -192,14 +187,14 @@ describe('bulletin disponible', () => {
       { eleve_id: ids.moussa, annee_scolaire_id: anneeA, filiere: 'FR', periode: 2, generated_at: new Date() }, // CM2
     ] });
     await envoyerBulletins(A, { classe_id: classeA, filiere: 'FR', periode: 2 }, o());
-    expect(envois.find(m => m.telephone === T1)!.corps).toEqual(['École Notes', 'le bulletin du 2ème Trimestre est disponible pour Awa']);
+    expect(envois.find(m => m.telephone === T1)!.corps).toBe('le bulletin du 2ème Trimestre est disponible pour Awa');
   });
 
   it('texte (période et annuel) et numéros manquants', async () => {
     await prisma.bulletin.create({ data: { eleve_id: ids.awa, annee_scolaire_id: anneeA, filiere: 'FR', periode: 0, generated_at: new Date() } });
     const b = await envoyerBulletins(A, { classe_id: classeA, filiere: 'FR', periode: 0 }, o());
     expect(b.envoyes).toBe(2);
-    expect(envois[0].corps).toEqual(['École Notes', 'le bulletin annuel est disponible pour Awa']);
+    expect(envois[0].corps).toBe('le bulletin annuel est disponible pour Awa');
   });
 
   it('classe d\'une autre école → 404 ; aucun bulletin → 400 ; désactivé → 409', async () => {

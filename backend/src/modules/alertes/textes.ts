@@ -134,3 +134,21 @@ export function texteBulletin(prenoms: string[], periode: { fr: string; ar: stri
   }
   return nettoyerVariable(`${periode ? `le bulletin du ${periode.fr}` : 'le bulletin annuel'} est disponible pour ${liste(', ', ' et ')}`);
 }
+
+// ─── Titres des notifications ───────────────────────────────────────────────
+
+const TITRES: Record<string, { fr: string; ar: string }> = {
+  absences: { fr: 'Absences et retards', ar: 'الغيابات والتأخرات' },
+  notes: { fr: 'Notes de la semaine', ar: 'نقاط الأسبوع' },
+  paiement: { fr: 'Paiement reçu', ar: 'تم استلام الدفع' },
+  rappel: { fr: 'Rappel de paiement', ar: 'تذكير بالدفع' },
+  bulletin: { fr: 'Bulletin disponible', ar: 'الكشف متوفر' },
+  justification: { fr: 'Justification d\'absence', ar: 'تبرير الغياب' },
+};
+
+// « École X · Absences et retards du 28/11 » : le nom de l'école d'abord (un parent peut en avoir deux).
+export function titreAlerte(type: keyof typeof TITRES, ecole: string, langue: LangueAlerte, date?: string): string {
+  const t = TITRES[type][langue];
+  return nettoyerVariable(`${ecole} · ${t}${date ? (langue === 'ar' ? ` ${date}` : ` du ${date}`) : ''}`);
+}
+

@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import prisma from '../../config/database';
 import { env } from '../../config/env';
 import { escapeHtml } from '../../utils/escapeHtml';
+import { CODE_FICHE_DUREE_MS, creerCodesFiches } from '../famille/famille.service';
 
 // Fiches de connexion à l'espace famille, à imprimer et remettre aux parents : UNE FICHE PAR NUMÉRO
 // de parent (les frères et sœurs d'une même famille sont regroupés), avec un QR code qui ouvre la page
@@ -42,8 +43,9 @@ export function adresseInterface(): string {
   return brute.replace(/\/+$/, '');
 }
 
-export function lienConnexion(interfaceUrl: string, codeEcole: string, telephone: string): string {
-  return `${interfaceUrl}/famille/connexion?ecole=${encodeURIComponent(codeEcole)}&tel=${encodeURIComponent(telephone)}`;
+// Avec le code personnel, le QR connecte directement le parent (la fiche est remise en main propre).
+export function lienConnexion(interfaceUrl: string, codeEcole: string, telephone: string, code?: string): string {
+  return `${interfaceUrl}/famille/connexion?ecole=${encodeURIComponent(codeEcole)}&tel=${encodeURIComponent(telephone)}${code ? `&code=${encodeURIComponent(code)}` : ''}`;
 }
 
 interface EcoleFiche { nom_fr: string; code: string; logo_url: string | null }
@@ -54,14 +56,17 @@ function logoSur(url: string | null): string | null {
   return /^data:image\/(png|jpe?g|webp|svg\+xml);base64,/i.test(url) || /^https:\/\//i.test(url) ? url : null;
 }
 
-export function htmlFiches(ecole: EcoleFiche, fiches: (FicheFamille & { qr: string; lien: string })[], sans_numero: EleveFiche[]): string {
+type FicheImprimee = FicheFamille & { qr: string; lien: string; code?: string; valable_jusquau?: Date };
+
+export function htmlFiches(ecole: EcoleFiche, fiches: FicheImprimee[], sans_numero: EleveFiche[]): string {
   const logo = logoSur(ecole.logo_url);
   const entete = `
     <div class="entete">
       ${logo ? `<img class="logo" src="${escapeHtml(logo)}" alt="">` : ''}
       <div><div class="ecole">${escapeHtml(ecole.nom_fr)}</div><div class="titre">Espace famille · <span dir="rtl" lang="ar">فضاء الأسرة</span></div></div>
     </div>`;
-  const fiche = (f: FicheFamille & { qr: string; lien: string }) => `
+  const dateFr = (d: Date) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+  const fiche = (f: FicheImprimee) => `
     <section class="fiche">
       ${entete}
       <div class="corps">
@@ -70,18 +75,21 @@ export function htmlFiches(ecole: EcoleFiche, fiches: (FicheFamille & { qr: stri
           <ul class="enfants">${f.enfants.map(e => `<li><b>${escapeHtml(e.prenom_fr)} ${escapeHtml(e.nom_fr)}</b>${e.classe ? ` — ${escapeHtml(e.classe)}` : ''}</li>`).join('')}</ul>
           <div class="etiquette">Numéro de connexion · <span lang="ar">رقم الدخول</span></div>
           <div class="numero" dir="ltr">${escapeHtml(f.telephone)}</div>
+          ${f.code ? `<div class="etiquette">Code personnel · <span lang="ar">الرمز الشخصي</span></div>
+          <div class="numero code" dir="ltr">${escapeHtml(f.code.replace(/(\d{3})(\d{3})/, '$1 $2'))}</div>
+          <div class="aide">Valable jusqu'au ${dateFr(f.valable_jusquau!)}, une seule fois · <span lang="ar">صالح مرة واحدة حتى ${dateFr(f.valable_jusquau!)}</span></div>` : ''}
           <ol class="etapes">
-            <li>Scannez le QR code avec l'appareil photo du téléphone.</li>
-            <li>Touchez « Recevoir mon code » : un code arrive sur WhatsApp.</li>
-            <li>Saisissez le code. Ajoutez la page à l'écran d'accueil pour la retrouver.</li>
+            <li>Scannez le QR code avec l'appareil photo du téléphone : vous êtes connecté.</li>
+            <li>Ajoutez la page à l'écran d'accueil, puis touchez « Activer les notifications ».</li>
+            <li>Sans QR : ouvrez la page de connexion, saisissez le numéro et le code ci-dessus.</li>
           </ol>
           <ol class="etapes ar" dir="rtl" lang="ar">
-            <li>امسحوا رمز QR بكاميرا الهاتف.</li>
-            <li>اضغطوا «استلام الرمز»: يصلكم رمز على واتساب.</li>
-            <li>أدخلوا الرمز. أضيفوا الصفحة إلى الشاشة الرئيسية لتجدوها بسهولة.</li>
+            <li>امسحوا رمز QR بكاميرا الهاتف: يتم الدخول مباشرة.</li>
+            <li>أضيفوا الصفحة إلى الشاشة الرئيسية، ثم اضغطوا «تفعيل الإشعارات».</li>
+            <li>بدون QR: افتحوا صفحة الدخول وأدخلوا الرقم والرمز أعلاه.</li>
           </ol>
-          <div class="aide">Pas de WhatsApp ? Le secrétariat vous donne un code.</div>
-          <div class="aide" dir="rtl" lang="ar">لا تملكون واتساب؟ تمنحكم كتابة المدرسة رمزًا.</div>
+          <div class="aide">Code perdu ou expiré ? Le secrétariat vous en donne un nouveau.</div>
+          <div class="aide" dir="rtl" lang="ar">رمز ضائع أو منتهٍ؟ تمنحكم كتابة المدرسة رمزًا جديدًا.</div>
         </div>
         <div class="droite">
           <img class="qr" src="${f.qr}" alt="">
@@ -124,6 +132,7 @@ export function htmlFiches(ecole: EcoleFiche, fiches: (FicheFamille & { qr: stri
     .etiquette { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #7a7064; margin-top: 4px; }
     .enfants { margin: 3px 0 6px; padding-left: 16px; }
     .numero { font-size: 17px; font-weight: 700; letter-spacing: .03em; margin: 2px 0 6px; }
+    .numero.code { font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: .12em; margin-bottom: 0; }
     .etapes { margin: 4px 0; padding-left: 18px; line-height: 1.45; }
     .etapes.ar { padding-left: 0; padding-right: 18px; font-size: 12.5px; }
     .aide { margin-top: 4px; font-size: 10.5px; color: #5c544a; }
@@ -164,13 +173,17 @@ export async function preparerFiches(etablissement_id: string, classe_id?: strin
   return { ecole, ...grouperParNumero(eleves) };
 }
 
-export async function genererFichesPdf(etablissement_id: string, classe_id?: string): Promise<{ pdf: Buffer; nb_fiches: number; nb_sans_numero: number }> {
+export async function genererFichesPdf(etablissement_id: string, classe_id: string | undefined, acteur: string): Promise<{ pdf: Buffer; nb_fiches: number; nb_sans_numero: number }> {
   const { ecole, fiches, sans_numero } = await preparerFiches(etablissement_id, classe_id);
   if (fiches.length === 0 && sans_numero.length === 0) throw new FichesError('Aucun élève inscrit dans cette sélection');
   const base = adresseInterface();
+  // Un code personnel (30 jours, usage unique) par numéro ; réimprimer annule les précédents.
+  const codes = await creerCodesFiches(etablissement_id, fiches.map(f => f.telephone), acteur);
+  const valable_jusquau = new Date(Date.now() + CODE_FICHE_DUREE_MS);
   const avecQr = await Promise.all(fiches.map(async f => {
-    const lien = lienConnexion(base, ecole.code, f.telephone);
-    return { ...f, lien, qr: await QRCode.toDataURL(lien, { width: 400, margin: 1, errorCorrectionLevel: 'M' }) };
+    const code = codes.get(f.telephone);
+    const lien = lienConnexion(base, ecole.code, f.telephone, code);
+    return { ...f, lien, code, valable_jusquau, qr: await QRCode.toDataURL(lien, { width: 400, margin: 1, errorCorrectionLevel: 'M' }) };
   }));
   const { renderPdfHtml } = await import('../../utils/browserPool');
   const pdf = await renderPdfHtml(htmlFiches(ecole, avecQr, sans_numero), { format: 'A4', printBackground: true, margin: { top: '0', right: '0', bottom: '0', left: '0' } });

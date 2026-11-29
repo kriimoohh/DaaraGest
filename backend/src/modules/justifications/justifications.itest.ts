@@ -34,7 +34,7 @@ let famille: Record<string, string>;
 async function nettoyer() {
   const etabs = { in: [A, B] };
   await prisma.justificationAbsence.deleteMany({ where: { etablissement_id: etabs } }); // cascade : pièces
-  for (const t of ['auditLog', 'notification', 'messageWhatsApp', 'sessionFamille', 'codeConnexionFamille', 'compteFamille', 'absenceEleve', 'evenementCalendrier'] as const) {
+  for (const t of ['envoiAlerte', 'preferenceAlerte', 'auditLog', 'notification', 'notificationFamille', 'abonnementPush', 'sessionFamille', 'codeConnexionFamille', 'compteFamille', 'absenceEleve', 'evenementCalendrier'] as const) {
     await (prisma[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({ where: { etablissement_id: etabs } });
   }
   await prisma.inscriptionClasse.deleteMany({ where: { inscription: { annee_scolaire_id: { in: [anneeA, anneeB] } } } });
@@ -144,6 +144,14 @@ describe('justification d\'une absence relevée', () => {
     expect(await prisma.absenceEleve.findUniqueOrThrow({ where: { id: absenceId } })).toMatchObject({ justifiee: true, motif: 'Maladie — Fièvre' });
     expect((await app.inject({ method: 'POST', url: `/api/v1/justifications/${demandeId}/accepter`, cookies: perso() })).statusCode).toBe(409);
     expect(await prisma.auditLog.count({ where: { etablissement_id: A, action: 'JUSTIFICATION_ABSENCE', entite_id: demandeId } })).toBe(1);
+    // La famille est notifiée de la décision (en arrière-plan ; mode journal en test).
+    let notif = null;
+    for (let i = 0; i < 40 && !notif; i++) {
+      notif = await prisma.notificationFamille.findFirst({ where: { etablissement_id: A, telephone: T1, type: 'absences' } });
+      if (!notif) await new Promise(r => setTimeout(r, 50));
+    }
+    expect(notif).toMatchObject({ titre: 'École Justif · Justification d\'absence' });
+    expect(notif!.corps).toMatch(/^Awa, .* : justification d'absence acceptée$/);
   });
 
   it('absence corrigée entre-temps : acceptation impossible (409) ; refus avec motif obligatoire, visible par la famille', async () => {

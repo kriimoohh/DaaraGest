@@ -2,7 +2,7 @@ import prisma from '../../config/database';
 import { captureError } from '../../config/sentry';
 import { cleJour } from './echeances';
 import { Bilan, OptionsDiffusion, alertesOuvertes, bilanVide, contenuDe, diffuser, elevesAvecNumeros, parNumero, reglagesAlertes } from './envoi';
-import { AbsenceJour, dateCourte, texteAbsences } from './textes';
+import { AbsenceJour, dateCourte, texteAbsences, titreAlerte } from './textes';
 
 // Alertes d'absences et de retards : récapitulatif du soir (horloge) ou envoi immédiat après la
 // feuille d'appel. Le contenu est relu AU MOMENT de l'envoi : une absence corrigée en « présent »
@@ -32,13 +32,12 @@ export async function envoyerAbsences(etablissement_id: string, jour: Date, o: O
   const contenu = contenuDe(reglages);
   const messages = [...parNumero([...eleves.values()])].map(([telephone, enfants]) => ({
     telephone,
-    corps: (langue: 'fr' | 'ar') => [
-      ecole.nom_fr,
-      dateCourte(date),
-      texteAbsences(enfants.map(e => ({ prenom: e.prenom_fr, sexe: e.sexe, absences: parEleve.get(e.id) ?? [] })), contenu, langue),
-    ],
+    notification: (langue: 'fr' | 'ar') => ({
+      titre: titreAlerte('absences', ecole.nom_fr, langue, dateCourte(date)),
+      corps: texteAbsences(enfants.map(e => ({ prenom: e.prenom_fr, sexe: e.sexe, absences: parEleve.get(e.id) ?? [] })), contenu, langue),
+    }),
   }));
-  return diffuser(etablissement_id, 'absences', cleJour(date), 'alerte_absences', messages, o);
+  return diffuser(etablissement_id, 'absences', cleJour(date), messages, o);
 }
 
 // Après l'enregistrement d'une feuille d'appel : en mode immédiat seulement, en arrière-plan.

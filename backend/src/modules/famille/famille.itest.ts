@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import Fastify, { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
@@ -8,8 +8,7 @@ import { env } from '../../config/env';
 import { familleRoutes } from './famille.routes';
 import { accesFamillesRoutes } from '../acces-familles/acces-familles.routes';
 import { authMiddleware } from '../../middlewares/auth.middleware';
-import { demanderCode, verifierCode, invaliderEtatSessionFamille, CODES_PAR_HEURE_MAX } from './famille.service';
-import { ConfigWhatsAppPlateforme } from '../whatsapp/whatsapp.service';
+import { verifierCode, invaliderEtatSessionFamille } from './famille.service';
 
 // Parcours complet de l'espace famille par HTTP (cookies, jetons), et cloisonnement :
 // - un parent ne voit que les enfants rattachés à SON numéro dans SON école ;
@@ -29,7 +28,8 @@ let app: FastifyInstance;
 async function nettoyer() {
   const etabs = { in: [A, B] };
   await prisma.auditLog.deleteMany({ where: { etablissement_id: etabs } });
-  await prisma.messageWhatsApp.deleteMany({ where: { etablissement_id: etabs } });
+  await prisma.notificationFamille.deleteMany({ where: { etablissement_id: etabs } });
+  await prisma.abonnementPush.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.sessionFamille.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.codeConnexionFamille.deleteMany({ where: { etablissement_id: etabs } });
   await prisma.compteFamille.deleteMany({ where: { etablissement_id: etabs } });
@@ -94,33 +94,9 @@ async function connecter(tel = TEL, ecole = CODE_A) {
   return { reponse: r, c: cookies(r) };
 }
 
-describe('Demande de code', () => {
-  it('réponse identique pour un numéro connu, inconnu, mal formé ou une école inconnue', async () => {
-    const corps = async (payload: object) => (await app.inject({ method: 'POST', url: '/api/v1/famille/code', payload })).body;
-    const connu = await corps({ ecole: CODE_A, telephone: '77 111 22 33' });
-    expect(await corps({ ecole: CODE_A, telephone: '70 000 00 00' })).toBe(connu);
-    expect(await corps({ ecole: CODE_A, telephone: 'abcdefgh' })).toBe(connu);
-    expect(await corps({ ecole: 'INCONNUE', telephone: '77 111 22 33' })).toBe(connu);
-  });
-
-  it('numéro connu : code envoyé par WhatsApp (variables = le code), au plus 3 par heure', async () => {
-    await prisma.codeConnexionFamille.deleteMany({ where: { etablissement_id: A, origine: 'whatsapp' } });
-    const envoyer = vi.fn().mockResolvedValue({ ok: true, message_id: `wamid.${RUN}` });
-    const cfg: ConfigWhatsAppPlateforme = { mode: 'meta', version: 'v23.0', plateforme: { phone_number_id: 'PN', token: 't' }, envoyer };
-    for (let i = 0; i < CODES_PAR_HEURE_MAX; i++) {
-      const r = await demanderCode(CODE_A, '771112233', cfg);
-      expect(r.envoye).toBe(true);
-      await r.envoi;
-    }
-    expect(envoyer).toHaveBeenCalledTimes(CODES_PAR_HEURE_MAX);
-    const [, message] = envoyer.mock.calls[0];
-    expect(message).toMatchObject({ telephone: TEL, modele: 'code_connexion' });
-    expect(message.corps[0]).toMatch(/^\d{6}$/);
-    expect((await demanderCode(CODE_A, '771112233', cfg)).raison).toBe('quota');
-  });
-
-  it('un numéro sans élève inscrit dans l\'école ne reçoit rien', async () => {
-    expect((await demanderCode(CODE_A, '700000000')).raison).toBe('inconnu');
+describe('Demande de code par le parent', () => {
+  it('supprimée avec WhatsApp : la route n\'existe plus (code imprimé sur la fiche ou donné par le secrétariat)', async () => {
+    expect((await app.inject({ method: 'POST', url: '/api/v1/famille/code', payload: { ecole: CODE_A, telephone: '771112233' } })).statusCode).toBe(404);
   });
 });
 
