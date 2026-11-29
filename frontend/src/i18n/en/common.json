@@ -1509,7 +1509,10 @@
     "jour_dim": "Sun",
     "ajouter_evenement": "Add an event",
     "modifier_evenement": "Edit event",
-    "chargement": "Loading…"
+    "chargement": "Loading…",
+    "visible_familles": "Visible to families",
+    "visible_familles_aide": "Shown in the family space diary. Untick for an internal event (staff meeting…).",
+    "interne": "Internal"
   },
   "messagerie": {
     "titre": "Messaging",
@@ -2882,7 +2885,18 @@
     "alerte_notes": "New grades",
     "alerte_paiements": "Payments (receipts and reminders)",
     "alerte_bulletins": "Report cards available",
-    "alerte_ecole_off": "not sent by the school"
+    "alerte_ecole_off": "not sent by the school",
+    "agenda": "Diary",
+    "agenda_precedente": "Previous week",
+    "agenda_suivante": "Next week",
+    "agenda_semaine": "Week of {{debut}} to {{fin}}",
+    "agenda_cette_semaine": "Back to this week",
+    "agenda_vide": "Nothing planned this week.",
+    "agenda_aujourdhui": "Today",
+    "agenda_du_au": "from {{debut}} to {{fin}}",
+    "agenda_pas_de_cours": "No lessons that day.",
+    "agenda_salle": "room {{salle}}",
+    "agenda_a_rendre": "Due that day"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
