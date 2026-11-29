@@ -25,7 +25,7 @@ const VARIANT: Record<Raison, 'danger' | 'warning'> = {
 };
 
 // Élèves inscrits dont aucun parent n'a de numéro lisible : leur famille ne pourra ni se connecter à
-// l'espace famille ni recevoir de message WhatsApp tant que la fiche n'est pas complétée.
+// l'espace famille ni recevoir de notification tant que la fiche n'est pas complétée.
 export function FamillesInjoignables({ onTotal }: { onTotal?: (n: number) => void }) {
   const { t } = useTranslation();
   const api = useApi();
@@ -51,7 +51,7 @@ export function FamillesInjoignables({ onTotal }: { onTotal?: (n: number) => voi
         <p style={{ fontSize: 13, color: 'var(--ink-2)', margin: 0 }}>
           {donnees
             ? t('acces_familles.resume', {
-                defaultValue: '{{n}} élève(s) sur {{total}} inscrits n’ont aucun numéro de parent utilisable. Complétez leur fiche pour que la famille puisse se connecter et recevoir les messages WhatsApp.',
+                defaultValue: '{{n}} élève(s) sur {{total}} inscrits n’ont aucun numéro de parent utilisable. Complétez leur fiche pour que la famille puisse se connecter à l’espace famille.',
                 n: donnees.eleves.length, total: donnees.total_inscrits,
               })
             : t('common.chargement', 'Chargement…')}

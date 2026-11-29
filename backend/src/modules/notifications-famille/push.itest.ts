@@ -83,6 +83,11 @@ describe('abonnements (espace famille)', () => {
     expect((await app.inject({ method: 'DELETE', url: '/api/v1/famille/notifications/abonnement', payload: { endpoint }, cookies: c })).statusCode).toBe(200);
     expect(await prisma.abonnementPush.count({ where: { endpoint } })).toBe(0);
     expect((await app.inject({ method: 'POST', url: '/api/v1/famille/notifications/abonnement', payload: { endpoint: 'pas-une-url' }, cookies: c })).statusCode).toBe(400);
+    // Un parent ne peut pas désabonner l'appareil d'un autre parent, même en connaissant son adresse.
+    const autre = await abonnerAppareil(A, TEL2);
+    expect((await app.inject({ method: 'DELETE', url: '/api/v1/famille/notifications/abonnement', payload: { endpoint: autre }, cookies: c })).statusCode).toBe(200);
+    expect(await prisma.abonnementPush.count({ where: { endpoint: autre } })).toBe(1);
+    await prisma.abonnementPush.deleteMany({ where: { endpoint: autre } });
     expect((await app.inject({ method: 'POST', url: '/api/v1/famille/notifications/abonnement', payload: { endpoint, keys: { p256dh: 'BPx-cle-publique-appareil', auth: 'x1234' } } })).statusCode).toBe(401);
   });
 });
@@ -124,9 +129,11 @@ describe('envoi', () => {
     expect((await envoyerNotificationFamille(A, TEL2, { type: 'notes', titre: 't', corps: 'c' }, { cle_publique: null, envoyer: null })).statut).toBe('journal');
     expect(capture.length).toBe(avant);
     await abonnerAppareil(B, TEL2);
+    await abonnerAppareil(A, TEL); // un autre numéro de la même école ne doit rien recevoir
     capture.length = 0;
     await envoyerNotificationFamille(A, TEL2, { type: 'notes', titre: 't', corps: 'c' }, cfg);
-    expect(capture.every(c => c.endpoint.includes(`/${A}/`))).toBe(true);
+    expect(capture.length).toBe(1);
+    expect(capture.every(c => c.endpoint.includes(`/${A}/`) && c.endpoint.includes(encodeURIComponent(TEL2)))).toBe(true);
   });
 
   it('historique côté école (onglet Notifications envoyées)', async () => {

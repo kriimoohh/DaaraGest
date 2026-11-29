@@ -18,7 +18,6 @@ interface Etablissement {
   id: string; nom_fr: string; code: string; actif: boolean; email: string | null;
   adresse: string | null; telephone: string | null; nb_eleves: number; nb_utilisateurs: number;
   nb_classes: number; derniere_connexion: string | null; admins_bloques: number;
-  whatsapp_mois?: { plateforme: number; ecole: number };
 }
 interface Admin { id: string; identifiant: string; nom_fr: string; prenom_fr: string | null; actif: boolean; last_login: string | null; verrouille_jusqu: string | null }
 interface LigneJournal { id: string; action: string; entite: string; details: Record<string, unknown> | null; created_at: string; acteur: string }
@@ -161,9 +160,6 @@ export function PlateformePage() {
     { label: t('plateforme.total_eleves'), valeur: somme('nb_eleves'), pied: t('plateforme.classes') + ' : ' + somme('nb_classes') },
     { label: t('plateforme.total_comptes'), valeur: somme('nb_utilisateurs'), pied: '' },
     { label: t('plateforme.admins_bloques'), valeur: somme('admins_bloques'), pied: '' },
-    // Messages WhatsApp acceptés par Meta ce mois-ci (refacturation) ; ceux du numéro propre d'une école à part.
-    { label: t('plateforme.whatsapp_mois', 'WhatsApp ce mois-ci'), valeur: liste.reduce((n, e) => n + (e.whatsapp_mois?.plateforme ?? 0), 0),
-      pied: t('plateforme.whatsapp_pied', 'numéro DaaraGest · {{n}} via le numéro des écoles', { n: liste.reduce((n, e) => n + (e.whatsapp_mois?.ecole ?? 0), 0) }) },
   ];
   // Écoles à surveiller : suspendue, admin bloqué, aucune connexion depuis 14 jours, aucun élève.
   const JOURS = 14;
@@ -188,10 +184,6 @@ export function PlateformePage() {
     { key: 'nb_eleves', header: t('plateforme.eleves') },
     { key: 'nb_classes', header: t('plateforme.classes') },
     { key: 'nb_utilisateurs', header: t('plateforme.comptes') },
-    { key: 'whatsapp_mois', header: t('plateforme.whatsapp', 'WhatsApp (mois)'), render: e => {
-      const w = e.whatsapp_mois ?? { plateforme: 0, ecole: 0 };
-      return <span title={t('plateforme.whatsapp_detail', 'DaaraGest : {{p}} · numéro de l’école : {{e}}', { p: w.plateforme, e: w.ecole })}>{w.plateforme}{w.ecole ? ` + ${w.ecole}` : ''}</span>;
-    } },
     { key: 'derniere_connexion', header: t('plateforme.derniere_connexion'), render: e => <span style={{ fontSize: 12.5 }}>{fmt(e.derniere_connexion)}</span> },
     { key: 'actif', header: t('plateforme.statut'), render: e =>
       <Badge variant={e.actif ? 'success' : 'warning'} label={e.actif ? t('plateforme.actif') : t('plateforme.suspendu')} /> },

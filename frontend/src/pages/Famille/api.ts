@@ -56,5 +56,4 @@ export type CategorieAlerte = 'absences' | 'notes' | 'paiements' | 'bulletins';
 export interface AlertesFamille {
   ecole: Record<CategorieAlerte, boolean>;   // ce que l'école envoie
   recues: Record<CategorieAlerte, boolean>;  // ce que ce numéro accepte
-  stop: boolean;                             // le parent a répondu STOP
 }

@@ -146,7 +146,7 @@ export function ComptesFamille() {
           </div>
         ) : (
           <form onSubmit={e => { e.preventDefault(); void donnerCode(); }} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p style={{ fontSize: 13, color: 'var(--ink-3)', margin: 0 }}>{t('acces_familles.code_aide', 'Pour un parent sans WhatsApp : vérifiez son identité, puis dictez-lui le code. Le numéro doit figurer sur la fiche d’un élève inscrit.')}</p>
+            <p style={{ fontSize: 13, color: 'var(--ink-3)', margin: 0 }}>{t('acces_familles.code_aide', 'Pour un parent qui a perdu sa fiche ou dont le code a expiré : vérifiez son identité, puis dictez-lui le code. Le numéro doit figurer sur la fiche d’un élève inscrit.')}</p>
             <Input label={t('acces_familles.numero', 'Numéro')} type="tel" dir="ltr" value={telephone} onChange={e => setTelephone(e.target.value)} placeholder="77 123 45 67" required />
             <Button type="submit" loading={busy === 'code'}>{t('acces_familles.generer_code', 'Générer le code')}</Button>
           </form>

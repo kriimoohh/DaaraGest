@@ -10,7 +10,7 @@ import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { Segmented } from '../../components/ui/Segmented';
 import { FamillesInjoignables } from './FamillesInjoignables';
 import { ComptesFamille } from './ComptesFamille';
-import { MessagesWhatsApp } from './MessagesWhatsApp';
+import { NotificationsEnvoyees } from './NotificationsEnvoyees';
 import { ReglagesFamille } from './ReglagesFamille';
 import { AlertesFamille } from './AlertesFamille';
 import { useAuthStore } from '../../store/authStore';
@@ -45,9 +45,9 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
-  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'messages' | 'alertes' | 'reglages'>('comptes');
+  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'notifications' | 'alertes' | 'reglages'>('comptes');
   const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
-  // Alertes WhatsApp : administrateur et gestionnaire (les rappels de paiement relèvent de la gestion).
+  // Alertes aux familles : administrateur et gestionnaire (les rappels de paiement relèvent de la gestion).
   const voitAlertes = useAuthStore(st => st.user?.role === 'admin' || st.user?.role === 'gestionnaire');
 
   const charger = () => {
@@ -98,7 +98,7 @@ export function GestionPortailPage() {
       <PageHeader
         eyebrow={t('nav.securite', 'Sécurité')}
         title={t('acces_familles.titre', 'Accès des familles')}
-        subtitle={t('acces_familles.sous_titre', 'Comptes de l’espace famille, anciens liens par enfant, familles sans numéro utilisable et messages envoyés.')}
+        subtitle={t('acces_familles.sous_titre_v2', 'Comptes de l’espace famille, fiches de connexion, alertes, familles sans numéro utilisable et notifications envoyées.')}
       />
 
       <div style={{ marginBottom: 16 }}>
@@ -113,7 +113,7 @@ export function GestionPortailPage() {
             { value: 'injoignables', label: nbInjoignables === null
               ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
               : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
-            { value: 'messages', label: t('acces_familles.onglet_messages', 'Messages WhatsApp') },
+            { value: 'notifications', label: t('acces_familles.onglet_notifications', 'Notifications envoyées') },
             ...(voitAlertes ? [{ value: 'alertes', label: t('acces_familles.onglet_alertes', 'Alertes') }] : []),
             { value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') },
           ]}
@@ -121,7 +121,7 @@ export function GestionPortailPage() {
       </div>
 
       {onglet === 'comptes' && <ComptesFamille />}
-      {onglet === 'messages' && <MessagesWhatsApp />}
+      {onglet === 'notifications' && <NotificationsEnvoyees />}
       {onglet === 'alertes' && voitAlertes && <AlertesFamille />}
       {onglet === 'reglages' && <ReglagesFamille />}
       {onglet === 'injoignables' && <FamillesInjoignables onTotal={setNbInjoignables} />}

@@ -62,3 +62,12 @@ L'attestation « les parents ont accepté WhatsApp » n'a plus de raison d'être
   - notification de la décision B2 ;
   - RLS sur les nouvelles tables ;
   - routes WhatsApp disparues (404).
+
+## 5. Écarts décidés pendant la réalisation
+
+- **Plusieurs codes valides pour un même numéro** : un code de fiche (30 jours) et un code du secrétariat peuvent coexister. La vérification compare désormais le code saisi à **tous** les codes en cours du numéro (5 au plus). Avant, seul le dernier était comparé, si bien qu'un code du secrétariat rendait la fiche inutilisable. Chaque essai est compté sur tous ces codes : 5 mauvais essais au plus pour le numéro, protection inchangée.
+- **Décision sur une justification (B2)** : la notification part **même si l'école a coupé ses alertes programmées**, car c'est la réponse à la demande du parent. Elle respecte en revanche la coupure de la catégorie « absences » par le parent.
+- **Ancien « STOP »** : une coupure `tout` déjà enregistrée continue de tout couper jusqu'au prochain choix du parent dans l'espace famille.
+- **Mode journal** : en plus de `envoyee`, `aucun_appareil` et `echec`, l'historique garde le statut `journal` (pas de clés sur le serveur, rien n'est envoyé).
+- **Code de connexion dans le QR** : la fiche est remise en main propre. Le QR contient donc le code et connecte le parent directement. Le code ne sert qu'une fois et expire au bout de 30 jours ; réimprimer une fiche annule les codes précédents.
+- **Essai réel dans Chrome** : Chrome refuse l'API Push en navigation privée. Le parcours complet a été vérifié avec un profil normal : abonnement, envoi réel par le service de Google, notification affichée.

@@ -88,7 +88,8 @@ export function htmlFiches(ecole: EcoleFiche, fiches: FicheImprimee[], sans_nume
             <li>أضيفوا الصفحة إلى الشاشة الرئيسية، ثم اضغطوا «تفعيل الإشعارات».</li>
             <li>بدون QR: افتحوا صفحة الدخول وأدخلوا الرقم والرمز أعلاه.</li>
           </ol>
-          <div class="aide">Code perdu ou expiré ? Le secrétariat vous en donne un nouveau. · <span lang="ar">رمز ضائع أو منتهٍ؟ تمنحكم كتابة المدرسة رمزًا جديدًا.</span></div>
+          <div class="aide">Code perdu ou expiré ? Le secrétariat vous en donne un nouveau.</div>
+          <div class="aide" dir="rtl" lang="ar">رمز ضائع أو منتهٍ؟ تمنحكم كتابة المدرسة رمزًا جديدًا.</div>
         </div>
         <div class="droite">
           <img class="qr" src="${f.qr}" alt="">

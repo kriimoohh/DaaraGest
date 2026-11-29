@@ -2,7 +2,7 @@
 // pas concernée). Il ne garde que la COQUILLE de l'appli (page, scripts, styles, icônes) pour qu'elle
 // s'ouvre vite et hors connexion ; les données (API, autre origine) ne sont JAMAIS mises en cache :
 // notes, absences et paiements viennent toujours du serveur.
-const CACHE = 'famille-coquille-v1';
+const CACHE = 'famille-coquille-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/famille'])).then(() => self.skipWaiting()));
@@ -55,3 +55,32 @@ function limiter() {
     return Promise.all(fichiers.slice(0, Math.max(0, fichiers.length - MAX_ENTREES)).map((r) => c.delete(r)));
   }));
 }
+
+// ─── Notifications de l'appli (Web Push) ────────────────────────────────────
+// Le serveur envoie { titre, corps, url, type } ; la notification ouvre l'espace famille.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = { corps: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.titre || 'Espace famille', {
+    body: d.corps || '',
+    icon: '/famille-icons/icon-192.png',
+    badge: '/famille-icons/icon-192.png',
+    tag: d.type || 'famille',
+    renotify: true,
+    data: { url: d.url || '/famille' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const cible = new URL((event.notification.data && event.notification.data.url) || '/famille', self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((fenetres) => {
+      for (const f of fenetres) {
+        if (f.url.startsWith(self.location.origin + '/famille') && 'focus' in f) { f.navigate(cible); return f.focus(); }
+      }
+      return self.clients.openWindow(cible);
+    }),
+  );
+});
+

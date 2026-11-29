@@ -9,7 +9,7 @@ import { accesFamillesRoutes } from './acces-familles.routes';
 import { portailParentRoutes } from '../portail-parent/portail-parent.routes';
 import { preparerFiches } from './fiches';
 import { familleRoutes } from '../famille/famille.routes';
-import { creerCodesFiches, CODE_FICHE_DUREE_MS } from '../famille/famille.service';
+import { creerCodesFiches } from '../famille/famille.service';
 
 // Lot A3 : interrupteur des anciens liens par enfant, numéro WhatsApp de l'école (jeton chiffré,
 // jamais renvoyé, message de test), fiches de connexion, compteur de la console plateforme.
@@ -164,7 +164,7 @@ describe('code personnel des fiches QR', () => {
     const code = codes.get('+221771112233')!;
     expect(code).toMatch(/^\d{6}$/);
     const ligne = await prisma.codeConnexionFamille.findFirstOrThrow({ where: { etablissement_id: A, telephone: '+221771112233', origine: 'fiche' }, orderBy: { created_at: 'desc' } });
-    expect(Math.abs(ligne.expires_at.getTime() - Date.now() - CODE_FICHE_DUREE_MS)).toBeLessThan(60_000);
+    expect(Math.abs(ligne.expires_at.getTime() - Date.now() - 30 * 86_400_000)).toBeLessThan(60_000); // 30 jours
     expect(ligne.code_hash).not.toContain(code);
 
     const secretariat = await app.inject({ method: 'POST', url: '/api/v1/acces-familles/code', payload: { telephone: '+221771112233' }, cookies: admin() });
