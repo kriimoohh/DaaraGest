@@ -82,6 +82,14 @@ Un **onglet « Graphiques »** dans l'espace famille, par enfant.
 
 **Calcul** : côté serveur, à la demande (pas de stockage). Les graphiques sont dessinés en SVG simple, sans nouvelle bibliothèque.
 
+**Précisions de l'implémentation (D2, livré)**
+
+- Une matière n'apparaît que si l'enfant y a au moins une note ; seuls les camarades **inscrits actifs** dans la même classe comptent.
+- La moyenne générale vient des bulletins de chaque filière (FR, AR, EN) ; le bulletin combiné n'est pas tracé.
+- Si une donnée dépasse l'échelle (barème mal saisi), l'axe s'étend jusqu'au multiple de 5 supérieur, pour qu'aucune marque ne sorte du cadre.
+- Les couleurs des séries (`--serie-eleve`, `--serie-classe`) sont validées pour le daltonisme en clair et en sombre. Les deux séries sont aussi distinguées par la forme (point, trait, bande) et par les valeurs écrites.
+- Une vue **tableau** donne les mêmes chiffres, pour l'accessibilité et l'impression.
+
 ## Choix prudents pris sans question
 
 - Le professeur ne saisit pas les changements de cours : la vie scolaire centralise.

@@ -3176,5 +3176,26 @@
     "annule_ok": "Cours annulé. Les familles le voient dans l’agenda.",
     "remplace_ok": "Remplacement enregistré.",
     "retabli_ok": "Cours rétabli."
+  },
+  "graphiques": {
+    "onglet": "Graphiques",
+    "vide": "Pas encore de notes à afficher.",
+    "enfant": "Votre enfant",
+    "classe": "Moyenne de la classe",
+    "filiere": "Filière",
+    "voir_tableau": "Voir en tableau",
+    "voir_graphiques": "Voir les graphiques",
+    "aide": "Notes sur {{e}}. La moyenne de la classe s’affiche à partir de 3 notes.",
+    "generale": "Moyenne générale par période",
+    "generale_court": "Moyenne générale",
+    "pas_de_bulletin": "Pas encore de bulletin.",
+    "par_matiere": "Par matière",
+    "periode": "Période",
+    "evolution": "Évolution",
+    "matiere": "Matière",
+    "pas_de_note_periode": "Pas de note pour cette période.",
+    "plage": "De {{min}} à {{max}} dans la classe",
+    "lecture": "Point : votre enfant · trait : moyenne de la classe · bande : de la plus basse à la plus haute note de la classe.",
+    "legende_tableau": "Note de votre enfant (moyenne de la classe)"
   }
 }

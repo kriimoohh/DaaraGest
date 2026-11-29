@@ -51,6 +51,9 @@
   --info-soft:    #DDE2F1;
   --info-text:    #1B254A;
   --info-border:  #B0BAD8;
+  /* Séries des graphiques de notes (élève / classe) — validées daltonisme (dataviz validate_palette). */
+  --serie-eleve:  #B85433;
+  --serie-classe: #4A62B8;
 
   --danger-border:  #D9A898;
   --success-border: #A8C9B0;
@@ -141,6 +144,8 @@
   --info-soft:    #1C2240;
   --info-text:    #6B7EC4;
   --info-border:  #3A4680;
+  --serie-eleve:  #D9714C;
+  --serie-classe: #6B7EC4;
 
   --danger-border:  #7A3020;
   --success-border: #2D5938;

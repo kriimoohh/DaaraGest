@@ -3176,5 +3176,26 @@
     "annule_ok": "Lesson cancelled. Families see it in the agenda.",
     "remplace_ok": "Cover saved.",
     "retabli_ok": "Lesson restored."
+  },
+  "graphiques": {
+    "onglet": "Charts",
+    "vide": "No marks to show yet.",
+    "enfant": "Your child",
+    "classe": "Class average",
+    "filiere": "Track",
+    "voir_tableau": "Show as table",
+    "voir_graphiques": "Show charts",
+    "aide": "Marks out of {{e}}. The class average shows from 3 marks.",
+    "generale": "Overall average by term",
+    "generale_court": "Overall average",
+    "pas_de_bulletin": "No report card yet.",
+    "par_matiere": "By subject",
+    "periode": "Term",
+    "evolution": "Progress",
+    "matiere": "Subject",
+    "pas_de_note_periode": "No marks for this term.",
+    "plage": "From {{min}} to {{max}} in the class",
+    "lecture": "Dot: your child · line: class average · band: lowest to highest mark in the class.",
+    "legende_tableau": "Your child’s mark (class average)"
   }
 }
