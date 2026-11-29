@@ -64,7 +64,8 @@
     "groupe_administration": "Administration",
     "cahier_texte": "Cahier de texte",
     "groupe_referentiels": "Référentiels",
-    "groupe_vie_scolaire": "Vie scolaire"
+    "groupe_vie_scolaire": "Vie scolaire",
+    "carnet": "Carnet de correspondance"
   },
   "theme": {
     "light": "Mode clair",
@@ -2859,7 +2860,8 @@
     "notif_bientot": "Les notifications seront bientôt disponibles. En attendant, tout est visible ici, dans l’espace famille.",
     "alertes_aide_push": "Choisissez ce que vous voulez recevoir, pour ce numéro :",
     "err_champs_code": "Choisissez votre école, puis saisissez votre numéro et le code à 6 chiffres.",
-    "code_aide": "Le code est imprimé sur la fiche remise par l’école. Fiche perdue ou code expiré ? Le secrétariat vous en donne un nouveau."
+    "code_aide": "Le code est imprimé sur la fiche remise par l’école. Fiche perdue ou code expiré ? Le secrétariat vous en donne un nouveau.",
+    "alerte_carnet": "Carnet de correspondance"
   },
   "alertes": {
     "enregistre": "Réglages des alertes enregistrés",
@@ -2962,5 +2964,48 @@
     "acceptee": "Acceptée : l’absence est justifiée.",
     "acceptee_prevision": "Acceptée : {{n}} journée(s) saisie(s) comme absence justifiée.",
     "refusee": "Demande refusée : la famille voit votre motif."
+  },
+  "carnet": {
+    "titre": "Carnet de correspondance",
+    "sous_titre": "Échanges avec les familles au sujet d’un élève. Les parents lisent, répondent et signent dans l’espace famille.",
+    "nouveau": "Nouveau mot",
+    "filtre": "Filtre",
+    "tous": "Tous",
+    "non_lus": "Non lus",
+    "a_signer": "Signatures en attente",
+    "classe": "Classe",
+    "toutes_classes": "Toutes les classes",
+    "vide": "Aucun mot pour l’instant.",
+    "non_lu": "Non lu",
+    "de_la_famille": "De la famille",
+    "signatures": "Signé {{n}}/{{total}}",
+    "famille": "Famille",
+    "pas_encore_signe": "Pas encore signé par les parents.",
+    "signe_par": "Vu et signé par le {{tel}} le {{date}}",
+    "repondre_ph": "Votre réponse…",
+    "envoyer": "Envoyer",
+    "envoye": "{{n}} mot(s) envoyé(s) aux familles.",
+    "destinataire": "Destinataire",
+    "une_classe": "Toute une classe",
+    "un_eleve": "Un élève",
+    "eleve": "Élève",
+    "changer": "Changer",
+    "rechercher": "Nom ou matricule…",
+    "objet": "Objet",
+    "message": "Message",
+    "demander_signature": "Demander « vu et signé » aux parents",
+    "onglet": "Carnet",
+    "retour": "Tous les mots",
+    "l_ecole": "L’école",
+    "vous": "Vous",
+    "signe_le": "Vu et signé le {{date}}",
+    "signer": "Vu et signé",
+    "aide_famille": "Les mots de l’école et vos échanges avec la vie scolaire.",
+    "ecrire": "Écrire à l’école",
+    "vide_famille": "Aucun mot pour l’instant.",
+    "nouveau_badge": "Nouveau",
+    "a_signer_badge": "À signer",
+    "de_l_ecole": "De l’école",
+    "de_vous": "Envoyé par la famille"
   }
 }

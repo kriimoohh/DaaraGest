@@ -15,6 +15,7 @@ import { agendaEleve } from './agenda';
 import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
 import { JustificationError, MOTIFS } from '../justifications/regles';
 import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
+import { CarnetError, OBJET_MAX, TEXTE_MAX, creerMotFamille, lireMotFamille, motsFamille, repondreFamille, signerMot } from '../carnet/carnet.service';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -220,6 +221,39 @@ export async function familleRoutes(fastify: FastifyInstance) {
       throw e;
     }
   });
+
+  // Carnet de correspondance (lot B3) : échanges avec la vie scolaire au sujet de l'enfant.
+  const carnet = async (request: FastifyRequest, reply: FastifyReply, action: (j: JetonFamille, eleve_id: string) => Promise<unknown>, code = 200) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try { return reply.status(code).send(await action(f(request), eleve_id)); }
+    catch (e) {
+      if (e instanceof CarnetError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
+  };
+  const texteSchema = z.object({ texte: z.string().trim().min(1).max(TEXTE_MAX) });
+
+  fastify.get('/enfants/:eleve_id/carnet', connecte, (request, reply) =>
+    carnet(request, reply, (j, eleve_id) => motsFamille(j.etab, j.tel, eleve_id)));
+
+  fastify.get('/enfants/:eleve_id/carnet/:mot_id', connecte, (request, reply) =>
+    carnet(request, reply, (j, eleve_id) => lireMotFamille(j.etab, j.tel, eleve_id, (request.params as { mot_id: string }).mot_id)));
+
+  fastify.post('/enfants/:eleve_id/carnet', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = z.object({ objet: z.string().trim().min(1).max(OBJET_MAX), texte: z.string().trim().min(1).max(TEXTE_MAX) }).safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Indiquez l\'objet et le message.' });
+    return carnet(request, reply, (j, eleve_id) => creerMotFamille(j.etab, j.tel, eleve_id, p.data.objet, p.data.texte), 201);
+  });
+
+  fastify.post('/enfants/:eleve_id/carnet/:mot_id/messages', { ...connecte, config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = texteSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Le message est vide.' });
+    return carnet(request, reply, (j, eleve_id) => repondreFamille(j.etab, j.tel, eleve_id, (request.params as { mot_id: string }).mot_id, p.data.texte), 201);
+  });
+
+  fastify.post('/enfants/:eleve_id/carnet/:mot_id/signer', connecte, (request, reply) =>
+    carnet(request, reply, (j, eleve_id) => signerMot(j.etab, j.tel, eleve_id, (request.params as { mot_id: string }).mot_id)));
 
   // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).
   fastify.get('/enfants/:eleve_id/paiements/:paiement_id/recu', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {

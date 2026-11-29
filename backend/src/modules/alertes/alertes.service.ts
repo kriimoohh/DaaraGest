@@ -41,6 +41,8 @@ export function categoriesOuvertes(r: ReglagesAlertes): Record<Categorie, boolea
     notes: ouvert && r.notes_actif,
     paiements: ouvert && (r.paiement_recu_actif || r.rappel_actif),
     bulletins: ouvert && r.bulletin_actif,
+    // Carnet de correspondance : messages de l'école, toujours proposés (indépendants des alertes).
+    carnet: true,
   };
 }
 

@@ -6,6 +6,7 @@ import { VueEleve, type PortailData } from '../PortailParent';
 import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille, etatNotifications, activerNotifications, type EtatNotifications } from './pwa';
 import { AgendaFamille } from './AgendaFamille';
+import { CarnetFamille } from './CarnetFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
@@ -157,6 +158,7 @@ export function FamilleEspacePage() {
   }
 
   const justif = useJustificationsFamille(enfantId, versConnexion);
+  const [carnetNonLus, setCarnetNonLus] = useState(0);
 
   const enfant = profil?.enfants.find(e => e.id === enfantId);
   const dateCourte = (iso: string) => new Date(iso).toLocaleDateString(i18n.language.startsWith('ar') ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -212,7 +214,7 @@ export function FamilleEspacePage() {
               </div>
             )}
             <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide_push', 'Choisissez ce que vous voulez recevoir, pour ce numéro :')}</p>
-            {(['absences', 'notes', 'paiements', 'bulletins'] as CategorieAlerte[]).map(c => {
+            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet'] as CategorieAlerte[]).map(c => {
               const ouverte = alertes.ecole[c];
               return (
                 <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid var(--rule)', fontSize: 14, color: ouverte ? 'var(--ink)' : 'var(--ink-4)' }}>
@@ -256,7 +258,8 @@ export function FamilleEspacePage() {
         )}
 
         {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />}
-          absences={{ enTete: justif.enTete, action: justif.actionAbsence }} />}
+          absences={{ enTete: justif.enTete, action: justif.actionAbsence }}
+          carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus} />}
         {justif.modale}
       </div>
     </div>
