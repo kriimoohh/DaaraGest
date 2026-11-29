@@ -233,4 +233,9 @@ Chaque PR est déployée et vérifiée en prod avant la suivante. Une sauvegarde
 - **« Envoyer maintenant »** répond **202** et l'envoi continue en arrière-plan. Le suivi se fait dans « Messages WhatsApp ». Un rappel pour plusieurs centaines de familles dépasserait le délai d'une requête.
 - **Modèles Meta** : chaque texte se termine par une phrase fixe, car Meta refuse une variable en fin de message. Un pied de page rappelle « Répondez STOP… ». Le texte exact est dans `docs/WHATSAPP-META.md`, §5 bis.
 - **Rappel en arabe** : la formule « عدد الأشهر غير المدفوعة N » évite les accords du duel et du pluriel.
+- **Bouton « Prévenir les familles » (B1b)** : réservé au groupe GESTION (admin, directeur, conseiller pédagogique, gestionnaire), **pas aux professeurs**, qui peuvent pourtant générer des bulletins. Prévenir toutes les familles d'une classe est une communication de l'école. Le bouton n'apparaît que pour l'**année active**, quand l'alerte est activée et qu'au moins un bulletin est généré. Une fois l'envoi fait, il est remplacé par « Familles prévenues le … ».
+- **Nom des matières en arabe (B1b)** : dans un message en arabe, la matière s'affiche avec son `nom_ar` s'il existe, sinon en français. Les prénoms restent en français.
+- **Ordre des enfants** dans un message : par prénom. L'ordre est stable et ne dépend plus de la base.
+- **Reçu PDF (B1b)** : il est **téléchargé** directement, sans nouvel onglet : un onglet ouvert après un appel réseau est bloqué par les navigateurs. Le bouton n'existe que dans l'espace famille, pas pour les anciens liens par enfant.
+- **Historique** : un filtre ajoute « Codes de connexion », qui regroupe les messages sans type d'alerte (codes et messages de test).
 

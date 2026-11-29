@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assembler, nettoyerVariable, texteAbsences, textePaiementRecu, texteRappel, montant, LONGUEUR_MAX } from './textes';
+import { assembler, nettoyerVariable, texteAbsences, textePaiementRecu, texteRappel, montant, LONGUEUR_MAX, texteNotes, texteBulletin, nombre } from './textes';
 import { echeancesDues, cleSemaine, cleJour, cleMois, ReglagesProgrammes } from './echeances';
 import { estStop, extraireStops } from './alertes.service';
 import { estCoupe, parNumero, alertesOuvertes } from './envoi';
@@ -49,6 +49,34 @@ describe('textes des alertes', () => {
     expect(texteRappel(retards, 'detail', 'FCFA', 'fr')).toBe('Awa : 2 mois impayés (octobre, novembre), 15 000 FCFA');
     expect(texteRappel(retards, 'avis', 'FCFA', 'fr')).toBe('Awa : 2 mois impayés');
     expect(texteRappel(retards, 'detail', 'FCFA', 'ar')).toContain('أكتوبر');
+  });
+});
+
+describe('textes des notes et des bulletins', () => {
+  const enfants = [
+    { prenom: 'Moussa', notes: [{ matiere: 'Maths', valeur: 14.5, max: 20 }, { matiere: 'Français', valeur: 11, max: 20 }] },
+    { prenom: 'Awa', notes: [{ matiere: 'Lecture', valeur: 8, max: 10 }] },
+    { prenom: 'Fatou', notes: [] },
+  ];
+  it('détail : notes sur leur barème, virgule décimale en français ; enfant sans note omis', () => {
+    expect(texteNotes(enfants, 'detail', 'fr')).toBe('Moussa : Maths 14,5/20, Français 11/20 — Awa : Lecture 8/10');
+    expect(texteNotes(enfants, 'detail', 'ar')).toBe('Moussa: Maths 14.5/20، Français 11/20 — Awa: Lecture 8/10');
+  });
+  it('simple avis : des comptes (singulier, pluriel)', () => {
+    expect(texteNotes(enfants, 'avis', 'fr')).toBe('Moussa : 2 nouvelles notes — Awa : 1 nouvelle note');
+    expect(texteNotes(enfants, 'avis', 'ar')).toContain('نقاط جديدة 2');
+  });
+  it('nombres : entiers sans décimale, arrondi au centième', () => {
+    expect(nombre(15, 'fr')).toBe('15');
+    expect(nombre(12.345, 'fr')).toBe('12,35');
+    expect(nombre(12.5, 'ar')).toBe('12.5');
+  });
+  it('bulletin : période ou annuel, un ou plusieurs enfants', () => {
+    const t1 = { fr: '1er Trimestre', ar: 'الفترة الأولى' };
+    expect(texteBulletin(['Awa'], t1, 'fr')).toBe('le bulletin du 1er Trimestre est disponible pour Awa');
+    expect(texteBulletin(['Awa', 'Moussa', 'Fatou'], t1, 'fr')).toBe('le bulletin du 1er Trimestre est disponible pour Awa, Moussa et Fatou');
+    expect(texteBulletin(['Awa'], null, 'fr')).toBe('le bulletin annuel est disponible pour Awa');
+    expect(texteBulletin(['Awa', 'Moussa'], t1, 'ar')).toBe('كشف نقاط الفترة الأولى متوفر لـ Awa وMoussa');
   });
 });
 

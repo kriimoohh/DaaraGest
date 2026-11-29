@@ -30,6 +30,20 @@ export async function appelFamille<T>(chemin: string, init: RequestInit = {}, de
   return corps as T;
 }
 
+// Fichier (PDF) de l'espace famille, avec le même renouvellement de session que appelFamille.
+export async function fichierFamille(chemin: string, dejaRenouvele = false): Promise<Blob> {
+  const r = await fetch(`${API_BASE}/api/v1/famille${chemin}`, { credentials: 'include' });
+  if (r.status === 401 && !dejaRenouvele) {
+    if (await renouveler()) return fichierFamille(chemin, true);
+    throw new NonConnecteError('Non connecté');
+  }
+  if (!r.ok) {
+    const corps = await r.json().catch(() => ({}));
+    throw new Error((corps as { error?: string }).error ?? `Erreur ${r.status}`);
+  }
+  return r.blob();
+}
+
 export interface EnfantFamille { id: string; nom_fr: string; prenom_fr: string; matricule: string; sexe: string; classes: string[] }
 export interface ProfilFamille {
   etablissement: { nom_fr: string; code: string; logo_url: string | null } | null;

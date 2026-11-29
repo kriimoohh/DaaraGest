@@ -163,10 +163,14 @@ const ORDINAL_AR_F = ['الأولى', 'الثانية', 'الثالثة', 'ال�
 const motPeriode = (nbPeriodes: number) =>
   nbPeriodes === 2 ? 'Semestre' : nbPeriodes === 6 ? 'Bimestre' : 'Trimestre';
 
-function periodeNomFr(p: number, nbPeriodes: number, noms?: string[]): string {
+export function periodeNomFr(p: number, nbPeriodes: number, noms?: string[]): string {
   const custom = noms?.[p - 1];
   if (custom && custom.trim()) return custom;
   return `${ORDINAL_FR[p - 1] ?? `${p}ème`} ${motPeriode(nbPeriodes)}`;
+}
+// Nom arabe d'une période (« الفترة الثالثة »), terminologie de l'établissement.
+export function periodeNomAr(p: number): string {
+  return `الفترة ${ORDINAL_AR_F[p - 1] ?? p}`;
 }
 // Titre du document trimestriel : « كشف الدرجات - الفترة الثالثة ».
 function titreTrimestreAr(p: number): string {

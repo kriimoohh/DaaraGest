@@ -4,9 +4,10 @@ import { echeancesDues } from './echeances';
 import { Bilan, OptionsDiffusion } from './envoi';
 import { envoyerAbsences } from './alertes-absences';
 import { envoyerRappels } from './alertes-paiements';
+import { envoyerNotes } from './alertes-notes';
 
 // Horloge des alertes programmées : chaque minute, pour chaque école aux alertes ouvertes, envoie
-// ce qui est dû (récapitulatif du soir, rappel du mois). Le journal EnvoiAlerte garantit l'unicité
+// ce qui est dû (récapitulatif du soir, notes de la semaine, rappel du mois). Le journal EnvoiAlerte garantit l'unicité
 // même si deux conteneurs tournent en même temps pendant un déploiement ; le drapeau `enCours`
 // évite seulement que deux tours se chevauchent dans un même processus.
 
@@ -24,7 +25,7 @@ export async function tourHorloge(maintenant = new Date(), o: OptionsDiffusion =
           let bilan: Bilan | null = null;
           if (e.type === 'absences') bilan = await envoyerAbsences(c.etablissement_id, e.prevue, o);
           else if (e.type === 'rappel') bilan = await envoyerRappels(c.etablissement_id, e.prevue, o);
-          // 'notes' : lot B1b.
+          else if (e.type === 'notes') bilan = await envoyerNotes(c.etablissement_id, e.prevue, o);
           if (bilan) resultats.push({ etablissement_id: c.etablissement_id, type: e.type, cle: e.cle, bilan });
         } catch (err) {
           captureError(err); // une école en erreur ne bloque pas les autres

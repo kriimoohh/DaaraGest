@@ -67,6 +67,8 @@ export async function elevesAvecNumeros(etablissement_id: string, ids?: string[]
       inscriptions: { some: { annee_scolaire_id: annee.id, statut: 'actif' } },
     },
     select: { id: true, prenom_fr: true, nom_fr: true, sexe: true, parents: { select: { telephone_norm: true } } },
+    // Ordre stable des enfants dans un message (sinon il dépend du plan d'exécution de la base).
+    orderBy: [{ prenom_fr: 'asc' }, { nom_fr: 'asc' }, { id: 'asc' }],
   });
   return new Map(eleves.map(e => [e.id, {
     id: e.id, prenom_fr: e.prenom_fr, nom_fr: e.nom_fr, sexe: e.sexe,

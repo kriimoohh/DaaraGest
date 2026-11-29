@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
 import { Badge } from '../../components/ui/Badge';
+import { Segmented } from '../../components/ui/Segmented';
 
 interface Message {
-  id: string; telephone: string; modele: string; langue: string; expediteur: string;
+  id: string; telephone: string; modele: string; langue: string; expediteur: string; type_alerte: string | null;
   statut: 'en_attente' | 'envoye' | 'remis' | 'lu' | 'echec'; erreur: string | null; created_at: string;
 }
 
@@ -20,6 +21,8 @@ export function MessagesWhatsApp() {
   const locale = i18n.language.startsWith('ar') ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR';
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
+  // Filtre : « connexion » = codes et messages de test (sans type d'alerte).
+  const [filtre, setFiltre] = useState<'tous' | 'connexion' | 'absences' | 'notes' | 'paiements' | 'bulletins'>('tous');
 
   useEffect(() => {
     setLoading(true);
@@ -29,7 +32,21 @@ export function MessagesWhatsApp() {
       .finally(() => setLoading(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const affiches = messages.filter(m => filtre === 'tous' || (filtre === 'connexion' ? !m.type_alerte : m.type_alerte === filtre));
+
   return (
+    <>
+    <div style={{ marginBottom: 12 }}>
+      <Segmented variant="outline" ariaLabel={t('acces_familles.filtre_type', 'Type de message')} value={filtre} onChange={v => setFiltre(v as typeof filtre)}
+        options={[
+          { value: 'tous', label: t('acces_familles.filtre_tous', 'Tous') },
+          { value: 'connexion', label: t('acces_familles.filtre_connexion', 'Codes de connexion') },
+          { value: 'absences', label: t('famille.alerte_absences', 'Absences et retards') },
+          { value: 'notes', label: t('famille.alerte_notes', 'Nouvelles notes') },
+          { value: 'paiements', label: t('alertes.paiements_titre', 'Paiements') },
+          { value: 'bulletins', label: t('famille.alerte_bulletins', 'Bulletins disponibles') },
+        ]} />
+    </div>
     <div className="card" style={{ overflow: 'hidden' }}>
       <div className="tbl-wrap">
         <table className="tbl">
@@ -44,9 +61,9 @@ export function MessagesWhatsApp() {
           <tbody>
             {loading ? (
               <tr><td colSpan={4} className="empty">{t('common.chargement', 'Chargement…')}</td></tr>
-            ) : messages.length === 0 ? (
+            ) : affiches.length === 0 ? (
               <tr><td colSpan={4} className="empty">{t('acces_familles.aucun_message', 'Aucun message envoyé')}</td></tr>
-            ) : messages.map(m => (
+            ) : affiches.map(m => (
               <tr key={m.id}>
                 <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{new Date(m.created_at).toLocaleString(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                 <td style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }} dir="ltr">{m.telephone}</td>
@@ -61,5 +78,6 @@ export function MessagesWhatsApp() {
         </table>
       </div>
     </div>
+    </>
   );
 }

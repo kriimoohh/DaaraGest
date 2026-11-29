@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect, applyDocumentLang, currentLang } from '../../components/ui/LanguageSelect';
 import { VueEleve, type PortailData } from '../PortailParent';
-import { appelFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
+import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille } from './pwa';
 
 const CLE_ENFANT = 'daaragest_famille_enfant';
@@ -116,6 +116,17 @@ export function FamilleEspacePage() {
     }
   }
 
+  async function ouvrirRecu(paiementId: string) {
+    if (!enfantId) return;
+    try {
+      // Téléchargement direct : une nouvelle fenêtre ouverte après un appel réseau serait bloquée.
+      const url = URL.createObjectURL(await fichierFamille(`/enfants/${enfantId}/paiements/${paiementId}/recu`));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `recu_${paiementId.slice(0, 8)}.pdf` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { if (e instanceof NonConnecteError) versConnexion(); else setErreur((e as Error).message); }
+  }
+
   async function deconnecterAppareil(a: AppareilFamille) {
     await appelFamille(`/sessions/${a.id}`, { method: 'DELETE' }).catch(() => undefined);
     if (a.courante) { versConnexion(); return; }
@@ -216,7 +227,7 @@ export function FamilleEspacePage() {
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{t('portail_parent.chargement')}</div>
         )}
 
-        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} />}
+        {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} />}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
 } from './famille.service';
 import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonFamille } from './famille.middleware';
 import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '../alertes/alertes.service';
+import { genererPdfRecu } from '../finances/finances.service';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -157,6 +158,18 @@ export async function familleRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: 'Préférences invalides' });
     const j = f(request);
     return enregistrerPreferences(j.etab, j.tel, p.data);
+  });
+
+  // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).
+  fastify.get('/enfants/:eleve_id/paiements/:paiement_id/recu', { ...connecte, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { eleve_id, paiement_id } = request.params as { eleve_id: string; paiement_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    const paiement = await prisma.paiementEleve.findFirst({ where: { id: paiement_id, eleve_id }, select: { id: true, recu_numero: true } });
+    if (!paiement) return reply.status(404).send({ error: 'Reçu introuvable' });
+    const pdf = await genererPdfRecu(paiement.id, f(request).etab);
+    return reply.header('Content-Type', 'application/pdf')
+      .header('Content-Disposition', `inline; filename="recu_${(paiement.recu_numero ?? paiement.id).replace(/[^\w-]/g, '_')}.pdf"`)
+      .send(pdf);
   });
 
   fastify.get('/sessions', connecte, async (request) => {

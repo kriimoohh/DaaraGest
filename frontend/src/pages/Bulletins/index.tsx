@@ -12,8 +12,9 @@ import { useAuthStore } from '../../store/authStore';
 import { useNoteMax } from '../../store/noteScaleStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
 import { toast } from '../../store/toastStore';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
-interface AnneeScolaire { id: string; libelle: string; }
+interface AnneeScolaire { id: string; libelle: string; active?: boolean; }
 interface Classe { id: string; nom_fr: string; nom_ar?: string | null; filiere: string; }
 interface EtatGenerations {
   statut: 'non_genere' | 'perime' | 'partiel' | 'a_jour';
@@ -219,6 +220,31 @@ export function BulletinsPage() {
     api.get<Classe[]>(`/api/v1/classes?annee_scolaire_id=${anneeId}`).then(setClasses).catch(() => {});
   }, [anneeId]);
 
+  // « Prévenir les familles » (alerte WhatsApp « bulletin disponible ») : direction et gestion,
+  // année active seulement, si l'école a activé cette alerte.
+  const role = useAuthStore(st => st.user?.role);
+  const peutPrevenir = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'].includes(role ?? '');
+  const anneeActive = annees.find(a => a.id === anneeId)?.active === true;
+  const [avisFamilles, setAvisFamilles] = useState<{ disponible: boolean; dernier_envoi: string | null } | null>(null);
+  const [confirmAvis, setConfirmAvis] = useState(false);
+  const [envoiAvis, setEnvoiAvis] = useState(false);
+  const cibleAvis = { classe_id: classeId, filiere: isAnnuel ? filiere : type, periode: isAnnuel ? 0 : parseInt(periode) };
+  useEffect(() => {
+    if (!peutPrevenir || !anneeActive || !classeId) { setAvisFamilles(null); return; }
+    const q = new URLSearchParams({ classe_id: cibleAvis.classe_id, filiere: cibleAvis.filiere, periode: String(cibleAvis.periode) });
+    api.get<{ disponible: boolean; dernier_envoi: string | null }>(`/api/v1/alertes/bulletins?${q}`).then(setAvisFamilles).catch(() => setAvisFamilles(null));
+  }, [peutPrevenir, anneeActive, classeId, periode, type, etatRefresh]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const prevenirFamilles = async () => {
+    setEnvoiAvis(true);
+    try {
+      const r = await api.post<{ envoyes: number; deja_envoyes: number; coupes: number; echecs: number; sans_numero: number }>('/api/v1/alertes/bulletins', cibleAvis);
+      toast.success(t('bulletin.familles_prevenues', '{{n}} message(s) envoyé(s) aux familles.', { n: r.envoyes })
+        + (r.sans_numero ? ` ${t('bulletin.familles_sans_numero', '{{n}} élève(s) sans numéro.', { n: r.sans_numero })}` : ''));
+      setEtatRefresh(x => x + 1);
+    } catch (err) { toast.error((err as Error).message); } finally { setEnvoiAvis(false); setConfirmAvis(false); }
+  };
+
   const combineStr = combineFilieres.join(',');
   useEffect(() => {
     if (!classeId || !anneeId) { setEtat(null); return; }
@@ -397,6 +423,15 @@ export function BulletinsPage() {
   return (
     <>
       <PageHeader eyebrow={t('bulletin.eyebrow')} title={t('bulletin.titre')} />
+      <ConfirmModal
+        isOpen={confirmAvis}
+        onClose={() => setConfirmAvis(false)}
+        onConfirm={prevenirFamilles}
+        loading={envoiAvis}
+        title={t('bulletin.prevenir_titre', 'Prévenir les familles ?')}
+        message={t('bulletin.prevenir_msg', 'Les parents des élèves de cette classe qui ont un bulletin pour cette période recevront un message WhatsApp « bulletin disponible ». L’envoi ne se fait qu’une fois.')}
+        confirmLabel={t('bulletin.prevenir', 'Prévenir')}
+      />
 
       {/* Filtres */}
       <div className="card-pad" style={{ marginBottom: 16 }}>
@@ -467,6 +502,11 @@ export function BulletinsPage() {
                   : null; // pas de notes du tout : le badge n'apporterait rien
             }
           })()}
+          {avisFamilles?.disponible && (etat?.generes ?? 0) > 0 && (
+            avisFamilles.dernier_envoi
+              ? <Badge variant="success" dot label={t('bulletin.familles_prevenues_le', 'Familles prévenues le {{date}}', { date: new Date(avisFamilles.dernier_envoi).toLocaleDateString(undefined, { day: '2-digit', month: 'short' }) })} />
+              : <Button variant="secondary" onClick={() => setConfirmAvis(true)} loading={envoiAvis}>{t('bulletin.prevenir_familles', 'Prévenir les familles')}</Button>
+          )}
           {bulletins.length > 0 && (
             <Button variant="secondary" onClick={downloadAll} loading={downloadingClasse} disabled={!classeId}>
               ⬇ {t('bulletin.telecharger_tous')} ({bulletins.length})
