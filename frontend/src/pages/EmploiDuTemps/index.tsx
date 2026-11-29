@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { Segmented } from '../../components/ui/Segmented';
+import { ChangementsCours } from './ChangementsCours';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
@@ -45,6 +47,8 @@ const TOUS_LES_JOURS = [
 ];
 
 const ROLES_EDIT = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'];
+// Changements de cours (annulé / remplacé un jour donné) : vie scolaire et direction (lot D1).
+const ROLES_CHANGEMENTS = [...ROLES_EDIT, 'agent de scolarité'];
 
 function getCreneauColor(filiere: string) {
   // Tokens daara : FR → indigo (cachet officiel), AR → sahel (or, mention)
@@ -126,6 +130,8 @@ export function EmploiDuTempsPage() {
   const api = useApi();
   const { user } = useAuthStore();
   const canEdit = ROLES_EDIT.includes(user?.role ?? '');
+  const canChanger = ROLES_CHANGEMENTS.includes(user?.role ?? '');
+  const [vue, setVue] = useState<'semaine' | 'changements'>('semaine');
 
   const [annees, setAnnees] = useState<AnneeScolaire[]>([]);
   const [classes, setClasses] = useState<Classe[]>([]);
@@ -307,8 +313,19 @@ export function EmploiDuTempsPage() {
         </div>
       </div>
 
+      {canChanger && classeId && (
+        <div style={{ marginBottom: 16 }}>
+          <Segmented value={vue} onChange={v => setVue(v as typeof vue)} ariaLabel={t('emploi_du_temps.titre')} options={[
+            { value: 'semaine', label: t('changements_cours.vue_semaine', 'Semaine type') },
+            { value: 'changements', label: t('changements_cours.vue_changements', 'Changements (annulés, remplacés)') },
+          ]} />
+        </div>
+      )}
+
       {/* Grille hebdomadaire */}
-      {!classeId ? (
+      {canChanger && classeId && vue === 'changements' ? (
+        <ChangementsCours classeId={classeId} remplacants={professeurs.filter(p => p.personnel).map(p => ({ id: p.personnel!.id, nom: `${p.prenom_fr} ${p.nom_fr}` }))} />
+      ) : !classeId ? (
         <div className="card empty" style={{ flexDirection: 'column', gap: 8, padding: 48 }}>
           <svg width={48} height={48} viewBox="0 0 24 24" fill="currentColor" style={{ color: 'var(--ink-4)' }}>
             <path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />

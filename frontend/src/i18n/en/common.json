@@ -2866,7 +2866,8 @@
     "alerte_carnet": "Correspondence notebook",
     "alerte_annonces": "School announcements",
     "alerte_messages": "Messages from the school",
-    "alerte_rendez_vous": "Meetings and summons"
+    "alerte_rendez_vous": "Meetings and summons",
+    "alerte_cours": "Lesson changes"
   },
   "alertes": {
     "enregistre": "Alert settings saved",
@@ -3152,5 +3153,28 @@
     "statut_annule": "Cancelled",
     "statut_honore": "Held",
     "modifier_reponse": "Change my answer"
+  },
+  "changements_cours": {
+    "vue_semaine": "Standard week",
+    "vue_changements": "Changes (cancelled, covered)",
+    "jour": "Day",
+    "aide": "Cancelling within 7 days notifies the class’s parents. A cover does not.",
+    "aucun_cours": "No lessons for this class that day.",
+    "annule": "Cancelled",
+    "cours_annule": "Lesson cancelled",
+    "remplace_par": "Covered by {{nom}}",
+    "annuler": "Cancel the lesson",
+    "remplacant": "Cover teacher",
+    "retablir": "Restore",
+    "salle": "Room (if it changes)",
+    "commentaire": "Note for families (optional)",
+    "commentaire_ph": "E.g. pupils leave at 10 am",
+    "confirmer_annulation": "Cancel this lesson on {{jour}}",
+    "enregistrer": "Save",
+    "a_venir": "Upcoming changes for this class",
+    "aucun": "No changes planned.",
+    "annule_ok": "Lesson cancelled. Families see it in the agenda.",
+    "remplace_ok": "Cover saved.",
+    "retabli_ok": "Lesson restored."
   }
 }

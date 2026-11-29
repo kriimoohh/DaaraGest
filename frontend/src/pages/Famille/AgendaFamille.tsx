@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appelFamille, NonConnecteError } from './api';
 
-interface Cours { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null }
+interface Changement { type: 'annule' | 'remplace'; remplacant: string | null; salle: string | null; commentaire: string | null }
+interface Cours { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null; changement?: Changement | null }
 interface Devoir { id: string; matiere: string; matiere_ar: string | null; type: string; consigne: string }
 interface Evenement { id: string; titre: string; type: string; description: string | null; date_debut: string; date_fin: string }
 interface RdvAgenda { id: string; heure: string; lieu: string | null; motif: string; convocation: boolean }
@@ -100,8 +101,14 @@ export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDe
                 <li key={i} style={{ display: 'flex', gap: 10, fontSize: 13 }}>
                   <span className="mono" dir="ltr" style={{ color: 'var(--ink-3)', minWidth: 92 }}>{c.heure_debut}–{c.heure_fin}</span>
                   <span>
-                    <strong>{matiere(c)}</strong>
-                    {(c.professeur || c.salle) && <span style={{ color: 'var(--ink-4)' }}> · {[c.professeur, c.salle && t('famille.agenda_salle', 'salle {{salle}}', { salle: c.salle })].filter(Boolean).join(' · ')}</span>}
+                    <strong style={{ textDecoration: c.changement?.type === 'annule' ? 'line-through' : undefined, color: c.changement?.type === 'annule' ? 'var(--ink-4)' : undefined }}>{matiere(c)}</strong>
+                    {c.changement?.type === 'annule' ? (
+                      <span className="badge badge-danger" style={{ marginInlineStart: 6 }}>{t('changements_cours.cours_annule', 'Cours annulé')}</span>
+                    ) : c.changement?.type === 'remplace' ? (
+                      <span style={{ color: 'var(--ink-3)' }}> · {t('changements_cours.remplace_par', 'Remplacé par {{nom}}', { nom: c.changement.remplacant ?? '—' })}
+                        {(c.changement.salle || c.salle) && ` · ${t('famille.agenda_salle', 'salle {{salle}}', { salle: c.changement.salle || c.salle })}`}</span>
+                    ) : (c.professeur || c.salle) && <span style={{ color: 'var(--ink-4)' }}> · {[c.professeur, c.salle && t('famille.agenda_salle', 'salle {{salle}}', { salle: c.salle })].filter(Boolean).join(' · ')}</span>}
+                    {c.changement?.commentaire && <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-3)' }}>{c.changement.commentaire}</span>}
                   </span>
                 </li>
               ))}
