@@ -19,6 +19,9 @@ import {
   MessagerieFamilleError, conversationsFamille, creerConversationFamille, lireConversationFamille,
   nouvelleConversationFamilleSchema, professeursDeLEleve, repondreFamille as repondreMessageFamille,
 } from '../messagerie-familles/messagerie-familles.service';
+import {
+  RendezVousError, annulerFamille, demandeSchema as demandeRdvSchema, demanderRendezVous, presenceSchema, rendezVousAgenda, rendezVousFamille, repondrePresence,
+} from '../rendez-vous/rendez-vous.service';
 import { CarnetError, OBJET_MAX, TEXTE_MAX, creerMotFamille, lireMotFamille, motsFamille, repondreFamille, signerMot } from '../carnet/carnet.service';
 import { AnnonceError, annoncesFamille, marquerLue, repondreSondage } from '../annonces/annonces.service';
 
@@ -194,7 +197,18 @@ export async function familleRoutes(fastify: FastifyInstance) {
     const { semaine } = request.query as { semaine?: string };
     const reference = semaine && /^\d{4}-\d{2}-\d{2}$/.test(semaine) ? new Date(`${semaine}T00:00:00Z`) : new Date();
     if (Number.isNaN(reference.getTime())) return reply.status(400).send({ error: 'Semaine invalide' });
-    return agendaEleve(f(request).etab, eleve_id, reference);
+    const j = f(request);
+    const agenda = await agendaEleve(j.etab, eleve_id, reference);
+    // Rendez-vous confirmés de la semaine, pour CE numéro (lot C3).
+    const rdvs = await rendezVousAgenda(j.etab, j.tel, eleve_id, new Date(`${agenda.debut}T00:00:00Z`), new Date(new Date(`${agenda.fin}T00:00:00Z`).getTime() + 86_400_000));
+    return {
+      ...agenda,
+      jours: agenda.jours.map(jour => ({
+        ...jour,
+        rendez_vous: rdvs.filter(r => r.date_heure!.toISOString().slice(0, 10) === jour.date)
+          .map(r => ({ id: r.id, heure: r.date_heure!.toISOString().slice(11, 16), lieu: r.lieu, motif: r.motif, convocation: r.origine === 'ecole' })),
+      })),
+    };
   });
 
   // Justifications d'absence (lot B2) : demandes de l'enfant, et envoi d'une nouvelle demande.
@@ -317,6 +331,39 @@ export async function familleRoutes(fastify: FastifyInstance) {
     const p = texteSchema.safeParse(request.body);
     if (!p.success) return reply.status(400).send({ error: 'Le message est vide.' });
     return messages(request, reply, (j, eleve_id) => repondreMessageFamille(j.etab, j.tel, eleve_id, (request.params as { conv_id: string }).conv_id, p.data.texte), 201);
+  });
+
+  // Rendez-vous (lot C3) : demandes du parent, convocations de l'école, réponse de présence.
+  const rdv = async (request: FastifyRequest, reply: FastifyReply, action: (j: JetonFamille, eleve_id: string) => Promise<unknown>, code = 200) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    try { return reply.status(code).send(await action(f(request), eleve_id)); }
+    catch (e) {
+      if (e instanceof RendezVousError) return reply.status(e.statusCode).send({ error: e.message });
+      throw e;
+    }
+  };
+  const rdvId = (request: FastifyRequest) => (request.params as { rdv_id: string }).rdv_id;
+
+  fastify.get('/enfants/:eleve_id/rendez-vous', connecte, (request, reply) =>
+    rdv(request, reply, async (j, eleve_id) => ({
+      rendez_vous: await rendezVousFamille(j.etab, j.tel, eleve_id),
+      professeurs: (await professeursDeLEleve(j.etab, eleve_id)).map(p => ({ id: p.id, nom: p.nom, matieres: p.matieres })),
+    })));
+
+  fastify.post('/enfants/:eleve_id/rendez-vous', { ...connecte, config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, (request, reply) => {
+    const p = demandeRdvSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Indiquez l\'interlocuteur et le motif.' });
+    return rdv(request, reply, (j, eleve_id) => demanderRendezVous(j.etab, j.tel, eleve_id, p.data), 201);
+  });
+
+  fastify.post('/enfants/:eleve_id/rendez-vous/:rdv_id/annuler', connecte, (request, reply) =>
+    rdv(request, reply, (j, eleve_id) => annulerFamille(j.etab, j.tel, eleve_id, rdvId(request))));
+
+  fastify.post('/enfants/:eleve_id/rendez-vous/:rdv_id/presence', connecte, (request, reply) => {
+    const p = presenceSchema.safeParse(request.body);
+    if (!p.success) return reply.status(400).send({ error: 'Réponse invalide.' });
+    return rdv(request, reply, (j, eleve_id) => repondrePresence(j.etab, j.tel, eleve_id, rdvId(request), p.data));
   });
 
   // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).

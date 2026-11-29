@@ -470,14 +470,15 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 export interface AbsencesExtra { enTete: ReactNode; action: (a: PortailData['absences'][number]) => ReactNode }
 
 // `agenda` : onglet Agenda (espace famille seulement), affiché en premier. `absences` : justification.
-export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number }) {
+export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
+  const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'rdv' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
   const TABS: { key: typeof tab; label: string }[] = [
     ...(agenda ? [{ key: 'agenda' as const, label: t('famille.agenda', 'Agenda') }] : []),
     ...(carnet ? [{ key: 'carnet' as const, label: carnetNonLus ? `${t('carnet.onglet', 'Carnet')} (${carnetNonLus})` : t('carnet.onglet', 'Carnet') }] : []),
     ...(messages ? [{ key: 'messages' as const, label: messagesNonLus ? `${t('messages_famille.onglet', 'Messages')} (${messagesNonLus})` : t('messages_famille.onglet', 'Messages') }] : []),
+    ...(rendezVous ? [{ key: 'rdv' as const, label: rendezVousAFaire ? `${t('rdv_famille.onglet', 'Rendez-vous')} (${rendezVousAFaire})` : t('rdv_famille.onglet', 'Rendez-vous') }] : []),
     { key: 'notes', label: t('portail_parent.notes') },
     { key: 'devoirs', label: t('portail_parent.devoirs') },
     { key: 'evaluations', label: t('portail_parent.evaluations') },
@@ -548,6 +549,7 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
         {tab === 'agenda' && agenda}
         {tab === 'carnet' && carnet}
         {tab === 'messages' && messages}
+        {tab === 'rdv' && rendezVous}
         {tab === 'paiements' && <PaiementsTab paiements={data.paiements} onRecu={onRecu} />}
         {tab === 'absences' && <AbsencesTab absences={data.absences} extra={absences} />}
         {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}

@@ -107,6 +107,18 @@ Elle se distingue du carnet de correspondance (B3) :
 - Un rendez-vous confirmé apparaît aussi dans l'**Agenda** de l'espace famille, le jour prévu.
 - Les notifications relèvent de la catégorie « rendez-vous ».
 
+**Écarts et précisions de l'implémentation (C3, livré)**
+
+- `telephones` est une **liste** : une convocation à tous les parents est **un seul** rendez-vous ; chaque parent répond séparément (table `ReponseRendezVous`, une réponse par numéro, modifiable jusqu'à l'heure du rendez-vous). Le champ unique `presence_famille` de la conception est donc remplacé par cette table.
+- Une demande du parent ne concerne que **son** numéro ; l'autre parent ne la voit pas.
+- La vie scolaire (groupe `SCOLARITE`) voit et traite **tous** les rendez-vous, y compris ceux d'un professeur (c'est l'agenda de l'école) ; un professeur ne voit et ne traite que les siens. Une convocation faite par un professeur est avec lui ; il ne convoque que pour un élève de ses classes.
+- « Confirmer » sert aussi à **reprogrammer** un rendez-vous confirmé : le parent est renotifié.
+- Le parent **annule** sa propre demande (en attente ou confirmée), mais pas une convocation : il répond « Je ne pourrai pas venir » avec un message.
+- « Honoré » n'est possible qu'une fois l'heure passée.
+- Au plus **5 demandes en attente** par numéro.
+- Heures saisies et affichées en **heure de Dakar (UTC)**, indépendamment du fuseau du téléphone ou du poste.
+- La suppression d'un élève purge aussi ses rendez-vous.
+
 ## Choix prudents pris sans question
 
 - Les **professeurs** publient seulement pour leurs classes et ne voient que leurs propres annonces et conversations.

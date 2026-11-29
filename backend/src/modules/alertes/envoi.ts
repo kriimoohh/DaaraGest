@@ -17,10 +17,11 @@ export const CATEGORIE = {
   carnet: 'carnet',
   annonce: 'annonces',
   message: 'messages',
+  rdv: 'rendez_vous',
 } as const;
 export type TypeAlerte = keyof typeof CATEGORIE;
 export type Categorie = (typeof CATEGORIE)[TypeAlerte];
-export const CATEGORIES: Categorie[] = ['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages'];
+export const CATEGORIES: Categorie[] = ['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages', 'rendez_vous'];
 
 // ─── Réglages ───────────────────────────────────────────────────────────────
 
