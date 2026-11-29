@@ -216,7 +216,8 @@ function DevoirsTab({ devoirs }: { devoirs: PortailData['devoirs'] }) {
   );
 }
 
-function PaiementsTab({ paiements }: { paiements: PortailData['paiements'] }) {
+// `onRecu` : téléchargement du reçu PDF (espace famille seulement ; absent pour les anciens liens).
+function PaiementsTab({ paiements, onRecu }: { paiements: PortailData['paiements']; onRecu?: (paiementId: string) => void }) {
   const { t } = useTranslation();
   if (paiements.length === 0) {
     return <div className="empty">{t('portail_parent.aucun_paiement')}</div>;
@@ -254,7 +255,11 @@ function PaiementsTab({ paiements }: { paiements: PortailData['paiements'] }) {
                     variant={p.statut === 'paye' ? 'success' : 'danger'}
                   />
                 </td>
-                <td className="mono">{p.recu_numero ?? '—'}</td>
+                <td className="mono">
+                  {p.recu_numero && onRecu
+                    ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => onRecu(p.id)} title={t('portail_parent.telecharger_recu', 'Télécharger le reçu')}>⬇ {p.recu_numero}</button>
+                    : (p.recu_numero ?? '—')}
+                </td>
                 <td style={{ color: 'var(--ink-3)', fontSize: 12, whiteSpace: 'nowrap' }}>
                   {formatDate(p.created_at)}
                 </td>
@@ -458,7 +463,7 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 // Contenu affiché pour UN élève (en-tête + onglets). Partagé par le lien portail (par enfant) et
 // l'espace famille (compte multi-enfants). `enTete` remplace l'en-tête de l'établissement (sélecteur
 // d'enfant…).
-export function VueEleve({ data, enTete }: { data: PortailData; enTete?: ReactNode }) {
+export function VueEleve({ data, enTete, onRecu }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>('notes');
 
@@ -530,7 +535,7 @@ export function VueEleve({ data, enTete }: { data: PortailData; enTete?: ReactNo
         {tab === 'notes' && <NotesTab notes={data.notes} bulletins={data.bulletins} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
         {tab === 'devoirs' && <DevoirsTab devoirs={data.devoirs} />}
         {tab === 'evaluations' && <EvaluationsFormativesTab evaluations={data.evaluations_formatives} periodeLabels={data.periode_labels} />}
-        {tab === 'paiements' && <PaiementsTab paiements={data.paiements} />}
+        {tab === 'paiements' && <PaiementsTab paiements={data.paiements} onRecu={onRecu} />}
         {tab === 'absences' && <AbsencesTab absences={data.absences} />}
         {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
         {tab === 'infos' && <InfosTab data={data} />}

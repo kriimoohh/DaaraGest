@@ -62,7 +62,7 @@ export const CLES_PHRASES = [
   'PORTAIL_GENERATE', 'PORTAIL_GENERATE.rotation', 'PORTAIL_REVOKE',
   'FAMILLE_CODE', 'FAMILLE_ACCES.desactive', 'FAMILLE_ACCES.reactive', 'FAMILLE_ACCES.appareil',
   'FAMILLE_REGLAGES.liens_actifs', 'FAMILLE_REGLAGES.liens_inactifs', 'FAMILLE_REGLAGES.whatsapp', 'FAMILLE_REGLAGES.whatsapp_supprime',
-  'FAMILLE_REGLAGES.alertes', 'FAMILLE_REGLAGES.alertes_attestation', 'FAMILLE_REGLAGES.alertes_attestation_retiree',
+  'FAMILLE_REGLAGES.alertes', 'FAMILLE_REGLAGES.alertes_attestation', 'FAMILLE_REGLAGES.alertes_attestation_retiree', 'FAMILLE_REGLAGES.bulletins_annonces',
   'PROGRESSION_VALIDATE',
 ] as const;
 
@@ -219,9 +219,9 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
       return ph(d.code === 'reactive' ? 'FAMILLE_ACCES.reactive' : d.code === 'appareil' ? 'FAMILLE_ACCES.appareil' : 'FAMILLE_ACCES.desactive', { telephone: str(d.telephone) });
     case 'FAMILLE_REGLAGES.Etablissement': {
       const code = str(d.code);
-      const connus = ['liens_actifs', 'liens_inactifs', 'whatsapp_supprime', 'alertes', 'alertes_attestation', 'alertes_attestation_retiree'];
+      const connus = ['liens_actifs', 'liens_inactifs', 'whatsapp_supprime', 'alertes', 'alertes_attestation', 'alertes_attestation_retiree', 'bulletins_annonces'];
       const cle = code && connus.includes(code) ? code : 'whatsapp';
-      return ph(`FAMILLE_REGLAGES.${cle}`);
+      return ph(`FAMILLE_REGLAGES.${cle}`, cle === 'bulletins_annonces' ? { classe: classeNom(d.classe_id), count: num(d.count) } : {});
     }
 
     case 'PROGRESSION_VALIDATE.ProgressionEleve':

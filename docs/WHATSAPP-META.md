@@ -80,7 +80,7 @@ DaaraGest envoie le code dans le corps du message **et** dans le bouton « Copie
 
 ### 5 bis. Créer les modèles des alertes aux familles
 
-Ces modèles servent aux alertes envoyées aux parents : absences, paiement reçu, rappel de retard. Créez-les dans **Modèles de message → Créer un modèle** avec :
+Ces modèles servent aux alertes envoyées aux parents : absences, notes de la semaine, bulletin disponible, paiement reçu, rappel de retard. Créez-les dans **Modèles de message → Créer un modèle** avec :
 
 - la catégorie **Utilitaire** (*Utility*) ;
 - les langues **Français (`fr`)** et **Arabe (`ar`)** ;
@@ -94,6 +94,8 @@ Recopiez le texte **exactement**, variables comprises. Meta refuse un message qu
 | `alerte_absences` | `{{1}} — vie scolaire du {{2}} : {{3}}. Le détail est dans l'espace famille.` | `{{1}} — الحياة المدرسية ليوم {{2}}: {{3}}. التفاصيل في فضاء الأسرة.` |
 | `paiement_recu` | `{{1}} — paiement reçu : {{2}}. Merci, le suivi des paiements est dans l'espace famille.` | `{{1}} — تم استلام الدفع: {{2}}. شكرًا لكم، متابعة المدفوعات في فضاء الأسرة.` |
 | `rappel_paiement` | `{{1}} — rappel : {{2}}. Merci de régulariser auprès du secrétariat. Ignorez ce message si le paiement vient d'être fait.` | `{{1}} — تذكير: {{2}}. يرجى التسوية لدى كتابة المدرسة. تجاهلوا هذه الرسالة إن تم الدفع مؤخرًا.` |
+| `alerte_notes` | `{{1}} — notes de la semaine : {{2}}. Le détail est dans l'espace famille.` | `{{1}} — نقاط الأسبوع: {{2}}. التفاصيل في فضاء الأسرة.` |
+| `bulletin_disponible` | `{{1}} — {{2}}. Vous pouvez le consulter et le télécharger dans l'espace famille.` | `{{1}} — {{2}}. يمكنكم الاطلاع عليه وتنزيله في فضاء الأسرة.` |
 
 Meta demande un exemple pour chaque variable lors de la création :
 
@@ -102,8 +104,8 @@ Meta demande un exemple pour chaque variable lors de la création :
 - `{{3}}` pour `alerte_absences` : `Awa absente ; Moussa en retard (08h20)`
 - `{{2}}` pour `paiement_recu` : `7 500 FCFA, mensualité novembre 2026, reçu n° 0123, pour Awa`
 - `{{2}}` pour `rappel_paiement` : `Awa : 2 mois impayés (octobre, novembre), 15 000 FCFA`
-
-Deux autres modèles, `alerte_notes` et `bulletin_disponible`, viendront avec le lot B1b.
+- `{{2}}` pour `alerte_notes` : `Moussa : Maths 14,5/20, Français 11/20 — Awa : Lecture 8/10`
+- `{{2}}` pour `bulletin_disponible` : `le bulletin du 1er Trimestre est disponible pour Awa et Moussa`
 
 Les alertes elles-mêmes se règlent dans DaaraGest, dans **Accès des familles → Alertes**. Rien ne part tant que l'école n'a pas coché l'attestation d'accord des parents.
 

@@ -45,17 +45,14 @@ export async function enregistrerReglages(etablissement_id: string, s: SaisieReg
   return { reglages: await reglagesAlertes(etablissement_id), attestation };
 }
 
-const ENVOIS_NOTES_BULLETINS = false; // lot B1b
-
 // Catégories que l'école envoie réellement (le parent ne peut régler que celles-là).
 export function categoriesOuvertes(r: ReglagesAlertes): Record<Categorie, boolean> {
   const ouvert = alertesOuvertes(r);
   return {
     absences: ouvert && r.absences_mode !== 'off',
-    // Notes et bulletins : envoyés à partir du lot B1b (on n'annonce pas aux parents ce qui ne part pas).
-    notes: ouvert && r.notes_actif && ENVOIS_NOTES_BULLETINS,
+    notes: ouvert && r.notes_actif,
     paiements: ouvert && (r.paiement_recu_actif || r.rappel_actif),
-    bulletins: ouvert && r.bulletin_actif && ENVOIS_NOTES_BULLETINS,
+    bulletins: ouvert && r.bulletin_actif,
   };
 }
 

@@ -100,3 +100,37 @@ export function texteRappel(enfants: RetardTexte[], contenu: Contenu, devise: st
   });
   return assembler(lignes, langue);
 }
+
+// ─── Notes de la semaine ────────────────────────────────────────────────────
+
+export interface NoteTexte { matiere: string; valeur: number; max: number }
+export interface EnfantNotes { prenom: string; notes: NoteTexte[] }
+
+export function nombre(n: number, langue: LangueAlerte): string {
+  const s = Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+  return langue === 'fr' ? s.replace('.', ',') : s;
+}
+
+// « Moussa : Maths 14/20, Français 11/20 — Awa : Arabe 16/20 » ; simple avis : des comptes.
+export function texteNotes(enfants: EnfantNotes[], contenu: Contenu, langue: LangueAlerte): string {
+  const blocs = enfants.filter(e => e.notes.length > 0).map(e => {
+    const n = e.notes.length;
+    if (contenu === 'avis') {
+      return langue === 'ar' ? `${e.prenom}: نقاط جديدة ${n}` : `${e.prenom} : ${n} nouvelle${n > 1 ? 's' : ''} note${n > 1 ? 's' : ''}`;
+    }
+    const liste = e.notes.map(x => `${x.matiere} ${nombre(x.valeur, langue)}/${nombre(x.max, langue)}`).join(langue === 'ar' ? '، ' : ', ');
+    return langue === 'ar' ? `${e.prenom}: ${liste}` : `${e.prenom} : ${liste}`;
+  });
+  return assembler(blocs, langue, ' — ');
+}
+
+// ─── Bulletin disponible ────────────────────────────────────────────────────
+
+// `periode` nul = bulletin annuel.
+export function texteBulletin(prenoms: string[], periode: { fr: string; ar: string } | null, langue: LangueAlerte): string {
+  const liste = (sep: string, dernier: string) => (prenoms.length <= 1 ? prenoms.join('') : `${prenoms.slice(0, -1).join(sep)}${dernier}${prenoms[prenoms.length - 1]}`);
+  if (langue === 'ar') {
+    return nettoyerVariable(`${periode ? `كشف نقاط ${periode.ar}` : 'الكشف السنوي'} متوفر لـ ${liste('، ', ' و')}`);
+  }
+  return nettoyerVariable(`${periode ? `le bulletin du ${periode.fr}` : 'le bulletin annuel'} est disponible pour ${liste(', ', ' et ')}`);
+}

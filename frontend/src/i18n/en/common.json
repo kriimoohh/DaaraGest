@@ -828,7 +828,14 @@
     "filieres_combiner": "Tracks to combine",
     "preflight_sans_note": "No grade entered",
     "preflight_hors_moyenne": "Ungraded subjects (excluded from average)",
-    "col_matiere_filiere": "Subject ({{filiere}})"
+    "col_matiere_filiere": "Subject ({{filiere}})",
+    "prevenir_familles": "Notify families",
+    "familles_prevenues_le": "Families notified on {{date}}",
+    "familles_prevenues": "{{n}} message(s) sent to families.",
+    "familles_sans_numero": "{{n}} student(s) without a number.",
+    "prevenir_titre": "Notify families?",
+    "prevenir_msg": "Parents of students in this class who have a report card for this period will receive a WhatsApp “report card available” message. It is sent only once.",
+    "prevenir": "Notify"
   },
   "evaluation": {
     "titre": "Formative assessments",
@@ -1447,7 +1454,8 @@
     "devoir_type_autre": "Other",
     "desactive": "This link is no longer used",
     "desactive_msg": "The school now uses the family space: sign in with your phone number to see all your children.",
-    "ouvrir_espace_famille": "Open the family space"
+    "ouvrir_espace_famille": "Open the family space",
+    "telecharger_recu": "Download the receipt"
   },
   "calendrier": {
     "titre": "School calendar",
@@ -2264,7 +2272,8 @@
       "FAMILLE_REGLAGES.whatsapp_supprime": "removed the school's WhatsApp number",
       "FAMILLE_REGLAGES.alertes": "changed the WhatsApp family alert settings",
       "FAMILLE_REGLAGES.alertes_attestation": "confirmed that parents agreed to receive WhatsApp messages from the school",
-      "FAMILLE_REGLAGES.alertes_attestation_retiree": "withdrew the confirmation of parents' agreement to WhatsApp messages"
+      "FAMILLE_REGLAGES.alertes_attestation_retiree": "withdrew the confirmation of parents' agreement to WhatsApp messages",
+      "FAMILLE_REGLAGES.bulletins_annonces": "notified families of {{classe}} that report cards are available ({{count}} messages)"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",
@@ -2831,7 +2840,10 @@
     "fiches_bilan": "{{n}} sheet(s) generated.",
     "fiches_sans_numero": "{{n}} student(s) without a usable number: see the last page.",
     "fiches_telecharger": "Download the PDF",
-    "onglet_alertes": "Alerts"
+    "onglet_alertes": "Alerts",
+    "filtre_type": "Message type",
+    "filtre_tous": "All",
+    "filtre_connexion": "Sign-in codes"
   },
   "famille": {
     "titre_connexion": "Family space",
@@ -2905,10 +2917,28 @@
     "exemple_avis": "Example: “Awa : 1 absence ; Moussa : 1 retard” — “Awa : 2 mois impayés”. Details are in the family space.",
     "envoyer_absences": "Send today’s absences now",
     "envoyer_rappel": "Send the payment reminder now",
-    "envoi_unique": "A message already sent today (absences) or this month (reminder) is not sent again. Save your settings first.",
+    "envoi_unique": "A message already sent today (absences), this week (grades) or this month (reminder) is not sent again. Save your settings first.",
     "confirm_rappel_titre": "Send the payment reminder?",
     "confirm_absences_titre": "Send today’s absences?",
     "confirm_msg": "The families concerned will receive the WhatsApp message now. The automatic sending will not repeat for the same period.",
-    "envoyer": "Send"
+    "envoyer": "Send",
+    "notes_titre": "Grades and report cards",
+    "notes": "Weekly grade summary",
+    "notes_aide": "Grades entered or corrected since the last summary (7 days at most), each on its own scale.",
+    "notes_jour": "Every",
+    "notes_heure": "at",
+    "jours": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "bulletin": "Report card available",
+    "bulletin_aide": "Sent when you click “Notify families” on the report cards screen (per class and period).",
+    "envoyer_notes": "Send this week’s grades now",
+    "confirm_notes_titre": "Send this week’s grades?"
   }
 }

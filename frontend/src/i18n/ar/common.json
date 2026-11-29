@@ -830,7 +830,14 @@
     "filieres_combiner": "الشعب المراد دمجها",
     "preflight_sans_note": "بدون درجة مدخلة",
     "preflight_hors_moyenne": "مواد غير مُقيَّمة (خارج المعدل)",
-    "col_matiere_filiere": "المادة ({{filiere}})"
+    "col_matiere_filiere": "المادة ({{filiere}})",
+    "prevenir_familles": "إخبار الأسر",
+    "familles_prevenues_le": "تم إخبار الأسر يوم {{date}}",
+    "familles_prevenues": "أُرسلت {{n}} رسالة إلى الأسر.",
+    "familles_sans_numero": "{{n}} تلميذ بلا رقم.",
+    "prevenir_titre": "إخبار الأسر؟",
+    "prevenir_msg": "سيتلقى أولياء تلاميذ هذا القسم الذين لديهم كشف لهذه الفترة رسالة واتساب «الكشف متوفر». يتم الإرسال مرة واحدة فقط.",
+    "prevenir": "إخبار"
   },
   "evaluation": {
     "titre": "التقييمات التكوينية",
@@ -1664,7 +1671,8 @@
     "devoir_type_autre": "آخر",
     "desactive": "لم يعد هذا الرابط مستعملًا",
     "desactive_msg": "تتابع المدرسة التلاميذ الآن في فضاء الأسرة: ادخلوا برقم هاتفكم لرؤية جميع أبنائكم.",
-    "ouvrir_espace_famille": "فتح فضاء الأسرة"
+    "ouvrir_espace_famille": "فتح فضاء الأسرة",
+    "telecharger_recu": "تنزيل الوصل"
   },
   "activite": {
     "titre": "الأنشطة اللاصفية",
@@ -2264,7 +2272,8 @@
       "FAMILLE_REGLAGES.whatsapp_supprime": "حذف رقم واتساب المدرسة",
       "FAMILLE_REGLAGES.alertes": "عدّل إعدادات تنبيهات واتساب للأسر",
       "FAMILLE_REGLAGES.alertes_attestation": "أقرّ بأن الأولياء وافقوا على تلقي رسائل واتساب من المدرسة",
-      "FAMILLE_REGLAGES.alertes_attestation_retiree": "سحب إقرار موافقة الأولياء على رسائل واتساب"
+      "FAMILLE_REGLAGES.alertes_attestation_retiree": "سحب إقرار موافقة الأولياء على رسائل واتساب",
+      "FAMILLE_REGLAGES.bulletins_annonces": "أخبر أسر {{classe}} بتوفر الكشوف ({{count}} رسالة)"
     },
     "hier": "أمس",
     "erreur_chargement": "تعذّر تحميل السجل. أعد المحاولة؛ وإن استمرت المشكلة فسجّل الخروج ثم ادخل من جديد.",
@@ -2831,7 +2840,10 @@
     "fiches_bilan": "تم إنشاء {{n}} بطاقة.",
     "fiches_sans_numero": "{{n}} تلميذ بلا رقم صالح: انظروا الصفحة الأخيرة.",
     "fiches_telecharger": "تنزيل PDF",
-    "onglet_alertes": "التنبيهات"
+    "onglet_alertes": "التنبيهات",
+    "filtre_type": "نوع الرسالة",
+    "filtre_tous": "الكل",
+    "filtre_connexion": "رموز الدخول"
   },
   "famille": {
     "titre_connexion": "فضاء الأسرة",
@@ -2905,10 +2917,28 @@
     "exemple_avis": "مثال: «Awa: غياب ؛ Moussa: تأخر» — «Awa: عدد الأشهر غير المدفوعة 2». التفاصيل في فضاء الأسرة.",
     "envoyer_absences": "إرسال غيابات اليوم الآن",
     "envoyer_rappel": "إرسال تذكير الدفع الآن",
-    "envoi_unique": "لا يُعاد إرسال ما أُرسل اليوم (الغيابات) أو هذا الشهر (التذكير). احفظوا إعداداتكم أولًا.",
+    "envoi_unique": "لا يُعاد إرسال ما أُرسل اليوم (الغيابات) أو هذا الأسبوع (النقاط) أو هذا الشهر (التذكير). احفظوا إعداداتكم أولًا.",
     "confirm_rappel_titre": "إرسال تذكير الدفع؟",
     "confirm_absences_titre": "إرسال غيابات اليوم؟",
     "confirm_msg": "ستتلقى الأسر المعنية الرسالة على واتساب الآن. ولن يُعاد الإرسال التلقائي للفترة نفسها.",
-    "envoyer": "إرسال"
+    "envoyer": "إرسال",
+    "notes_titre": "النقاط والكشوف",
+    "notes": "ملخص نقاط الأسبوع",
+    "notes_aide": "النقاط المُدخلة أو المصحّحة منذ آخر ملخص (7 أيام على الأكثر)، كلٌّ على سلّمه.",
+    "notes_jour": "كل",
+    "notes_heure": "على الساعة",
+    "jours": {
+      "0": "الأحد",
+      "1": "الاثنين",
+      "2": "الثلاثاء",
+      "3": "الأربعاء",
+      "4": "الخميس",
+      "5": "الجمعة",
+      "6": "السبت"
+    },
+    "bulletin": "الكشف متوفر",
+    "bulletin_aide": "يُرسل عند النقر على «إخبار الأسر» في شاشة الكشوف (حسب القسم والفترة).",
+    "envoyer_notes": "إرسال نقاط الأسبوع الآن",
+    "confirm_notes_titre": "إرسال نقاط الأسبوع؟"
   }
 }

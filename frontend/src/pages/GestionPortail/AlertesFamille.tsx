@@ -26,7 +26,7 @@ interface Reglages {
 
 const champHeure: React.CSSProperties = { width: 120 };
 
-// Alertes WhatsApp envoyées aux familles : absences et retards, paiements. Rien ne part tant que
+// Alertes WhatsApp envoyées aux familles : absences et retards, notes, bulletins, paiements. Rien ne part tant que
 // l'école n'a pas attesté l'accord des parents.
 export function AlertesFamille() {
   const { t, i18n } = useTranslation();
@@ -35,7 +35,7 @@ export function AlertesFamille() {
   const [r, setR] = useState<Reglages | null>(null);
   const [attester, setAttester] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirmEnvoi, setConfirmEnvoi] = useState<'absences' | 'rappel' | null>(null);
+  const [confirmEnvoi, setConfirmEnvoi] = useState<'absences' | 'notes' | 'rappel' | null>(null);
 
   const appliquer = (x: Reglages) => { setR(x); setAttester(!!x.accord_atteste_le); };
   useEffect(() => {
@@ -55,7 +55,7 @@ export function AlertesFamille() {
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(null); }
   }
 
-  async function envoyer(type: 'absences' | 'rappel') {
+  async function envoyer(type: 'absences' | 'notes' | 'rappel') {
     setBusy(type);
     try {
       await api.post('/api/v1/alertes/envoyer', { type });
@@ -118,6 +118,26 @@ export function AlertesFamille() {
       </section>
 
       <section className="card card-pad" style={section}>
+        <h3 style={{ fontSize: 14, fontWeight: 600 }}>{t('alertes.notes_titre', 'Notes et bulletins')}</h3>
+        <Toggle checked={r.notes_actif} onChange={v => maj('notes_actif', v)}
+          label={t('alertes.notes', 'Récapitulatif des notes de la semaine')}
+          description={t('alertes.notes_aide', 'Les notes saisies ou corrigées depuis le dernier récapitulatif (7 jours au plus), chacune sur son barème.')} />
+        {r.notes_actif && (
+          <div style={ligne}>
+            <label htmlFor="al-not-j">{t('alertes.notes_jour', 'Chaque')}</label>
+            <select id="al-not-j" className="select" value={r.notes_jour} onChange={e => maj('notes_jour', Number(e.target.value))} style={{ width: 140 }}>
+              {[1, 2, 3, 4, 5, 6, 0].map(j => <option key={j} value={j}>{t(`alertes.jours.${j}`)}</option>)}
+            </select>
+            <label htmlFor="al-not-h">{t('alertes.notes_heure', 'à')}</label>
+            <input id="al-not-h" className="input" type="time" value={r.notes_heure} onChange={e => maj('notes_heure', e.target.value)} style={champHeure} />
+          </div>
+        )}
+        <Toggle checked={r.bulletin_actif} onChange={v => maj('bulletin_actif', v)}
+          label={t('alertes.bulletin', 'Bulletin disponible')}
+          description={t('alertes.bulletin_aide', 'Envoyé quand vous cliquez « Prévenir les familles » sur l’écran des bulletins (par classe et par période).')} />
+      </section>
+
+      <section className="card card-pad" style={section}>
         <h3 style={{ fontSize: 14, fontWeight: 600 }}>{t('alertes.paiements_titre', 'Paiements')}</h3>
         <Toggle checked={r.paiement_recu_actif} onChange={v => maj('paiement_recu_actif', v)}
           label={t('alertes.paiement_recu', 'Paiement reçu')}
@@ -157,19 +177,24 @@ export function AlertesFamille() {
         <Button variant="secondary" disabled={!ouvert || r.absences_mode === 'off'} onClick={() => setConfirmEnvoi('absences')} loading={busy === 'absences'}>
           {t('alertes.envoyer_absences', 'Envoyer les absences du jour maintenant')}
         </Button>
+        <Button variant="secondary" disabled={!ouvert || !r.notes_actif} onClick={() => setConfirmEnvoi('notes')} loading={busy === 'notes'}>
+          {t('alertes.envoyer_notes', 'Envoyer les notes de la semaine maintenant')}
+        </Button>
         <Button variant="secondary" disabled={!ouvert || !r.rappel_actif} onClick={() => setConfirmEnvoi('rappel')} loading={busy === 'rappel'}>
           {t('alertes.envoyer_rappel', 'Envoyer le rappel de paiement maintenant')}
         </Button>
       </div>
       <p style={{ fontSize: 12, color: 'var(--ink-4)' }}>
-        {t('alertes.envoi_unique', 'Un envoi déjà parti aujourd’hui (absences) ou ce mois-ci (rappel) ne repart pas. Enregistrez d’abord vos réglages.')}
+        {t('alertes.envoi_unique', 'Un envoi déjà parti aujourd’hui (absences), cette semaine (notes) ou ce mois-ci (rappel) ne repart pas. Enregistrez d’abord vos réglages.')}
       </p>
 
       <ConfirmModal
         isOpen={confirmEnvoi !== null}
         onClose={() => setConfirmEnvoi(null)}
         onConfirm={() => confirmEnvoi && envoyer(confirmEnvoi)}
-        title={confirmEnvoi === 'rappel' ? t('alertes.confirm_rappel_titre', 'Envoyer le rappel de paiement ?') : t('alertes.confirm_absences_titre', 'Envoyer les absences du jour ?')}
+        title={confirmEnvoi === 'rappel' ? t('alertes.confirm_rappel_titre', 'Envoyer le rappel de paiement ?')
+          : confirmEnvoi === 'notes' ? t('alertes.confirm_notes_titre', 'Envoyer les notes de la semaine ?')
+          : t('alertes.confirm_absences_titre', 'Envoyer les absences du jour ?')}
         message={t('alertes.confirm_msg', 'Les familles concernées recevront le message sur WhatsApp maintenant. L’envoi automatique ne repartira pas pour la même période.')}
         confirmLabel={t('alertes.envoyer', 'Envoyer')}
       />

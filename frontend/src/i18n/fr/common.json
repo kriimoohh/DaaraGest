@@ -830,7 +830,14 @@
     "filieres_combiner": "Filières à combiner",
     "preflight_sans_note": "Sans note saisie",
     "preflight_hors_moyenne": "Matières non évaluées (hors moyenne)",
-    "col_matiere_filiere": "Matière ({{filiere}})"
+    "col_matiere_filiere": "Matière ({{filiere}})",
+    "prevenir_familles": "Prévenir les familles",
+    "familles_prevenues_le": "Familles prévenues le {{date}}",
+    "familles_prevenues": "{{n}} message(s) envoyé(s) aux familles.",
+    "familles_sans_numero": "{{n}} élève(s) sans numéro.",
+    "prevenir_titre": "Prévenir les familles ?",
+    "prevenir_msg": "Les parents des élèves de cette classe qui ont un bulletin pour cette période recevront un message WhatsApp « bulletin disponible ». L’envoi ne se fait qu’une fois.",
+    "prevenir": "Prévenir"
   },
   "evaluation": {
     "titre": "Évaluations formatives",
@@ -1664,7 +1671,8 @@
     "devoir_type_autre": "Autre",
     "desactive": "Ce lien n’est plus utilisé",
     "desactive_msg": "L’école suit maintenant les élèves dans l’espace famille : connectez-vous avec votre numéro de téléphone pour voir tous vos enfants.",
-    "ouvrir_espace_famille": "Ouvrir l’espace famille"
+    "ouvrir_espace_famille": "Ouvrir l’espace famille",
+    "telecharger_recu": "Télécharger le reçu"
   },
   "activite": {
     "titre": "Activités parascolaires",
@@ -2264,7 +2272,8 @@
       "FAMILLE_REGLAGES.whatsapp_supprime": "a retiré le numéro WhatsApp de l'école",
       "FAMILLE_REGLAGES.alertes": "a modifié les réglages des alertes WhatsApp aux familles",
       "FAMILLE_REGLAGES.alertes_attestation": "a attesté que les parents ont accepté de recevoir des messages WhatsApp de l'école",
-      "FAMILLE_REGLAGES.alertes_attestation_retiree": "a retiré l'attestation d'accord des parents pour les messages WhatsApp"
+      "FAMILLE_REGLAGES.alertes_attestation_retiree": "a retiré l'attestation d'accord des parents pour les messages WhatsApp",
+      "FAMILLE_REGLAGES.bulletins_annonces": "a prévenu les familles de {{classe}} que les bulletins sont disponibles ({{count}} messages)"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",
@@ -2831,7 +2840,10 @@
     "fiches_bilan": "{{n}} fiche(s) générée(s).",
     "fiches_sans_numero": "{{n}} élève(s) sans numéro utilisable : voir la dernière page.",
     "fiches_telecharger": "Télécharger le PDF",
-    "onglet_alertes": "Alertes"
+    "onglet_alertes": "Alertes",
+    "filtre_type": "Type de message",
+    "filtre_tous": "Tous",
+    "filtre_connexion": "Codes de connexion"
   },
   "famille": {
     "titre_connexion": "Espace famille",
@@ -2905,10 +2917,28 @@
     "exemple_avis": "Exemple : « Awa : 1 absence ; Moussa : 1 retard » — « Awa : 2 mois impayés ». Le détail est dans l’espace famille.",
     "envoyer_absences": "Envoyer les absences du jour maintenant",
     "envoyer_rappel": "Envoyer le rappel de paiement maintenant",
-    "envoi_unique": "Un envoi déjà parti aujourd’hui (absences) ou ce mois-ci (rappel) ne repart pas. Enregistrez d’abord vos réglages.",
+    "envoi_unique": "Un envoi déjà parti aujourd’hui (absences), cette semaine (notes) ou ce mois-ci (rappel) ne repart pas. Enregistrez d’abord vos réglages.",
     "confirm_rappel_titre": "Envoyer le rappel de paiement ?",
     "confirm_absences_titre": "Envoyer les absences du jour ?",
     "confirm_msg": "Les familles concernées recevront le message sur WhatsApp maintenant. L’envoi automatique ne repartira pas pour la même période.",
-    "envoyer": "Envoyer"
+    "envoyer": "Envoyer",
+    "notes_titre": "Notes et bulletins",
+    "notes": "Récapitulatif des notes de la semaine",
+    "notes_aide": "Les notes saisies ou corrigées depuis le dernier récapitulatif (7 jours au plus), chacune sur son barème.",
+    "notes_jour": "Chaque",
+    "notes_heure": "à",
+    "jours": {
+      "0": "dimanche",
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi"
+    },
+    "bulletin": "Bulletin disponible",
+    "bulletin_aide": "Envoyé quand vous cliquez « Prévenir les familles » sur l’écran des bulletins (par classe et par période).",
+    "envoyer_notes": "Envoyer les notes de la semaine maintenant",
+    "confirm_notes_titre": "Envoyer les notes de la semaine ?"
   }
 }
