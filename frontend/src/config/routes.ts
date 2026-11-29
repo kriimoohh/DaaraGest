@@ -62,6 +62,7 @@ export const APP_ROUTES: AppRoute[] = [
   { path: '/audit',                       key: 'audit',              roles: ['admin', 'gestionnaire'],          inNav: true },
   { path: '/annonces',                    key: 'annonces',           roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'], inNav: true },
   { path: '/carnet',                      key: 'carnet',             roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'], inNav: true },
+  { path: '/rendez-vous',                 key: 'rendez_vous',        roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur'], inNav: true },
   { path: '/liens-portail',               key: 'liens_portail',      roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'], inNav: true },
   { path: '/parametres',                  key: 'parametres',         roles: ['admin'],                       inNav: true },
   // Console de plateforme : accès par le drapeau super-admin (pas un rôle) — hors palette de commandes ;

@@ -5,7 +5,8 @@ import { appelFamille, NonConnecteError } from './api';
 interface Cours { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null }
 interface Devoir { id: string; matiere: string; matiere_ar: string | null; type: string; consigne: string }
 interface Evenement { id: string; titre: string; type: string; description: string | null; date_debut: string; date_fin: string }
-interface Jour { date: string; jour: string; cours_annules: boolean; cours: Cours[]; devoirs: Devoir[]; evenements: Evenement[] }
+interface RdvAgenda { id: string; heure: string; lieu: string | null; motif: string; convocation: boolean }
+interface Jour { date: string; jour: string; cours_annules: boolean; cours: Cours[]; devoirs: Devoir[]; evenements: Evenement[]; rendez_vous?: RdvAgenda[] }
 export interface Agenda { debut: string; fin: string; precedente: string; suivante: string; jours: Jour[] }
 
 const COULEUR_EVENEMENT: Record<string, string> = {
@@ -13,7 +14,7 @@ const COULEUR_EVENEMENT: Record<string, string> = {
 };
 
 // Agenda de la semaine d'un enfant : cours (emploi du temps de ses classes), devoirs à rendre,
-// événements de l'école. Jours sans rien (dimanche…) masqués.
+// événements de l'école, rendez-vous confirmés pour ce numéro. Jours sans rien (dimanche…) masqués.
 export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDeconnecte: () => void }) {
   const { t, i18n } = useTranslation();
   const ar = i18n.language.startsWith('ar');
@@ -39,7 +40,7 @@ export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDe
   };
   const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const matiere = (x: { matiere: string; matiere_ar: string | null }) => (ar && x.matiere_ar) || x.matiere;
-  const jours = agenda.jours.filter(j => j.cours.length || j.devoirs.length || j.evenements.length || j.date === aujourdhui);
+  const jours = agenda.jours.filter(j => j.cours.length || j.devoirs.length || j.evenements.length || j.rendez_vous?.length || j.date === aujourdhui);
   const contientAujourdhui = agenda.debut <= aujourdhui && aujourdhui <= agenda.fin;
 
   return (
@@ -71,6 +72,16 @@ export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDe
             {j.date === aujourdhui && <span className="badge badge-accent">{t('famille.agenda_aujourdhui', 'Aujourd’hui')}</span>}
           </h3>
 
+          {j.rendez_vous?.map(r => (
+            <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, marginBottom: 6, padding: '6px 8px', borderRadius: 'var(--r-md)', background: 'var(--terra-soft)' }}>
+              <span dir="ltr" style={{ fontWeight: 600, flexShrink: 0 }}>{r.heure}</span>
+              <div>
+                <strong>{r.convocation ? t('rdv_famille.convocation', 'Convocation') : t('rdv_famille.rendez_vous', 'Rendez-vous')}</strong>
+                {r.lieu && <span style={{ color: 'var(--ink-3)' }}> · {r.lieu}</span>}
+                <div style={{ color: 'var(--ink-3)' }}>{r.motif}</div>
+              </div>
+            </div>
+          ))}
           {j.evenements.map(e => (
             <div key={e.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, marginBottom: 6 }}>
               <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, marginTop: 5, flexShrink: 0, background: COULEUR_EVENEMENT[e.type] ?? 'var(--ink-3)' }} />

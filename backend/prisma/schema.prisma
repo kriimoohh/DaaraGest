@@ -85,6 +85,8 @@ model Etablissement {
   reponses_sondages      ReponseSondage[]
   conversations_famille  ConversationFamille[]
   messages_famille       MessageFamille[]
+  rendez_vous            RendezVous[]
+  reponses_rendez_vous   ReponseRendezVous[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -617,6 +619,7 @@ model Eleve {
   justifications_absence JustificationAbsence[]
   mots_carnet            MotCarnet[]
   conversations_famille  ConversationFamille[]
+  rendez_vous            RendezVous[]
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1708,4 +1711,53 @@ model MessageFamille {
   conversation  ConversationFamille @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
 
   @@index([conversation_id, created_at])
+}
+
+// ─── Rendez-vous et convocations (lot C3) ───────────────────────────────────
+// Un parent DEMANDE un rendez-vous (l'école confirme en fixant l'heure, ou refuse) ; l'école peut
+// aussi CONVOQUER un ou plusieurs parents d'un élève. Conception :
+// docs/superpowers/specs/2026-11-29-espace-famille-lot-c-communication-design.md
+model RendezVous {
+  id               String    @id @default(uuid())
+  etablissement_id String
+  eleve_id         String
+  telephones       String[] // numéros (E.164) des parents concernés
+  origine          String // famille | ecole
+  interlocuteur    String // vie_scolaire | direction | professeur
+  professeur_id    String? // Utilisateur.id quand interlocuteur = professeur
+  motif            String
+  disponibilites   String? // texte libre du parent (demande)
+  statut           String    @default("demande") // demande | confirme | refuse | annule | honore
+  date_heure       DateTime?
+  lieu             String?
+  reponse_ecole    String? // message de l'école (confirmation, refus, annulation)
+  annule_par       String? // famille | ecole
+  cree_par         String? // Utilisateur.id (convocation)
+  traite_par       String? // Utilisateur.id (confirmation, refus, annulation, honoré)
+  traite_le        DateTime?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  etablissement Etablissement       @relation(fields: [etablissement_id], references: [id])
+  eleve         Eleve               @relation(fields: [eleve_id], references: [id])
+  reponses      ReponseRendezVous[]
+
+  @@index([etablissement_id, statut, date_heure])
+  @@index([eleve_id])
+}
+
+// Réponse d'un parent convoqué : présent ou empêché (modifiable jusqu'au rendez-vous).
+model ReponseRendezVous {
+  id               String   @id @default(uuid())
+  etablissement_id String
+  rendez_vous_id   String
+  telephone        String
+  presence         String // confirmee | empechee
+  message          String?
+  repondu_le       DateTime @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  rendez_vous   RendezVous    @relation(fields: [rendez_vous_id], references: [id], onDelete: Cascade)
+
+  @@unique([rendez_vous_id, telephone])
 }

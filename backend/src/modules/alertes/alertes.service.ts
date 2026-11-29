@@ -45,6 +45,7 @@ export function categoriesOuvertes(r: ReglagesAlertes): Record<Categorie, boolea
     carnet: true,
     annonces: true,
     messages: true,
+    rendez_vous: true,
   };
 }
 

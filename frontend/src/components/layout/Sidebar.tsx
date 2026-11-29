@@ -48,6 +48,7 @@ const NAV_SECTIONS = [
       { key: 'messagerie',  path: '/messagerie',  roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur', 'agent de scolarité', 'pointeur'] },
       { key: 'annonces',    path: '/annonces',    roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
       { key: 'carnet',      path: '/carnet',      roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'] },
+      { key: 'rendez_vous', path: '/rendez-vous', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur'] },
     ],
   },
   {
@@ -88,6 +89,7 @@ const NAV_SECTIONS_PLATEFORME = [
 
 const NAV_ICONS: Record<string, string> = {
   annonces:         'M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z',
+  rendez_vous:      'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
   carnet:           'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
   accueil:          'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
   dashboard:        'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',

@@ -8,6 +8,7 @@ import { activerAppliFamille, useInstallationFamille, etatNotifications, activer
 import { AgendaFamille } from './AgendaFamille';
 import { CarnetFamille } from './CarnetFamille';
 import { MessagesFamille } from './MessagesFamille';
+import { RendezVousFamille, convocationsSansReponse } from './RendezVousFamille';
 import { AnnoncesFamille } from './AnnoncesFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
@@ -162,15 +163,18 @@ export function FamilleEspacePage() {
   const justif = useJustificationsFamille(enfantId, versConnexion);
   const [carnetNonLus, setCarnetNonLus] = useState(0);
   const [messagesNonLus, setMessagesNonLus] = useState(0);
-  // Compteurs des onglets Carnet et Messages dès le choix de l'enfant (les onglets ne sont chargés
+  const [rdvAFaire, setRdvAFaire] = useState(0);
+  // Compteurs des onglets Carnet, Messages et Rendez-vous dès le choix de l'enfant (les onglets ne sont chargés
   // qu'à l'ouverture). Un échec laisse simplement le compteur à zéro : l'onglet affiche l'erreur.
   useEffect(() => {
-    setCarnetNonLus(0); setMessagesNonLus(0);
+    setCarnetNonLus(0); setMessagesNonLus(0); setRdvAFaire(0);
     if (!enfantId) return;
     appelFamille<{ non_lu: boolean; a_signer: boolean }[]>(`/enfants/${enfantId}/carnet`)
       .then(m => setCarnetNonLus(m.filter(x => x.non_lu || x.a_signer).length)).catch(() => undefined);
     appelFamille<{ conversations: { non_lu: boolean }[] }>(`/enfants/${enfantId}/messages`)
       .then(r => setMessagesNonLus(r.conversations.filter(c => c.non_lu).length)).catch(() => undefined);
+    appelFamille<{ rendez_vous: Parameters<typeof convocationsSansReponse>[0] }>(`/enfants/${enfantId}/rendez-vous`)
+      .then(r => setRdvAFaire(convocationsSansReponse(r.rendez_vous))).catch(() => undefined);
   }, [enfantId]);
 
   const enfant = profil?.enfants.find(e => e.id === enfantId);
@@ -227,7 +231,7 @@ export function FamilleEspacePage() {
               </div>
             )}
             <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>{t('famille.alertes_aide_push', 'Choisissez ce que vous voulez recevoir, pour ce numéro :')}</p>
-            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages'] as CategorieAlerte[]).map(c => {
+            {(['absences', 'notes', 'paiements', 'bulletins', 'carnet', 'annonces', 'messages', 'rendez_vous'] as CategorieAlerte[]).map(c => {
               const ouverte = alertes.ecole[c];
               return (
                 <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid var(--rule)', fontSize: 14, color: ouverte ? 'var(--ink)' : 'var(--ink-4)' }}>
@@ -275,7 +279,8 @@ export function FamilleEspacePage() {
         {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />}
           absences={{ enTete: justif.enTete, action: justif.actionAbsence }}
           carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus}
-          messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus} />}
+          messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus}
+          rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire} />}
         {justif.modale}
       </div>
     </div>
