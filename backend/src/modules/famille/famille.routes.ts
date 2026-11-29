@@ -12,6 +12,7 @@ import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonF
 import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '../alertes/alertes.service';
 import { genererPdfRecu } from '../finances/finances.service';
 import { agendaEleve } from './agenda';
+import { graphiquesEleve } from './graphiques';
 import { creerDemande, demandesDeLEleve } from '../justifications/justifications.service';
 import { JustificationError, MOTIFS } from '../justifications/regles';
 import { configPushDepuisEnv, enregistrerAbonnement, nombreAppareilsAbonnes, supprimerAbonnement } from '../notifications-famille/push';
@@ -188,6 +189,13 @@ export async function familleRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: 'Préférences invalides' });
     const j = f(request);
     return enregistrerPreferences(j.etab, j.tel, p.data);
+  });
+
+  // Graphiques de notes (lot D2) : l'enfant comparé à sa classe, statistiques de classe seulement.
+  fastify.get('/enfants/:eleve_id/graphiques', { ...connecte, config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    return graphiquesEleve(f(request).etab, eleve_id);
   });
 
   // Agenda de la semaine (?semaine=AAAA-MM-JJ, n'importe quel jour de la semaine voulue).

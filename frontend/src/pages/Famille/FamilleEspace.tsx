@@ -9,6 +9,7 @@ import { AgendaFamille } from './AgendaFamille';
 import { CarnetFamille } from './CarnetFamille';
 import { MessagesFamille } from './MessagesFamille';
 import { RendezVousFamille, convocationsSansReponse } from './RendezVousFamille';
+import { GraphiquesFamille } from './GraphiquesFamille';
 import { AnnoncesFamille } from './AnnoncesFamille';
 import { useJustificationsFamille } from './JustificationsFamille';
 
@@ -280,7 +281,8 @@ export function FamilleEspacePage() {
           absences={{ enTete: justif.enTete, action: justif.actionAbsence }}
           carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus}
           messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus}
-          rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire} />}
+          rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire}
+          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={donnees.periode_labels} />} />}
         {justif.modale}
       </div>
     </div>
