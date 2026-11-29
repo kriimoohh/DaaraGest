@@ -6,6 +6,11 @@ import { masquerTelephone } from '../../utils/telephone';
 // Notifications de l'appli (Web Push) envoyées aux familles : gratuites, elles remplacent WhatsApp.
 // Sans clés VAPID (local, CI, ou tant que la prod n'en a pas), mode « journal » : tout est tracé,
 // rien n'est envoyé. Conception : docs/superpowers/specs/2026-11-29-espace-famille-notifications-design.md
+//
+// ⚠ Les clés VAPID de la PRODUCTION (Coolify, posées le 2026-11-29) ne doivent JAMAIS changer :
+// chaque abonnement d'un téléphone est lié à la clé publique. Une nouvelle paire rend tous les
+// abonnements existants inutilisables (les parents ne reçoivent plus rien tant qu'ils n'ont pas
+// réactivé les notifications). Voir docs/EXPLOITATION.md.
 
 export interface ContenuNotification { type: string; titre: string; corps: string; url?: string }
 
