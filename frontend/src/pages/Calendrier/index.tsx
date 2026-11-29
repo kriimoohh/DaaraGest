@@ -21,6 +21,7 @@ interface Evenement {
   date_fin: string;
   type: string;
   couleur: string;
+  visible_familles?: boolean;
   createur: { nom_fr: string; prenom_fr: string };
 }
 
@@ -99,6 +100,7 @@ function EventForm({
     date_fin: string;
     type: string;
     couleur: string;
+    visible_familles: boolean;
   };
   setForm: Dispatch<SetStateAction<typeof form>>;
   onSubmit: () => void;
@@ -146,7 +148,7 @@ function EventForm({
           value={form.type}
           onChange={e => {
             const t = e.target.value;
-            setForm(f => ({ ...f, type: t, couleur: TYPE_COLORS[t] ?? f.couleur }));
+            setForm(f => ({ ...f, type: t, couleur: TYPE_COLORS[t] ?? f.couleur, visible_familles: t !== 'reunion' }));
           }}
           options={Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label: t(label) }))}
           placeholder={t('calendrier.type_placeholder')}
@@ -188,6 +190,13 @@ function EventForm({
             placeholder={t('calendrier.description_placeholder')}
           />
         </div>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, color: 'var(--ink-2)' }}>
+          <input type="checkbox" checked={form.visible_familles} onChange={e => setForm(f => ({ ...f, visible_familles: e.target.checked }))} style={{ marginTop: 2 }} />
+          <span>
+            {t('calendrier.visible_familles', 'Visible par les familles')}
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-4)' }}>{t('calendrier.visible_familles_aide', 'Affiché dans l’agenda de l’espace famille. Décochez pour un événement interne (réunion du personnel…).')}</span>
+          </span>
+        </label>
       </div>
     </Modal>
   );
@@ -215,6 +224,7 @@ export function CalendrierPage() {
     date_fin: '',
     type: 'evenement',
     couleur: TYPE_COLORS.evenement,
+    visible_familles: true,
   };
   const [showAdd, setShowAdd] = useState(false);
   const [editEvt, setEditEvt] = useState<Evenement | null>(null);
@@ -265,6 +275,7 @@ export function CalendrierPage() {
         date_fin: addForm.date_fin,
         type: addForm.type,
         couleur: addForm.couleur,
+        visible_familles: addForm.visible_familles,
       });
       toast.success(t('calendrier.evenement_ajoute'));
       setShowAdd(false);
@@ -290,6 +301,7 @@ export function CalendrierPage() {
         date_fin: editForm.date_fin,
         type: editForm.type,
         couleur: editForm.couleur,
+        visible_familles: editForm.visible_familles,
       });
       toast.success(t('calendrier.evenement_modifie'));
       setEditEvt(null);
@@ -318,6 +330,7 @@ export function CalendrierPage() {
       date_fin: ev.date_fin.split('T')[0],
       type: ev.type,
       couleur: ev.couleur,
+      visible_familles: ev.visible_familles ?? ev.type !== 'reunion',
     });
     setEditEvt(ev);
   };
@@ -565,6 +578,9 @@ export function CalendrierPage() {
                     <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: ev.couleur, flexShrink: 0 }} />
                       {ev.titre_fr}
+                      {ev.visible_familles === false && (
+                        <span title={t('calendrier.visible_familles_aide')} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 8, background: 'var(--paper-3)', color: 'var(--ink-3)' }}>{t('calendrier.interne', 'Interne')}</span>
+                      )}
                     </div>
                     {ev.description && (
                       <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>{ev.description}</div>

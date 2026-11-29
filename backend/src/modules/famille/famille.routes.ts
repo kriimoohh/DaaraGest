@@ -11,6 +11,7 @@ import {
 import { familleMiddleware, COOKIE_ACCES_FAMILLE, COOKIE_REFRESH_FAMILLE, JetonFamille } from './famille.middleware';
 import { enregistrerPreferences, preferencesFamille, preferencesSchema } from '../alertes/alertes.service';
 import { genererPdfRecu } from '../finances/finances.service';
+import { agendaEleve } from './agenda';
 
 // Espace famille, monté sous /api/v1/famille. Les cookies de session ne sont envoyés qu'à ces routes.
 const CHEMIN = '/api/v1/famille';
@@ -158,6 +159,16 @@ export async function familleRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: 'Préférences invalides' });
     const j = f(request);
     return enregistrerPreferences(j.etab, j.tel, p.data);
+  });
+
+  // Agenda de la semaine (?semaine=AAAA-MM-JJ, n'importe quel jour de la semaine voulue).
+  fastify.get('/enfants/:eleve_id/agenda', connecte, async (request, reply) => {
+    const { eleve_id } = request.params as { eleve_id: string };
+    if (!(await enfantAutorise(request, eleve_id))) return reply.status(404).send({ error: 'Élève introuvable' });
+    const { semaine } = request.query as { semaine?: string };
+    const reference = semaine && /^\d{4}-\d{2}-\d{2}$/.test(semaine) ? new Date(`${semaine}T00:00:00Z`) : new Date();
+    if (Number.isNaN(reference.getTime())) return reply.status(400).send({ error: 'Semaine invalide' });
+    return agendaEleve(f(request).etab, eleve_id, reference);
   });
 
   // Reçu PDF d'un paiement d'un enfant du numéro (404 si le paiement n'est pas à cet enfant).

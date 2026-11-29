@@ -27,6 +27,9 @@ export async function listerEvenements(
   });
 }
 
+// Une réunion peut être interne au personnel : pas affichée aux familles sauf choix explicite.
+export const visibleParDefaut = (type: string) => type !== 'reunion';
+
 export async function creerEvenement(etablissement_id: string, createur_id: string, data: EvenementInput) {
   const debut = new Date(data.date_debut);
   const fin = new Date(data.date_fin);
@@ -44,6 +47,7 @@ export async function creerEvenement(etablissement_id: string, createur_id: stri
       // Couleur par défaut : neutre indigo (var(--info)) si non précisée.
       // Le frontend mappe désormais le type vers les tokens daara.
       couleur: data.couleur ?? '#2D3A6E',
+      visible_familles: data.visible_familles ?? visibleParDefaut(data.type),
     },
     include: { createur: { select: { nom_fr: true, prenom_fr: true } } },
   });
@@ -58,6 +62,7 @@ export async function modifierEvenement(id: string, etablissement_id: string, da
   if (data.description !== undefined) updateData.description = data.description;
   if (data.type !== undefined) updateData.type = data.type;
   if (data.couleur !== undefined) updateData.couleur = data.couleur;
+  if (data.visible_familles !== undefined) updateData.visible_familles = data.visible_familles;
   if (data.date_debut !== undefined) updateData.date_debut = new Date(data.date_debut);
   if (data.date_fin !== undefined) updateData.date_fin = new Date(data.date_fin);
 

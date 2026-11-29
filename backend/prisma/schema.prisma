@@ -809,6 +809,9 @@ model EvenementCalendrier {
   date_fin         DateTime @db.Date
   type             String // 'vacances' | 'examen' | 'evenement' | 'fermeture' | 'reunion'
   couleur          String   @default("#3B82F6")
+  // Affiché dans l'agenda de l'espace famille. Une « réunion » peut être interne au personnel :
+  // masquée par défaut, l'école la rend visible si elle concerne les parents.
+  visible_familles Boolean  @default(true)
   createur_id      String
   created_at       DateTime @default(now())
   updated_at       DateTime @updatedAt
