@@ -1391,6 +1391,7 @@ model CodeConnexionFamille {
   tentatives       Int       @default(0)
   utilise_at       DateTime?
   cree_par         String? // Utilisateur.id quand le code est donné par le secrétariat
+  portee           String? // codes « fiche » : « ecole » ou « classe:<id> » (réimpression = même portée)
   created_at       DateTime  @default(now())
 
   etablissement Etablissement @relation(fields: [etablissement_id], references: [id])

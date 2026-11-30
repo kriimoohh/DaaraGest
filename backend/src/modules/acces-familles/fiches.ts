@@ -155,6 +155,11 @@ export class FichesError extends Error {
   constructor(message: string, public statusCode = 400) { super(message); }
 }
 
+const SELECT_FICHE = {
+  eleve: { select: { id: true, nom_fr: true, prenom_fr: true, parents: { select: { telephone_norm: true } } } },
+  classes: { select: { classe: { select: { nom_fr: true } } } },
+} as const;
+
 // Élèves inscrits cette année (une classe, ou toute l'école), regroupés en fiches par numéro.
 export async function preparerFiches(etablissement_id: string, classe_id?: string) {
   const [ecole, annee] = await Promise.all([
@@ -172,22 +177,43 @@ export async function preparerFiches(etablissement_id: string, classe_id?: strin
       annee_scolaire_id: annee.id, statut: 'actif', eleve: { etablissement_id, actif: true },
       ...(classe_id ? { classes: { some: { classe_id } } } : {}),
     },
-    select: {
-      eleve: { select: { id: true, nom_fr: true, prenom_fr: true, parents: { select: { telephone_norm: true } } } },
-      classes: { select: { classe: { select: { nom_fr: true } } } },
-    },
+    select: SELECT_FICHE,
     orderBy: [{ eleve: { nom_fr: 'asc' } }, { eleve: { prenom_fr: 'asc' } }],
   });
-  const eleves: EleveFiche[] = inscriptions.map(i => ({ ...i.eleve, classes: i.classes.map(c => c.classe.nom_fr) }));
-  return { ecole, ...grouperParNumero(eleves) };
+  const versFiche = (i: (typeof inscriptions)[number]): EleveFiche => ({ ...i.eleve, classes: i.classes.map(c => c.classe.nom_fr) });
+  const { fiches, sans_numero } = grouperParNumero(inscriptions.map(versFiche));
+  if (!classe_id || fiches.length === 0) return { ecole, fiches, sans_numero };
+
+  // Une classe : la fiche d'un parent cite aussi ses enfants inscrits dans d'autres classes
+  // (le code ouvre l'espace de TOUS ses enfants ; sans eux, la fiche paraissait incomplète).
+  const deja = new Set(inscriptions.map(i => i.eleve.id));
+  const autres = await prisma.inscription.findMany({
+    where: {
+      annee_scolaire_id: annee.id, statut: 'actif', eleve: { etablissement_id, actif: true, id: { notIn: [...deja] }, parents: { some: { telephone_norm: { in: fiches.map(f => f.telephone) } } } },
+    },
+    select: SELECT_FICHE,
+    orderBy: [{ eleve: { nom_fr: 'asc' } }, { eleve: { prenom_fr: 'asc' } }],
+  });
+  return { ecole, fiches: ajouterFratrie(fiches, autres.map(versFiche)), sans_numero };
+}
+
+// Ajoute à chaque fiche les enfants d'autres classes qui ont ce numéro, APRÈS ceux de la classe
+// imprimée (l'ordre de distribution, par classe du premier enfant, reste celui de la classe).
+export function ajouterFratrie(fiches: FicheFamille[], autres: EleveFiche[]): FicheFamille[] {
+  return fiches.map(f => ({
+    ...f,
+    enfants: [...f.enfants, ...autres
+      .filter(e => e.parents.some(p => p.telephone_norm === f.telephone))
+      .map(e => ({ prenom_fr: e.prenom_fr, nom_fr: e.nom_fr, classe: e.classes[0] ?? '' }))],
+  }));
 }
 
 export async function genererFichesPdf(etablissement_id: string, classe_id: string | undefined, acteur: string, origine?: string): Promise<{ pdf: Buffer; nb_fiches: number; nb_sans_numero: number }> {
   const { ecole, fiches, sans_numero } = await preparerFiches(etablissement_id, classe_id);
   if (fiches.length === 0 && sans_numero.length === 0) throw new FichesError('Aucun élève inscrit dans cette sélection');
   const base = adresseInterface(origine);
-  // Un code personnel (30 jours, usage unique) par numéro ; réimprimer annule les précédents.
-  const codes = await creerCodesFiches(etablissement_id, fiches.map(f => f.telephone), acteur);
+  // Un code personnel (30 jours, usage unique) par numéro ; réimprimer la même sélection annule les précédents.
+  const codes = await creerCodesFiches(etablissement_id, fiches.map(f => f.telephone), acteur, classe_id ? `classe:${classe_id}` : 'ecole');
   const valable_jusquau = new Date(Date.now() + CODE_FICHE_DUREE_MS);
   const avecQr = await Promise.all(fiches.map(async f => {
     const code = codes.get(f.telephone);

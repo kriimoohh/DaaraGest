@@ -86,19 +86,26 @@ export async function enfantsDuNumero(etablissement_id: string, telephone: strin
 export const CODE_FICHE_DUREE_MS = 30 * 24 * 60 * 60 * 1000;
 
 // Un code personnel par numéro, valable 30 jours et utilisable une fois : le QR de la fiche ouvre la
-// connexion déjà remplie. Réimprimer annule les codes « fiche » encore inutilisés de ces numéros.
-export async function creerCodesFiches(etablissement_id: string, telephones: string[], cree_par: string): Promise<Map<string, string>> {
+// connexion déjà remplie. Réimprimer annule les codes « fiche » encore inutilisés de ces numéros,
+// MAIS seulement ceux de la même portée : imprimer le CE2 ne doit pas annuler la fiche déjà remise
+// au même parent avec le CM1 de son autre enfant. Imprimer toute l'école annule toutes ses fiches.
+export type PorteeFiche = 'ecole' | `classe:${string}`;
+
+export async function creerCodesFiches(etablissement_id: string, telephones: string[], cree_par: string, portee: PorteeFiche = 'ecole'): Promise<Map<string, string>> {
   const codes = new Map<string, string>();
   if (telephones.length === 0) return codes;
   const expires_at = new Date(Date.now() + CODE_FICHE_DUREE_MS);
   await prisma.codeConnexionFamille.updateMany({
-    where: { etablissement_id, telephone: { in: telephones }, origine: 'fiche', utilise_at: null, expires_at: { gt: new Date() } },
+    where: {
+      etablissement_id, telephone: { in: telephones }, origine: 'fiche', utilise_at: null, expires_at: { gt: new Date() },
+      ...(portee === 'ecole' ? {} : { portee }),
+    },
     data: { expires_at: new Date() },
   });
   const lignes = telephones.map(telephone => {
     const code = genererCode();
     codes.set(telephone, code);
-    return { etablissement_id, telephone, origine: 'fiche', code_hash: hacherCode(code, etablissement_id, telephone), expires_at, cree_par };
+    return { etablissement_id, telephone, origine: 'fiche', portee, code_hash: hacherCode(code, etablissement_id, telephone), expires_at, cree_par };
   });
   await prisma.codeConnexionFamille.createMany({ data: lignes });
   return codes;

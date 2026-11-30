@@ -144,10 +144,13 @@ describe('fiches de connexion', () => {
     expect(r.fiches.flatMap(f => f.enfants.map(e => e.prenom_fr))).not.toContain('Autre');
   });
 
-  it('une classe : seulement ses élèves', async () => {
+  it('une classe : ses élèves, et sur chaque fiche les frères et sœurs des autres classes (après)', async () => {
     const r = await preparerFiches(A, ce2);
-    expect(r.fiches.map(f => [f.telephone, f.enfants.map(e => e.prenom_fr)])).toEqual([['+221771112233', ['Moussa']]]);
+    // Moussa (CE2) partage le 771 avec Awa (CM1) ; le 781 (autre parent d'Awa seulement) n'a pas de fiche.
+    expect(r.fiches.map(f => [f.telephone, f.enfants.map(e => `${e.prenom_fr} ${e.classe}`)])).toEqual([['+221771112233', ['Moussa CE2', 'Awa CM1']]]);
     expect(r.sans_numero).toHaveLength(0);
+    // L'élève d'une autre école au même numéro n'apparaît jamais.
+    expect(r.fiches.flatMap(f => f.enfants.map(e => e.prenom_fr))).not.toContain('Autre');
   });
 
   it('classe d\'une autre école → 404 ; professeur → 403', async () => {
@@ -179,6 +182,20 @@ describe('code personnel des fiches QR', () => {
     const nouveau = (await creerCodesFiches(A, ['+221771112233'], staffId)).get('+221771112233')!;
     expect((await verifier(ancien)).statusCode).toBe(401);
     expect((await verifier(nouveau)).statusCode).toBe(200);
+  });
+
+  it('imprimer une AUTRE classe n\'annule pas la fiche déjà remise ; la même classe ou toute l\'école, si', async () => {
+    const code = async (portee?: 'ecole' | `classe:${string}`) => (await creerCodesFiches(A, ['+221771112233'], staffId, portee)).get('+221771112233')!;
+    const ficheCm1 = await code(`classe:${cm1}`);
+    const ficheCe2 = await code(`classe:${ce2}`);           // la mère d'Awa (CM1) et de Moussa (CE2)
+    expect((await verifier(ficheCm1)).statusCode).toBe(200); // toujours valable
+
+    const ficheCe2bis = await code(`classe:${ce2}`);        // réimpression du CE2 : l'ancienne fiche CE2 tombe
+    expect((await verifier(ficheCe2)).statusCode).toBe(401);
+    const ficheCm1bis = await code(`classe:${cm1}`);
+    await code('ecole');                                     // toute l'école : toutes les fiches précédentes tombent
+    expect((await verifier(ficheCe2bis)).statusCode).toBe(401);
+    expect((await verifier(ficheCm1bis)).statusCode).toBe(401);
   });
 
   it('mauvais codes : 5 essais au plus, au total, pour un numéro qui a plusieurs codes valides', async () => {

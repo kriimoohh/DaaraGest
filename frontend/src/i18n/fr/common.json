@@ -2806,7 +2806,7 @@
     "desactiver": "Désactiver",
     "fiches_bouton": "Imprimer les fiches de connexion",
     "fiches_titre": "Fiches de connexion à imprimer",
-    "fiches_aide": "Une fiche par numéro de parent (frères et sœurs regroupés), avec un code personnel valable 30 jours et un QR code qui connecte directement à l’espace famille. Réimprimer annule les codes des fiches précédentes encore inutilisés. Deux fiches par page A4, à découper ; les élèves sans numéro utilisable sont listés à la fin.",
+    "fiches_aide": "Une fiche par numéro de parent, qui cite tous ses enfants inscrits (même dans d’autres classes), avec un code personnel valable 30 jours et un QR code qui connecte directement à l’espace famille. Réimprimer la même classe (ou toute l’école) annule les codes encore inutilisés des fiches précédentes ; imprimer une autre classe ne les annule pas. Deux fiches par page A4, à découper ; les élèves sans numéro utilisable sont listés à la fin.",
     "fiches_classe": "Classe",
     "fiches_toute_ecole": "Toute l’école",
     "fiches_bilan": "{{n}} fiche(s) générée(s).",
