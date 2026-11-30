@@ -54,6 +54,8 @@ import { messagerieFamillesRoutes } from './modules/messagerie-familles/messager
 import { rendezVousRoutes } from './modules/rendez-vous/rendez-vous.routes';
 import { changementsCoursRoutes } from './modules/changements-cours/changements-cours.routes';
 import { rendusDevoirsRoutes } from './modules/rendus-devoirs/rendus-devoirs.routes';
+import { accesElevesRoutes } from './modules/espace-eleve/acces-eleves.routes';
+import { espaceEleveRoutes } from './modules/espace-eleve/eleve.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { familleRoutes } from './modules/famille/famille.routes';
 
@@ -241,6 +243,8 @@ async function build() {
       await api.register(rendezVousRoutes, { prefix: '/rendez-vous' });
       await api.register(changementsCoursRoutes, { prefix: '/changements-cours' });
       await api.register(rendusDevoirsRoutes, { prefix: '/rendus-devoirs' });
+      await api.register(accesElevesRoutes, { prefix: '/acces-eleves' });
+      await api.register(espaceEleveRoutes, { prefix: '/eleve' });
       await api.register(familleRoutes,     { prefix: '/famille' });
     },
     { prefix: '/api/v1' }

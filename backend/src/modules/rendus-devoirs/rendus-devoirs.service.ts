@@ -160,7 +160,7 @@ export async function rendusDuDevoir(etablissement_id: string, acteur: Acteur, d
   const rendus = await prisma.renduDevoir.findMany({
     where: { devoir_id },
     select: {
-      id: true, commentaire_famille: true, commentaire_prof: true, commente_le: true, commente_par: true, updated_at: true,
+      id: true, telephone: true, commentaire_famille: true, commentaire_prof: true, commente_le: true, commente_par: true, updated_at: true,
       eleve: { select: { id: true, prenom_fr: true, nom_fr: true, matricule: true } },
       photos: { select: { ordre: true }, orderBy: { ordre: 'asc' } },
     },
@@ -171,6 +171,8 @@ export async function rendusDuDevoir(etablissement_id: string, acteur: Acteur, d
     rendus: rendus.map(r => ({
       id: r.id, eleve: r.eleve, commentaire_famille: r.commentaire_famille, commentaire_prof: r.commentaire_prof, commente_le: r.commente_le,
       depose_le: r.updated_at, photos: r.photos.map(p => p.ordre),
+      // L'espace élève (lot F) dépose avec la valeur « eleve » à la place d'un numéro.
+      depose_par: r.telephone === 'eleve' ? 'eleve' : 'famille',
     })),
   };
 }

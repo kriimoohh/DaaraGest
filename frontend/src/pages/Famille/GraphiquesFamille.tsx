@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { appelFamille, NonConnecteError } from './api';
+import { clientFamille, NonConnecteError, type ClientEspace } from './api';
 import { Segmented } from '../../components/ui/Segmented';
 
 interface Stats { moyenne: number; min: number; max: number; n: number }
@@ -17,7 +17,8 @@ const fmt = (v: number) => (Math.round(v * 100) / 100).toLocaleString('fr-FR', {
 // Graphiques de notes (espace famille, lot D2) : l'enfant comparé à sa classe — moyenne générale
 // par période, notes par matière, évolution d'une matière. Statistiques de classe seulement
 // (rien sous 3 notes). SVG simple, couleurs de série validées pour le daltonisme.
-export function GraphiquesFamille({ eleveId, onDeconnecte, periodeLabels }: { eleveId: string; onDeconnecte: () => void; periodeLabels?: string[] }) {
+export function GraphiquesFamille({ eleveId, onDeconnecte, periodeLabels, client }: { eleveId: string; onDeconnecte: () => void; periodeLabels?: string[]; client?: ClientEspace }) {
+  const api = client ?? clientFamille(eleveId);
   const { t, i18n } = useTranslation();
   const ar = i18n.language.startsWith('ar');
   const [g, setG] = useState<Graphiques | null>(null);
@@ -29,7 +30,7 @@ export function GraphiquesFamille({ eleveId, onDeconnecte, periodeLabels }: { el
 
   useEffect(() => {
     setG(null); setErreur(null);
-    appelFamille<Graphiques>(`/enfants/${eleveId}/graphiques`).then(r => {
+    api.appel<Graphiques>(`${api.prefixe}/graphiques`).then(r => {
       setG(r);
       const f = r.filieres[0];
       setCode(f?.code ?? '');

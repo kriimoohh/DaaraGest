@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '../../components/ui/Modal';
-import { appelFamille, fichierFamille, NonConnecteError } from './api';
+import { clientFamille, NonConnecteError, type ClientEspace } from './api';
 import { compresserPhoto } from './JustificationsFamille';
 import type { PortailData } from '../PortailParent';
 
@@ -20,7 +20,8 @@ const ouvert = (d: Devoir) => {
   return d.donne_le.slice(0, 10) <= auj && auj <= limite;
 };
 
-export function useRendusFamille(eleveId: string | null, onDeconnecte: () => void) {
+export function useRendusFamille(eleveId: string | null, onDeconnecte: () => void, client?: ClientEspace) {
+  const api = client ?? clientFamille(eleveId);
   const { t } = useTranslation();
   const [rendus, setRendus] = useState<Rendu[]>([]);
   const [devoir, setDevoir] = useState<Devoir | null>(null);
@@ -33,7 +34,7 @@ export function useRendusFamille(eleveId: string | null, onDeconnecte: () => voi
   const gerer = (e: unknown) => { if (e instanceof NonConnecteError) onDeconnecte(); else setErreur((e as Error).message); };
   const charger = useCallback(() => {
     if (!eleveId) return;
-    appelFamille<Rendu[]>(`/enfants/${eleveId}/rendus`).then(setRendus).catch(e => { if (e instanceof NonConnecteError) onDeconnecte(); });
+    api.appel<Rendu[]>(`${api.prefixe}/rendus`).then(setRendus).catch(e => { if (e instanceof NonConnecteError) onDeconnecte(); });
   }, [eleveId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setRendus([]); charger(); }, [charger]);
 
@@ -47,7 +48,7 @@ export function useRendusFamille(eleveId: string | null, onDeconnecte: () => voi
     setApercus([]);
     if (r && eleveId) {
       try {
-        const blobs = await Promise.all(Array.from({ length: r.photos }, (_, i) => fichierFamille(`/enfants/${eleveId}/devoirs/${d.id}/rendu/photos/${i}`)));
+        const blobs = await Promise.all(Array.from({ length: r.photos }, (_, i) => api.fichier(`${api.prefixe}/devoirs/${d.id}/rendu/photos/${i}`)));
         setApercus(blobs.map(b => URL.createObjectURL(b)));
       } catch (e) { gerer(e); }
     }
@@ -67,14 +68,14 @@ export function useRendusFamille(eleveId: string | null, onDeconnecte: () => voi
     if (!devoir || !eleveId) return;
     setEnvoi(true); setErreur(null);
     try {
-      await appelFamille(`/enfants/${eleveId}/devoirs/${devoir.id}/rendu`, { method: 'PUT', body: JSON.stringify({ photos, commentaire: commentaire || undefined }) });
+      await api.appel(`${api.prefixe}/devoirs/${devoir.id}/rendu`, { method: 'PUT', body: JSON.stringify({ photos, commentaire: commentaire || undefined }) });
       fermer(); charger();
     } catch (e) { gerer(e); } finally { setEnvoi(false); }
   }
 
   async function retirer() {
     if (!devoir || !eleveId || !window.confirm(t('rendus.confirmer_retrait', 'Retirer ce devoir rendu ?'))) return;
-    try { await appelFamille(`/enfants/${eleveId}/devoirs/${devoir.id}/rendu`, { method: 'DELETE' }); fermer(); charger(); } catch (e) { gerer(e); }
+    try { await api.appel(`${api.prefixe}/devoirs/${devoir.id}/rendu`, { method: 'DELETE' }); fermer(); charger(); } catch (e) { gerer(e); }
   }
 
   // Sous chaque devoir de l'onglet Devoirs.

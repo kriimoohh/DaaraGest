@@ -2200,7 +2200,8 @@
       "FAMILLE_CODE": "Family code given",
       "FAMILLE_ACCES": "Family access changed",
       "FAMILLE_REGLAGES": "Family space settings",
-      "JUSTIFICATION_ABSENCE": "Absence justification processed"
+      "JUSTIFICATION_ABSENCE": "Absence justification processed",
+      "ESPACE_ELEVE": "Student space"
     },
     "entites": {
       "Eleve": "Student",
@@ -2221,7 +2222,8 @@
       "CahierVisa": "Class log (sign-off)",
       "Etablissement": "School",
       "CompteFamille": "Family access",
-      "JustificationAbsence": "Absence justification"
+      "JustificationAbsence": "Absence justification",
+      "CompteEleve": "Student account"
     },
     "phrases": {
       "defaut": "performed an action: {{action}} — {{entite}}",
@@ -2284,7 +2286,12 @@
       "FAMILLE_REGLAGES.bulletins_annonces": "notified families of {{classe}} that report cards are available ({{count}} messages)",
       "JUSTIFICATION_ABSENCE.acceptee": "accepted the absence justification of {{nom}}",
       "JUSTIFICATION_ABSENCE.refusee": "refused the absence justification of {{nom}}",
-      "FAMILLE_CODE.fiches": "printed {{count}} sign-in sheets with a personal code"
+      "FAMILLE_CODE.fiches": "printed {{count}} sign-in sheets with a personal code",
+      "ESPACE_ELEVE.niveaux": "changed the levels open to the student space ({{count}} open)",
+      "ESPACE_ELEVE.fiches": "printed {{count}} student login sheet(s) for class {{classe}}",
+      "ESPACE_ELEVE.reinitialise": "reset the student password of {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.desactive": "closed the student space of {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.reactive": "reopened the student space of {{nom}} ({{matricule}})"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",
@@ -3229,6 +3236,51 @@
     "mettre_a_jour": "Update",
     "commenter": "Comment",
     "commentaire_envoye": "Comment sent to the family.",
-    "photo": "Homework photo"
+    "photo": "Homework photo",
+    "par_eleve": "by the pupil",
+    "par_famille": "by the family",
+    "mot_eleve": "Pupil’s note:"
+  },
+  "espace_eleve": {
+    "onglet": "Student space",
+    "niveaux_titre": "Levels open to the student space",
+    "niveaux_aide": "Pupils of these levels can sign in with their ID and a password from the school. Parents cannot turn this off.",
+    "aucun_niveau": "No levels defined. Create them in Settings.",
+    "classe": "Class",
+    "imprimer_nouveaux": "Print sheets ({{n}} without account)",
+    "imprimer_tous": "Reprint the whole class",
+    "confirmer_tous": "All passwords in the class will change and connected pupils will be signed out. Continue?",
+    "fiches_ok": "{{n}} sheet(s) ready to print.",
+    "confirmer_reinit": "New password for {{nom}}? Their devices will be signed out.",
+    "classe_fermee": "This class’s level is not open to the student space.",
+    "eleve": "Pupil",
+    "matricule": "ID",
+    "etat": "Status",
+    "derniere": "Last sign-in",
+    "etat_non_eligible": "Level closed",
+    "etat_aucun": "No account",
+    "etat_a_activer": "Sheet given",
+    "etat_actif": "Active",
+    "etat_desactive": "Closed",
+    "creer": "Create and print",
+    "reinitialiser": "New password",
+    "desactiver": "Close",
+    "reactiver": "Reopen"
+  },
+  "eleve_espace": {
+    "titre_connexion": "Student space",
+    "sous_titre_connexion": "Your timetable, homework and marks.",
+    "err_champs": "Choose your school, then enter your ID and password.",
+    "matricule": "Student ID",
+    "mot_de_passe": "Password",
+    "mdp_aide": "It is on the sheet from the school. Forgot it? Ask the school for a new one.",
+    "mdp_court": "Choose at least 8 characters.",
+    "mdp_differents": "The two passwords do not match.",
+    "choisir_mdp": "Choose your password",
+    "choisir_mdp_aide": "Replace the sheet password with your own. Keep it to yourself.",
+    "mdp_fiche": "Password on the sheet",
+    "mdp_nouveau": "New password (8 characters min.)",
+    "mdp_confirmer": "Once more",
+    "valider_mdp": "Confirm"
   }
 }

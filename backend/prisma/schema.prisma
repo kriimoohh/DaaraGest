@@ -90,6 +90,8 @@ model Etablissement {
   changements_cours      ChangementCours[]
   rendus_devoirs         RenduDevoir[]
   photos_rendus          PhotoRendu[]
+  comptes_eleves         CompteEleve[]
+  sessions_eleves        SessionEleve[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -472,6 +474,8 @@ model Niveau {
   // /20 dans un même établissement). null = repli sur ConfigNotes.note_max. Le calcul
   // reste canonique (base établissement) ; le rendu re-scale à cette échelle.
   note_max         Decimal? @db.Decimal(5, 2)
+  // Espace élève (lot F) : les élèves des classes de ce niveau peuvent avoir un compte.
+  espace_eleve     Boolean  @default(false)
   // Détermine le type de grille d'évaluation IEF applicable à ce niveau
   // CI_CP → seuils 7/10 & 8/10, pas de Ressources/Compétence
   // CE1_CE2 | CM1_CM2 → seuils 5/10 & 7/10, avec Ressources/Compétence
@@ -625,6 +629,7 @@ model Eleve {
   conversations_famille  ConversationFamille[]
   rendez_vous            RendezVous[]
   rendus_devoirs         RenduDevoir[]
+  compte_eleve           CompteEleve?
 
   @@index([etablissement_id])
   @@index([etablissement_id, actif])
@@ -1834,4 +1839,43 @@ model PhotoRendu {
   rendu         RenduDevoir   @relation(fields: [rendu_id], references: [id], onDelete: Cascade)
 
   @@unique([rendu_id, ordre])
+}
+
+// ─── Espace élève (lot F) ───────────────────────────────────────────────────
+// Connexion par matricule + mot de passe remis par l'école (fiche imprimée), pour les niveaux
+// ouverts par l'école. Conception : docs/superpowers/specs/2026-11-30-espace-eleve-lot-f-design.md
+model CompteEleve {
+  id                 String    @id @default(uuid())
+  etablissement_id   String
+  eleve_id           String    @unique
+  mot_de_passe       String // bcrypt
+  doit_changer       Boolean   @default(true)
+  actif              Boolean   @default(true)
+  echecs             Int       @default(0)
+  bloque_jusqua      DateTime?
+  langue             String    @default("fr")
+  derniere_connexion DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  etablissement Etablissement  @relation(fields: [etablissement_id], references: [id])
+  eleve         Eleve          @relation(fields: [eleve_id], references: [id], onDelete: Cascade)
+  sessions      SessionEleve[]
+}
+
+model SessionEleve {
+  id                String    @id @default(uuid())
+  etablissement_id  String
+  compte_eleve_id   String
+  refresh_hash      String    @unique
+  appareil          String?
+  expires_at        DateTime
+  derniere_activite DateTime  @default(now())
+  revoked_at        DateTime?
+  created_at        DateTime  @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+  compte        CompteEleve   @relation(fields: [compte_eleve_id], references: [id], onDelete: Cascade)
+
+  @@index([compte_eleve_id])
 }

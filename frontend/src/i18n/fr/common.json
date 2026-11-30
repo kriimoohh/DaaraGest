@@ -2200,7 +2200,8 @@
       "FAMILLE_CODE": "Code famille donné",
       "FAMILLE_ACCES": "Accès famille modifié",
       "FAMILLE_REGLAGES": "Réglages espace famille",
-      "JUSTIFICATION_ABSENCE": "Justification d'absence traitée"
+      "JUSTIFICATION_ABSENCE": "Justification d'absence traitée",
+      "ESPACE_ELEVE": "Espace élève"
     },
     "entites": {
       "Eleve": "Élève",
@@ -2221,7 +2222,8 @@
       "CahierVisa": "Cahier de texte (visa)",
       "Etablissement": "Établissement",
       "CompteFamille": "Accès famille",
-      "JustificationAbsence": "Justification d'absence"
+      "JustificationAbsence": "Justification d'absence",
+      "CompteEleve": "Compte élève"
     },
     "phrases": {
       "defaut": "a effectué une action : {{action}} — {{entite}}",
@@ -2284,7 +2286,12 @@
       "FAMILLE_REGLAGES.bulletins_annonces": "a prévenu les familles de {{classe}} que les bulletins sont disponibles ({{count}} messages)",
       "JUSTIFICATION_ABSENCE.acceptee": "a accepté la justification d'absence de {{nom}}",
       "JUSTIFICATION_ABSENCE.refusee": "a refusé la justification d'absence de {{nom}}",
-      "FAMILLE_CODE.fiches": "a imprimé {{count}} fiches de connexion avec code personnel"
+      "FAMILLE_CODE.fiches": "a imprimé {{count}} fiches de connexion avec code personnel",
+      "ESPACE_ELEVE.niveaux": "a modifié les niveaux ouverts à l'espace élève ({{count}} ouvert(s))",
+      "ESPACE_ELEVE.fiches": "a imprimé {{count}} fiche(s) de connexion élève pour la classe {{classe}}",
+      "ESPACE_ELEVE.reinitialise": "a réinitialisé le mot de passe élève de {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.desactive": "a coupé l'espace élève de {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.reactive": "a rétabli l'espace élève de {{nom}} ({{matricule}})"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",
@@ -3229,6 +3236,51 @@
     "mettre_a_jour": "Mettre à jour",
     "commenter": "Commenter",
     "commentaire_envoye": "Commentaire envoyé à la famille.",
-    "photo": "Photo du devoir"
+    "photo": "Photo du devoir",
+    "par_eleve": "par l’élève",
+    "par_famille": "par la famille",
+    "mot_eleve": "Mot de l’élève :"
+  },
+  "espace_eleve": {
+    "onglet": "Espace élève",
+    "niveaux_titre": "Niveaux ouverts à l’espace élève",
+    "niveaux_aide": "Les élèves de ces niveaux peuvent se connecter avec leur matricule et un mot de passe remis par l’école. Les parents ne peuvent pas couper cet accès.",
+    "aucun_niveau": "Aucun niveau défini. Créez les niveaux dans Paramètres.",
+    "classe": "Classe",
+    "imprimer_nouveaux": "Imprimer les fiches ({{n}} sans compte)",
+    "imprimer_tous": "Réimprimer toute la classe",
+    "confirmer_tous": "Tous les mots de passe de la classe vont changer, et les élèves déjà connectés seront déconnectés. Continuer ?",
+    "fiches_ok": "{{n}} fiche(s) prête(s) à imprimer.",
+    "confirmer_reinit": "Nouveau mot de passe pour {{nom}} ? Ses appareils seront déconnectés.",
+    "classe_fermee": "Le niveau de cette classe n’est pas ouvert à l’espace élève.",
+    "eleve": "Élève",
+    "matricule": "Matricule",
+    "etat": "État",
+    "derniere": "Dernière connexion",
+    "etat_non_eligible": "Niveau fermé",
+    "etat_aucun": "Pas de compte",
+    "etat_a_activer": "Fiche remise",
+    "etat_actif": "Actif",
+    "etat_desactive": "Coupé",
+    "creer": "Créer et imprimer",
+    "reinitialiser": "Nouveau mot de passe",
+    "desactiver": "Couper",
+    "reactiver": "Rétablir"
+  },
+  "eleve_espace": {
+    "titre_connexion": "Espace élève",
+    "sous_titre_connexion": "Ton emploi du temps, tes devoirs, tes notes.",
+    "err_champs": "Choisis ton école, puis saisis ton matricule et ton mot de passe.",
+    "matricule": "Matricule",
+    "mot_de_passe": "Mot de passe",
+    "mdp_aide": "Il est sur la fiche remise par l’école. Oublié ? Demande-en un nouveau à l’école.",
+    "mdp_court": "Choisis au moins 8 caractères.",
+    "mdp_differents": "Les deux mots de passe ne sont pas identiques.",
+    "choisir_mdp": "Choisis ton mot de passe",
+    "choisir_mdp_aide": "Remplace le mot de passe de la fiche par le tien. Garde-le pour toi.",
+    "mdp_fiche": "Mot de passe de la fiche",
+    "mdp_nouveau": "Nouveau mot de passe (8 caractères au moins)",
+    "mdp_confirmer": "Encore une fois",
+    "valider_mdp": "Valider"
   }
 }

@@ -61,6 +61,8 @@ const DocumentsPage      = lazyWithReload(() => import('./pages/Documents').then
 const PortailParentPage  = lazyWithReload(() => import('./pages/PortailParent').then(m => ({ default: m.PortailParentPage })));
 const FamilleConnexionPage = lazyWithReload(() => import('./pages/Famille/FamilleConnexion').then(m => ({ default: m.FamilleConnexionPage })));
 const FamilleEspacePage    = lazyWithReload(() => import('./pages/Famille/FamilleEspace').then(m => ({ default: m.FamilleEspacePage })));
+const EleveConnexionPage   = lazyWithReload(() => import('./pages/Eleve/EleveConnexion').then(m => ({ default: m.EleveConnexionPage })));
+const EleveEspacePage      = lazyWithReload(() => import('./pages/Eleve/EleveEspace').then(m => ({ default: m.EleveEspacePage })));
 const RapportsPage       = lazyWithReload(() => import('./pages/Rapports').then(m => ({ default: m.RapportsPage })));
 const AuditPage          = lazyWithReload(() => import('./pages/Audit').then(m => ({ default: m.AuditPage })));
 const GestionPortailPage = lazyWithReload(() => import('./pages/GestionPortail').then(m => ({ default: m.GestionPortailPage })));
@@ -100,6 +102,8 @@ export default function App() {
           <Route path="/portail/:token" element={<PortailParentPage />} />
           <Route path="/famille/connexion" element={<FamilleConnexionPage />} />
           <Route path="/famille" element={<FamilleEspacePage />} />
+          <Route path="/eleve/connexion" element={<EleveConnexionPage />} />
+          <Route path="/eleve" element={<EleveEspacePage />} />
           <Route path="/scanner" element={<ScannerPage />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />

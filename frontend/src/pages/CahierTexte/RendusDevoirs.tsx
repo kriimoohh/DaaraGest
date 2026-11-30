@@ -9,7 +9,7 @@ import { Modal } from '../../components/ui/Modal';
 interface DevoirRendus { id: string; consigne: string; type: string; donne_le: string; pour_le: string; classe: string; matiere: string; rendus: number; a_voir: number }
 interface Rendu {
   id: string; eleve: { id: string; prenom_fr: string; nom_fr: string; matricule: string };
-  commentaire_famille: string | null; commentaire_prof: string | null; commente_le: string | null; depose_le: string; photos: number[];
+  commentaire_famille: string | null; commentaire_prof: string | null; commente_le: string | null; depose_le: string; photos: number[]; depose_par?: 'eleve' | 'famille';
 }
 interface Detail { devoir: { id: string; consigne: string; pour_le: string; classe: string; matiere: string }; rendus: Rendu[] }
 
@@ -103,11 +103,11 @@ export function RendusDevoirs({ onAVoir }: { onAVoir?: (n: number) => void }) {
             <div key={r.id} className="card card-pad" style={{ display: 'grid', gap: 8, borderColor: r.commentaire_prof ? undefined : 'var(--terra)' }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <strong style={{ fontSize: 14 }}>{r.eleve.prenom_fr} {r.eleve.nom_fr}</strong>
-                <span style={{ fontSize: 12, color: 'var(--ink-4)' }}>{r.eleve.matricule} · {t('rendus.depose_le', 'déposé le')} {new Date(r.depose_le).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span>
+                <span style={{ fontSize: 12, color: 'var(--ink-4)' }}>{r.eleve.matricule} · {t('rendus.depose_le', 'déposé le')} {new Date(r.depose_le).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} · {r.depose_par === 'eleve' ? t('rendus.par_eleve', 'par l’élève') : t('rendus.par_famille', 'par la famille')}</span>
                 {r.commentaire_prof ? <span className="badge badge-success">{t('rendus.vu', 'Commenté')}</span> : <span className="badge badge-accent">{t('rendus.a_voir', 'À voir')}</span>}
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{r.photos.map(o => <PhotoRendu key={o} renduId={r.id} ordre={o} onAgrandir={setGrande} />)}</div>
-              {r.commentaire_famille && <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>{t('rendus.mot_famille', 'Mot de la famille :')} « {r.commentaire_famille} »</div>}
+              {r.commentaire_famille && <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>{r.depose_par === 'eleve' ? t('rendus.mot_eleve', 'Mot de l’élève :') : t('rendus.mot_famille', 'Mot de la famille :')} « {r.commentaire_famille} »</div>}
               <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
                 <textarea className="input" rows={2} maxLength={1000} value={brouillons[r.id] ?? ''} placeholder={t('rendus.commentaire_ph', 'Votre commentaire pour l’élève et sa famille…')}
                   onChange={e => setBrouillons(b => ({ ...b, [r.id]: e.target.value }))} style={{ flex: 1, resize: 'vertical', fontFamily: 'inherit', height: 'auto', paddingBlock: 8 }} />

@@ -472,7 +472,7 @@ function ActivitesTab({ activites, base, periodeLabels }: { activites: PortailDa
 export interface AbsencesExtra { enTete: ReactNode; action: (a: PortailData['absences'][number]) => ReactNode }
 
 // `agenda` : onglet Agenda (espace famille seulement), affiché en premier. `absences` : justification.
-export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques, devoirsAction }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode; devoirsAction?: (d: PortailData['devoirs'][number]) => ReactNode }) {
+export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques, devoirsAction, sansPaiements }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode; devoirsAction?: (d: PortailData['devoirs'][number]) => ReactNode; sansPaiements?: boolean }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'rdv' | 'graphiques' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
@@ -485,7 +485,8 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
     ...(graphiques ? [{ key: 'graphiques' as const, label: t('graphiques.onglet', 'Graphiques') }] : []),
     { key: 'devoirs', label: t('portail_parent.devoirs') },
     { key: 'evaluations', label: t('portail_parent.evaluations') },
-    { key: 'paiements', label: t('portail_parent.paiements') },
+    // Espace élève (lot F) : pas d'onglet Paiements.
+    ...(sansPaiements ? [] : [{ key: 'paiements' as const, label: t('portail_parent.paiements') }]),
     { key: 'absences', label: t('portail_parent.absences') },
     { key: 'activites', label: t('portail_parent.activites') },
     { key: 'infos', label: t('portail_parent.infos') },

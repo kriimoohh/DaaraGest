@@ -2200,7 +2200,8 @@
       "FAMILLE_CODE": "رمز دخول الأسرة",
       "FAMILLE_ACCES": "تعديل دخول الأسرة",
       "FAMILLE_REGLAGES": "إعدادات فضاء الأسرة",
-      "JUSTIFICATION_ABSENCE": "تمت معالجة تبرير غياب"
+      "JUSTIFICATION_ABSENCE": "تمت معالجة تبرير غياب",
+      "ESPACE_ELEVE": "فضاء التلميذ"
     },
     "entites": {
       "Eleve": "تلميذ",
@@ -2221,7 +2222,8 @@
       "CahierVisa": "دفتر النصوص (تأشيرة)",
       "Etablissement": "مؤسسة",
       "CompteFamille": "دخول الأسرة",
-      "JustificationAbsence": "تبرير غياب"
+      "JustificationAbsence": "تبرير غياب",
+      "CompteEleve": "حساب التلميذ"
     },
     "phrases": {
       "defaut": "قام بإجراء : {{action}} — {{entite}}",
@@ -2284,7 +2286,12 @@
       "FAMILLE_REGLAGES.bulletins_annonces": "أخبر أسر {{classe}} بتوفر الكشوف ({{count}} رسالة)",
       "JUSTIFICATION_ABSENCE.acceptee": "قبل تبرير غياب {{nom}}",
       "JUSTIFICATION_ABSENCE.refusee": "رفض تبرير غياب {{nom}}",
-      "FAMILLE_CODE.fiches": "طبع {{count}} بطاقة دخول برمز شخصي"
+      "FAMILLE_CODE.fiches": "طبع {{count}} بطاقة دخول برمز شخصي",
+      "ESPACE_ELEVE.niveaux": "عدّل المستويات المفتوحة لفضاء التلميذ ({{count}} مفتوح)",
+      "ESPACE_ELEVE.fiches": "طبع {{count}} بطاقة دخول للتلاميذ لقسم {{classe}}",
+      "ESPACE_ELEVE.reinitialise": "أعاد تعيين كلمة مرور التلميذ {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.desactive": "أوقف فضاء التلميذ {{nom}} ({{matricule}})",
+      "ESPACE_ELEVE.reactive": "أعاد فتح فضاء التلميذ {{nom}} ({{matricule}})"
     },
     "hier": "أمس",
     "erreur_chargement": "تعذّر تحميل السجل. أعد المحاولة؛ وإن استمرت المشكلة فسجّل الخروج ثم ادخل من جديد.",
@@ -3229,6 +3236,51 @@
     "mettre_a_jour": "تحديث",
     "commenter": "تعليق",
     "commentaire_envoye": "أُرسل التعليق إلى الأسرة.",
-    "photo": "صورة الواجب"
+    "photo": "صورة الواجب",
+    "par_eleve": "من التلميذ",
+    "par_famille": "من الأسرة",
+    "mot_eleve": "كلمة التلميذ:"
+  },
+  "espace_eleve": {
+    "onglet": "فضاء التلميذ",
+    "niveaux_titre": "المستويات المفتوحة لفضاء التلميذ",
+    "niveaux_aide": "يمكن لتلاميذ هذه المستويات الدخول برقم التسجيل وكلمة مرور تسلمها المدرسة. لا يمكن للأولياء قطع هذا الوصول.",
+    "aucun_niveau": "لا توجد مستويات. أنشئها في الإعدادات.",
+    "classe": "القسم",
+    "imprimer_nouveaux": "طباعة البطاقات ({{n}} بدون حساب)",
+    "imprimer_tous": "إعادة طباعة القسم كله",
+    "confirmer_tous": "ستتغير كل كلمات مرور القسم وسيُفصل التلاميذ المتصلون. متابعة؟",
+    "fiches_ok": "{{n}} بطاقة جاهزة للطباعة.",
+    "confirmer_reinit": "كلمة مرور جديدة لـ {{nom}}؟ ستُفصل أجهزته.",
+    "classe_fermee": "مستوى هذا القسم غير مفتوح لفضاء التلميذ.",
+    "eleve": "التلميذ",
+    "matricule": "رقم التسجيل",
+    "etat": "الحالة",
+    "derniere": "آخر دخول",
+    "etat_non_eligible": "مستوى مغلق",
+    "etat_aucun": "بدون حساب",
+    "etat_a_activer": "البطاقة مسلَّمة",
+    "etat_actif": "نشط",
+    "etat_desactive": "موقوف",
+    "creer": "إنشاء وطباعة",
+    "reinitialiser": "كلمة مرور جديدة",
+    "desactiver": "إيقاف",
+    "reactiver": "إعادة الفتح"
+  },
+  "eleve_espace": {
+    "titre_connexion": "فضاء التلميذ",
+    "sous_titre_connexion": "جدولك وواجباتك ونقاطك.",
+    "err_champs": "اختر مدرستك، ثم أدخل رقم تسجيلك وكلمة المرور.",
+    "matricule": "رقم التسجيل",
+    "mot_de_passe": "كلمة المرور",
+    "mdp_aide": "هي على البطاقة التي سلمتها المدرسة. نسيتها؟ اطلب واحدة جديدة من المدرسة.",
+    "mdp_court": "اختر 8 أحرف على الأقل.",
+    "mdp_differents": "كلمتا المرور غير متطابقتين.",
+    "choisir_mdp": "اختر كلمة مرورك",
+    "choisir_mdp_aide": "استبدل كلمة مرور البطاقة بكلمتك الخاصة واحتفظ بها لنفسك.",
+    "mdp_fiche": "كلمة مرور البطاقة",
+    "mdp_nouveau": "كلمة مرور جديدة (8 أحرف على الأقل)",
+    "mdp_confirmer": "مرة أخرى",
+    "valider_mdp": "تأكيد"
   }
 }

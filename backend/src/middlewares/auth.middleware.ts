@@ -17,8 +17,9 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   } catch {
     return reply.status(401).send({ error: 'Non authentifié' });
   }
-  // Jeton de l'espace famille (parent) : jamais accepté sur les routes du personnel.
-  if ((request.user as { typ?: unknown } | undefined)?.typ === 'famille') {
+  // Jetons de l'espace famille (parent) et de l'espace élève : jamais acceptés sur les routes du personnel.
+  const typ = (request.user as { typ?: unknown } | undefined)?.typ;
+  if (typ === 'famille' || typ === 'eleve') {
     return reply.status(401).send({ error: 'Non authentifié' });
   }
   const parsed = jwtPayloadSchema.safeParse(request.user);

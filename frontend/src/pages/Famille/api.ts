@@ -44,6 +44,15 @@ export async function fichierFamille(chemin: string, dejaRenouvele = false): Pro
   return r.blob();
 }
 
+// Client d'un espace (famille ou élève) pour les composants partagés : appel JSON, fichier, et le
+// préfixe des routes de l'enfant (`/enfants/:id` côté famille, vide côté élève).
+export interface ClientEspace {
+  appel: <T>(chemin: string, init?: RequestInit) => Promise<T>;
+  fichier: (chemin: string) => Promise<Blob>;
+  prefixe: string;
+}
+export const clientFamille = (eleveId: string | null): ClientEspace => ({ appel: (c, i) => appelFamille(c, i), fichier: c => fichierFamille(c), prefixe: `/enfants/${eleveId}` });
+
 export interface EnfantFamille { id: string; nom_fr: string; prenom_fr: string; matricule: string; sexe: string; classes: string[] }
 export interface ProfilFamille {
   etablissement: { nom_fr: string; code: string; logo_url: string | null } | null;
