@@ -63,7 +63,11 @@ export async function journee(etablissement_id: string, utilisateur_id: string, 
   const [creneaux, seances, devoirs] = await Promise.all([
     prisma.creneau.findMany({
       where: { etablissement_id, annee_scolaire_id: q.annee_scolaire_id, personnel_id: personnel.id, jour },
-      include: { classe: includeRefs.classe, matiere: includeRefs.matiere },
+      include: {
+        classe: includeRefs.classe, matiere: includeRefs.matiere,
+        // Changement saisi par la vie scolaire pour CE jour (lot D1) : cours annulé ou remplacé.
+        changements: { where: { date: dateDb(q.date) }, select: { type: true, remplacant: { select: { utilisateur: { select: { prenom_fr: true, nom_fr: true } } } } } },
+      },
       orderBy: { heure_debut: 'asc' },
     }),
     prisma.cahierSeance.findMany({
@@ -86,7 +90,24 @@ export async function journee(etablissement_id: string, utilisateur_id: string, 
       })
     : [];
   const classes_visees = [...new Set(visas.map(v => v.classe_id))];
-  return { date: q.date, jour, personnel_id: personnel.id, creneaux, seances, devoirs, classes_visees };
+  // Cours que ce professeur remplace ce jour-là (information : la séance reste celle du titulaire).
+  const remplacements = await prisma.changementCours.findMany({
+    where: { etablissement_id, remplacant_id: personnel.id, type: 'remplace', date: dateDb(q.date) },
+    select: { creneau: { select: { heure_debut: true, heure_fin: true, classe: { select: { nom_fr: true } }, matiere: { select: { nom_fr: true } }, personnel: { select: { utilisateur: { select: { prenom_fr: true, nom_fr: true } } } } } } },
+  });
+  const nom = (u?: { prenom_fr: string | null; nom_fr: string } | null) => (u ? [u.prenom_fr, u.nom_fr].filter(Boolean).join(' ') : null);
+  return {
+    date: q.date, jour, personnel_id: personnel.id,
+    creneaux: creneaux.map(({ changements, ...c }) => ({
+      ...c,
+      changement: changements[0] ? { type: changements[0].type, remplacant: nom(changements[0].remplacant?.utilisateur) } : null,
+    })),
+    seances, devoirs, classes_visees,
+    remplacements: remplacements.map(r => ({
+      heure_debut: r.creneau.heure_debut, heure_fin: r.creneau.heure_fin, classe: r.creneau.classe.nom_fr,
+      matiere: r.creneau.matiere.nom_fr, titulaire: nom(r.creneau.personnel?.utilisateur),
+    })),
+  };
 }
 
 // ─── Séances ─────────────────────────────────────────────────────────────────
@@ -344,6 +365,12 @@ export async function completude(etablissement_id: string, q: CompletudeQuery) {
       select: { creneau_id: true, date: true, matiere_id: true },
     }),
   ]);
+  // Un cours annulé par la vie scolaire (lot D1) n'est pas « prévu » ce jour-là : il ne doit pas
+  // faire baisser la complétude du cahier.
+  const annules = new Set((await prisma.changementCours.findMany({
+    where: { etablissement_id, type: 'annule', date: { gte: debut, lte: fin }, creneau: { classe_id: q.classe_id } },
+    select: { creneau_id: true, date: true },
+  })).map(a => `${a.creneau_id}|${a.date.toISOString().slice(0, 10)}`));
 
   const creneauxParJour = new Map<string, typeof creneaux>();
   for (const c of creneaux) {
@@ -360,7 +387,7 @@ export async function completude(etablissement_id: string, q: CompletudeQuery) {
   for (let i = 0; i < nbJours; i++) {
     const dISO = new Date(debut.getTime() + i * 86_400_000).toISOString().slice(0, 10);
     const jour = jourDeLaDate(dISO);
-    const prevusDuJour = creneauxParJour.get(jour) ?? [];
+    const prevusDuJour = (creneauxParJour.get(jour) ?? []).filter(c => !annules.has(`${c.id}|${dISO}`));
     if (prevusDuJour.length === 0) continue;
     let renseignes = 0;
     for (const c of prevusDuJour) {

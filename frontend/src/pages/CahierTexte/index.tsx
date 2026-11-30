@@ -16,7 +16,8 @@ import { RendusDevoirs } from './RendusDevoirs';
 interface Classe  { id: string; nom_fr: string; nom_ar?: string | null; filiere: string; }
 interface RefMat  { id: string; nom_fr: string; nom_ar: string | null; }
 interface RefCls  { id: string; nom_fr: string; nom_ar: string | null; }
-interface Creneau { id: string; heure_debut: string; heure_fin: string; classe: RefCls; matiere: RefMat; classe_id: string; matiere_id: string; }
+interface Creneau { id: string; heure_debut: string; heure_fin: string; classe: RefCls; matiere: RefMat; classe_id: string; matiere_id: string; changement?: { type: 'annule' | 'remplace'; remplacant: string | null } | null; }
+interface Remplacement { heure_debut: string; heure_fin: string; classe: string; matiere: string; titulaire: string | null }
 interface Seance  {
   id: string; classe_id: string; matiere_id: string; creneau_id: string | null;
   date: string; contenu: string; objectif: string | null;
@@ -28,7 +29,7 @@ interface Devoir {
   consigne: string; type: string; classe?: RefCls; matiere: RefMat;
   personnel?: { utilisateur: { nom_fr: string; prenom_fr: string | null } };
 }
-interface Journee { date: string; jour: string; personnel_id: string | null; creneaux: Creneau[]; seances: Seance[]; devoirs: Devoir[]; classes_visees: string[]; }
+interface Journee { date: string; jour: string; personnel_id: string | null; creneaux: Creneau[]; seances: Seance[]; devoirs: Devoir[]; classes_visees: string[]; remplacements?: Remplacement[]; }
 interface Visa {
   id: string; du: string; au: string; vise_le: string; commentaire: string | null;
   signataire: { nom_fr: string; prenom_fr: string | null };
@@ -295,6 +296,16 @@ export function CahierTextePage() {
             <div className="card-pad" style={{ color: 'var(--ink-3)', fontSize: 13 }}>{t('cahier.aucun_creneau')}</div>
           )}
 
+          {journee?.remplacements && journee.remplacements.length > 0 && (
+            <div className="card card-pad" style={{ marginBottom: 12, display: 'grid', gap: 4 }}>
+              <strong style={{ fontSize: 13 }}>{t('cahier.remplacements', 'Cours que vous remplacez ce jour')}</strong>
+              {journee.remplacements.map((r, i) => (
+                <div key={i} style={{ fontSize: 13, color: 'var(--ink-2)' }}>
+                  <span className="font-num">{r.heure_debut}–{r.heure_fin}</span> · {r.classe} · {r.matiere}{r.titulaire ? ` · ${t('cahier.remplace', 'à la place de {{nom}}', { nom: r.titulaire })}` : ''}
+                </div>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {journee?.creneaux.map(c => {
               const seance = journee.seances.find(s => s.creneau_id === c.id);
@@ -308,6 +319,9 @@ export function CahierTextePage() {
                     <span className="font-num" style={{ fontSize: 13, color: 'var(--ink-3)' }}>{c.heure_debut}–{c.heure_fin}</span>
                     <strong style={{ fontSize: 14 }}>{nomClasse(c.classe)}</strong>
                     <span style={{ color: 'var(--ink-3)', fontSize: 13 }}>{nomMatiere(c.matiere)}</span>
+                    {/* Changement saisi par la vie scolaire pour ce jour (cours annulé ou remplacé). */}
+                    {c.changement?.type === 'annule' && <Badge variant="danger" label={t('changements_cours.cours_annule', 'Cours annulé')} />}
+                    {c.changement?.type === 'remplace' && <Badge variant="info" label={t('changements_cours.remplace_par', 'Remplacé par {{nom}}', { nom: c.changement.remplacant ?? '—' })} />}
                     {seance
                       ? <Badge variant="success" dot label={t('cahier.renseignee')} />
                       : <Badge variant="neutral" dot label={t('cahier.a_renseigner')} />}

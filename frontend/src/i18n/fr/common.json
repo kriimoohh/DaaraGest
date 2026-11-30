@@ -2431,7 +2431,9 @@
     "rapport_pour_le": "pour le",
     "rapport_objectif": "Objectif",
     "rapport_semaine_du": "Semaine du {{du}} au {{au}}",
-    "err_rapport": "Impossible de générer le rapport"
+    "err_rapport": "Impossible de générer le rapport",
+    "remplacements": "Cours que vous remplacez ce jour",
+    "remplace": "à la place de {{nom}}"
   },
   "plateforme": {
     "vue_eyebrow": "Console de la plateforme",

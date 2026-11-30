@@ -2431,7 +2431,9 @@
     "rapport_pour_le": "due",
     "rapport_objectif": "Objective",
     "rapport_semaine_du": "Week of {{du}} to {{au}}",
-    "err_rapport": "Could not generate the report"
+    "err_rapport": "Could not generate the report",
+    "remplacements": "Lessons you cover today",
+    "remplace": "instead of {{nom}}"
   },
   "plateforme": {
     "vue_eyebrow": "Platform console",

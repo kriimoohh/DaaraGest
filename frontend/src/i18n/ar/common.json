@@ -2431,7 +2431,9 @@
     "rapport_pour_le": "ليوم",
     "rapport_objectif": "الهدف",
     "rapport_semaine_du": "أسبوع من {{du}} إلى {{au}}",
-    "err_rapport": "تعذر إنشاء التقرير"
+    "err_rapport": "تعذر إنشاء التقرير",
+    "remplacements": "الحصص التي تعوّضونها في هذا اليوم",
+    "remplace": "مكان {{nom}}"
   },
   "plateforme": {
     "vue_eyebrow": "لوحة المنصة",
