@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { PortailParentPage } from './index';
+import { PortailParentPage, libellesPeriodes } from './index';
 
 const DATA = {
   etablissement: { nom_fr: 'École Test', logo_url: null },
@@ -49,5 +49,14 @@ describe('PortailParentPage', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     renderPortail();
     expect(await screen.findByText('Lien invalide ou expiré')).toBeInTheDocument();
+  });
+});
+
+describe('libellesPeriodes', () => {
+  const d = { periode_labels: ['1er Trimestre'], periode_labels_ar: ['الفترة الأولى'] };
+  it("en arabe : la terminologie des bulletins ; sinon les libellés de l'école", () => {
+    expect(libellesPeriodes(d, 'ar')).toEqual(['الفترة الأولى']);
+    expect(libellesPeriodes(d, 'fr')).toEqual(['1er Trimestre']);
+    expect(libellesPeriodes({ periode_labels: ['1er Trimestre'] }, 'ar')).toEqual(['1er Trimestre']);
   });
 });

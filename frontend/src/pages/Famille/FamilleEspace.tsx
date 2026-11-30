@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect, applyDocumentLang, currentLang } from '../../components/ui/LanguageSelect';
-import { VueEleve, type PortailData } from '../PortailParent';
+import { VueEleve, libellesPeriodes, type PortailData } from '../PortailParent';
 import { appelFamille, fichierFamille, NonConnecteError, type ProfilFamille, type AppareilFamille, type AlertesFamille, type CategorieAlerte } from './api';
 import { activerAppliFamille, useInstallationFamille, etatNotifications, activerNotifications, type EtatNotifications } from './pwa';
 import { AgendaFamille } from './AgendaFamille';
@@ -284,7 +284,7 @@ export function FamilleEspacePage() {
           carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus}
           messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus}
           rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire}
-          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={donnees.periode_labels} />}
+          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} />}
           devoirsAction={rendus.action} />}
         {justif.modale}
         {rendus.modale}

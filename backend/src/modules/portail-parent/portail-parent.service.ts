@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import prisma from '../../config/database';
 import { getBaremesClasse } from '../bulletins/bulletins.service';
+import { periodeNomAr } from '../bulletins/bulletin.template';
 import { DEFAULT_NOTE_MAX } from '../../utils/notes';
 import { NotFoundError } from '../../utils/errors';
 import { selectLiensClasse, classeIdParFiliere } from '../../utils/inscriptionClasse';
@@ -259,6 +260,8 @@ export async function donneesEleve(etablissement_id: string, eleve: EleveDonnees
     inscription,
     note_max_base: noteMaxBase,
     periode_labels: periodeLabels,
+    // Interface en arabe : terminologie des bulletins (« الفترة الأولى »).
+    periode_labels_ar: periodes.map(periodeNomAr),
     notes,
     bulletins,
     paiements,

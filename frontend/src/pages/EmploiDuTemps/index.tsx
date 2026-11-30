@@ -410,7 +410,7 @@ export function EmploiDuTempsPage() {
             label={t('emploi_du_temps.jour')}
             value={form.jour}
             onChange={e => setForm(f => ({ ...f, jour: e.target.value }))}
-            options={JOURS}
+            options={JOURS.map(j => ({ value: j.value, label: t(j.label) }))}
             placeholder={t('emploi_du_temps.jour_placeholder')}
           />
           <div className="grid-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

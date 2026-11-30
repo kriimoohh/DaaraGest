@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { fmtDate, fmtNumber, monthName } from '../../lib/dates';
+import { motifAbsenceTraduit } from '../../lib/motifAbsence';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -16,6 +17,7 @@ export interface PortailData {
   } | null
   note_max_base: number
   periode_labels?: string[]
+  periode_labels_ar?: string[]
   notes: Array<{
     id: string; periode: number; valeur: string;
     note_max_effectif: number; coeff_effectif: number;
@@ -62,6 +64,11 @@ const TYPE_PAIEMENT_KEY: Record<string, string> = {
 
 // Libellé de période : noms résolus par le backend (configurables : trimestres,
 // semestres, bimestres, noms personnalisés) ; repli traduit si absent.
+// Libellés dans la langue de l'interface : en arabe, la terminologie des bulletins (« الفترة الأولى »).
+export function libellesPeriodes(data: Pick<PortailData, 'periode_labels' | 'periode_labels_ar'>, langue: string): string[] | undefined {
+  return langue.startsWith('ar') && data.periode_labels_ar ? data.periode_labels_ar : data.periode_labels;
+}
+
 function periodeLabel(labels: string[] | undefined, periode: number, t: (k: string, o?: Record<string, unknown>) => string): string {
   return labels?.[periode - 1] ?? t('portail_parent.periode_n', { n: periode });
 }
@@ -321,7 +328,7 @@ function AbsencesTab({ absences, extra }: { absences: PortailData['absences']; e
               />
               <Badge label={a.justifiee ? t('portail_parent.justifiees') : t('portail_parent.non_justifiees')} variant={a.justifiee ? 'success' : 'danger'} />
               {a.motif && (
-                <span style={{ fontSize: 12, color: 'var(--ink-3)', fontStyle: 'italic', flex: 1 }}>{a.motif}</span>
+                <span style={{ fontSize: 12, color: 'var(--ink-3)', fontStyle: 'italic', flex: 1 }}>{motifAbsenceTraduit(a.motif, t)}</span>
               )}
               {extra && <span style={{ marginInlineStart: 'auto' }}>{extra.action(a)}</span>}
             </div>
@@ -473,7 +480,8 @@ export interface AbsencesExtra { enTete: ReactNode; action: (a: PortailData['abs
 
 // `agenda` : onglet Agenda (espace famille seulement), affiché en premier. `absences` : justification.
 export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques, devoirsAction, sansPaiements }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode; devoirsAction?: (d: PortailData['devoirs'][number]) => ReactNode; sansPaiements?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const periodes = libellesPeriodes(data, i18n.language);
   const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'rdv' | 'graphiques' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
   const TABS: { key: typeof tab; label: string }[] = [
@@ -547,9 +555,9 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
         </div>
 
         {/* Tab content */}
-        {tab === 'notes' && <NotesTab notes={data.notes} bulletins={data.bulletins} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
+        {tab === 'notes' && <NotesTab notes={data.notes} bulletins={data.bulletins} base={data.note_max_base ?? 20} periodeLabels={periodes} />}
         {tab === 'devoirs' && <DevoirsTab devoirs={data.devoirs} action={devoirsAction} />}
-        {tab === 'evaluations' && <EvaluationsFormativesTab evaluations={data.evaluations_formatives} periodeLabels={data.periode_labels} />}
+        {tab === 'evaluations' && <EvaluationsFormativesTab evaluations={data.evaluations_formatives} periodeLabels={periodes} />}
         {tab === 'agenda' && agenda}
         {tab === 'carnet' && carnet}
         {tab === 'messages' && messages}
@@ -557,7 +565,7 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
         {tab === 'graphiques' && graphiques}
         {tab === 'paiements' && <PaiementsTab paiements={data.paiements} onRecu={onRecu} />}
         {tab === 'absences' && <AbsencesTab absences={data.absences} extra={absences} />}
-        {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={data.periode_labels} />}
+        {tab === 'activites' && <ActivitesTab activites={data.activites} base={data.note_max_base ?? 20} periodeLabels={periodes} />}
         {tab === 'infos' && <InfosTab data={data} />}
 
     </>
