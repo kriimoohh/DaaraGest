@@ -130,7 +130,9 @@ function NouvelleAnnonce({ isOpen, onClose, classes, niveaux, estProf, onPubliee
   const api = useApi();
   const [titre, setTitre] = useState('');
   const [texte, setTexte] = useState('');
-  const [cible, setCible] = useState<'ecole' | 'niveau' | 'classe'>(estProf ? 'classe' : 'ecole');
+  // Aucune cible par défaut pour la vie scolaire : « Toute l'école » préchoisi faisait notifier
+  // toutes les familles quand on oubliait de choisir la classe (rapport de test du 30/11).
+  const [cible, setCible] = useState<'' | 'ecole' | 'niveau' | 'classe'>(estProf ? 'classe' : '');
   const [cibleId, setCibleId] = useState('');
   const [avecSondage, setAvecSondage] = useState(false);
   const [question, setQuestion] = useState('');
@@ -146,13 +148,13 @@ function NouvelleAnnonce({ isOpen, onClose, classes, niveaux, estProf, onPubliee
         ...(avecSondage ? { sondage: { question, choix: choix.map(c => c.trim()).filter(Boolean), multiple } } : {}),
       });
       toast.success(t('annonces.publiee', 'Annonce publiée : les familles concernées sont notifiées.'));
-      setTitre(''); setTexte(''); setCibleId(''); setAvecSondage(false); setQuestion(''); setChoix(['', '']);
+      setTitre(''); setTexte(''); setCible(estProf ? 'classe' : ''); setCibleId(''); setAvecSondage(false); setQuestion(''); setChoix(['', '']);
       onPubliee();
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
 
   const sondageOk = !avecSondage || (question.trim() && choix.filter(c => c.trim()).length >= 2);
-  const pret = titre.trim() && texte.trim() && (cible === 'ecole' || cibleId) && sondageOk;
+  const pret = titre.trim() && texte.trim() && cible && (cible === 'ecole' || cibleId) && sondageOk;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t('annonces.nouvelle', 'Nouvelle annonce')}>
@@ -164,11 +166,12 @@ function NouvelleAnnonce({ isOpen, onClose, classes, niveaux, estProf, onPubliee
         <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
           <label className="field"><span className="field-label">{t('annonces.pour', 'Pour')}</span>
             <select className="select" value={cible} onChange={e => { setCible(e.target.value as typeof cible); setCibleId(''); }} disabled={estProf} style={champ}>
+              {!estProf && <option value="" disabled>{t('annonces.choisir_cible', '— Choisir —')}</option>}
               {!estProf && <option value="ecole">{t('annonces.toute_ecole', 'Toute l’école')}</option>}
               {!estProf && <option value="niveau">{t('annonces.un_niveau', 'Un niveau')}</option>}
               <option value="classe">{t('annonces.une_classe', 'Une classe')}</option>
             </select></label>
-          {cible !== 'ecole' && (
+          {(cible === 'classe' || cible === 'niveau') && (
             <label className="field"><span className="field-label">{cible === 'classe' ? t('annonces.classe', 'Classe') : t('annonces.niveau', 'Niveau')}</span>
               <select className="select" value={cibleId} onChange={e => setCibleId(e.target.value)} style={champ}>
                 <option value="">—</option>
@@ -176,6 +179,11 @@ function NouvelleAnnonce({ isOpen, onClose, classes, niveaux, estProf, onPubliee
               </select></label>
           )}
         </div>
+        {cible === 'ecole' && (
+          <div role="note" style={{ fontSize: 12.5, color: 'var(--warning-text, #8a5a00)', background: 'var(--warning-soft, #fff4df)', borderRadius: 'var(--r-md)', padding: '6px 10px' }}>
+            {t('annonces.toute_ecole_avert', 'Toutes les familles de l’école recevront cette annonce et une notification.')}
+          </div>
+        )}
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
           <input type="checkbox" checked={avecSondage} onChange={e => setAvecSondage(e.target.checked)} /> {t('annonces.ajouter_sondage', 'Ajouter un sondage')}
         </label>

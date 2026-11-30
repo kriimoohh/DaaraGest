@@ -333,7 +333,10 @@
     "parent_n": "الولي {{n}}",
     "ajouter_parent": "إضافة ولي",
     "retirer_parent": "حذف",
-    "err_parent_nom_req": "اسم الولي مطلوب"
+    "err_parent_nom_req": "اسم الولي مطلوب",
+    "ok_supprime_def": "حُذف التلميذ نهائيًا",
+    "supprimer_def_titre": "حذف التلميذ نهائيًا",
+    "confirm_suppr_def_msg": "حذف «{{prenom}} {{nom}}» نهائيًا؟ لا يمكن التراجع عن هذا الإجراء: يمحو كل بياناته (النقاط، الكشوف، المدفوعات، الغيابات…). للأرشفة القابلة للتراجع استعمل «تعطيل»."
   },
   "affectation": {
     "menu": "الإسنادات (الأقسام)",
@@ -420,7 +423,11 @@
     "date_naissance": "تاريخ الميلاد",
     "lieu_naissance": "مكان الميلاد",
     "diplome_academique": "الشهادة الأكاديمية",
-    "diplome_professionnel": "الشهادة المهنية"
+    "diplome_professionnel": "الشهادة المهنية",
+    "desactiver_compte": "تعطيل الحساب",
+    "desactiver_titre": "تعطيل الحساب",
+    "desactiver_action": "تعطيل",
+    "desactiver_msg": "لن يتمكّن «{{nom}}» من الدخول وسيُحرَّر اسم المستخدم. يُحتفظ بسجلّه (النقاط المدخلة، الحضور، دفتر النصوص…)."
   },
   "professeur": {
     "titre": "الأساتذة",
@@ -1771,7 +1778,9 @@
     "nom_label": "الاسم *",
     "nom_ph": "مثال: نادي كرة القدم",
     "capacite_label": "السعة القصوى",
-    "capacite_ph": "غير محدودة إذا تُركت فارغة"
+    "capacite_ph": "غير محدودة إذا تُركت فارغة",
+    "confirm_suppr_activite": "حذف «{{nom}}» وكل بياناته؟",
+    "confirm_desinscrire": "إلغاء تسجيل {{nom}}؟"
   },
   "bibliotheque": {
     "titre": "المكتبة",
@@ -2372,7 +2381,9 @@
     "masquer_mdp": "إخفاء كلمة المرور"
   },
   "confirm": {
-    "titre_suppression": "تأكيد الحذف"
+    "titre_suppression": "تأكيد الحذف",
+    "titre": "تأكيد",
+    "confirmer": "تأكيد"
   },
   "cahier": {
     "eyebrow": "البيداغوجيا",
@@ -2829,7 +2840,9 @@
       "echec": "فشل",
       "journal": "مسجَّل (لم يُرسل)"
     },
-    "appareils_n": "{{n}} أجهزة"
+    "appareils_n": "{{n}} أجهزة",
+    "fiches_choisir": "— اختر قسمًا —",
+    "fiches_toute_ecole_avert": "بطاقة لكل أسرة في المدرسة. ستُلغى رموز البطاقات المطبوعة سابقًا وغير المستعملة بعد."
   },
   "famille": {
     "titre_connexion": "فضاء الأسرة",
@@ -3071,7 +3084,9 @@
     "votre_reponse": "إجابتكم:",
     "repondre": "إرسال الإجابة",
     "moins": "عرض أقل",
-    "toutes": "عرض كل الإعلانات ({{n}})"
+    "toutes": "عرض كل الإعلانات ({{n}})",
+    "choisir_cible": "— اختر —",
+    "toute_ecole_avert": "ستتلقى كل أسر المدرسة هذا الإعلان وإشعارًا."
   },
   "messages_famille": {
     "aide": "اكتبوا إلى الإدارة التربوية أو إلى أحد أساتذة طفلكم.",
@@ -3292,6 +3307,8 @@
     "mdp_fiche": "كلمة مرور البطاقة",
     "mdp_nouveau": "كلمة مرور جديدة (8 أحرف على الأقل)",
     "mdp_confirmer": "مرة أخرى",
-    "valider_mdp": "تأكيد"
+    "valider_mdp": "تأكيد",
+    "err_acces_suspendu": "أوقفت المدرسة دخولك إلى فضاء التلميذ. توجّه إلى مدرستك.",
+    "err_non_ouvert": "فضاء التلميذ غير مفتوح لقسمك حاليًا. توجّه إلى مدرستك."
   }
 }

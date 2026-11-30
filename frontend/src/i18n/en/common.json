@@ -401,7 +401,10 @@
     "parent_n": "Parent {{n}}",
     "ajouter_parent": "Add a parent",
     "retirer_parent": "Remove",
-    "err_parent_nom_req": "The parent's name is required"
+    "err_parent_nom_req": "The parent's name is required",
+    "ok_supprime_def": "Student permanently deleted",
+    "supprimer_def_titre": "Permanently delete the student",
+    "confirm_suppr_def_msg": "Permanently delete “{{prenom}} {{nom}}”? This CANNOT be undone: it erases all their data (marks, report cards, payments, absences…). To archive reversibly, use “Deactivate” instead."
   },
   "classe": {
     "titre": "Classes",
@@ -1723,7 +1726,11 @@
     "date_naissance": "Date of birth",
     "lieu_naissance": "Place of birth",
     "diplome_academique": "Academic degree",
-    "diplome_professionnel": "Professional degree"
+    "diplome_professionnel": "Professional degree",
+    "desactiver_compte": "Deactivate the account",
+    "desactiver_titre": "Deactivate the account",
+    "desactiver_action": "Deactivate",
+    "desactiver_msg": "“{{nom}}” will no longer be able to sign in and their username will be freed. Their history (marks entered, attendance, lesson log…) is kept."
   },
   "parametre": {
     "titre": "Settings",
@@ -2048,7 +2055,9 @@
     "nom_label": "Name *",
     "nom_ph": "E.g. Football club",
     "capacite_label": "Maximum capacity",
-    "capacite_ph": "Unlimited if empty"
+    "capacite_ph": "Unlimited if empty",
+    "confirm_suppr_activite": "Delete “{{nom}}” and all its data?",
+    "confirm_desinscrire": "Unenrol {{nom}}?"
   },
   "bibliotheque": {
     "titre": "Library",
@@ -2372,7 +2381,9 @@
     "masquer_mdp": "Hide password"
   },
   "confirm": {
-    "titre_suppression": "Confirm deletion"
+    "titre_suppression": "Confirm deletion",
+    "titre": "Confirm",
+    "confirmer": "Confirm"
   },
   "cahier": {
     "eyebrow": "Pedagogy",
@@ -2829,7 +2840,9 @@
       "echec": "Failed",
       "journal": "Logged (not sent)"
     },
-    "appareils_n": "{{n}} devices"
+    "appareils_n": "{{n}} devices",
+    "fiches_choisir": "— Choose a class —",
+    "fiches_toute_ecole_avert": "One sheet for every family in the school. Codes on sheets already printed and not yet used will be cancelled."
   },
   "famille": {
     "titre_connexion": "Family space",
@@ -3071,7 +3084,9 @@
     "votre_reponse": "Your answer:",
     "repondre": "Answer",
     "moins": "Show less",
-    "toutes": "See all announcements ({{n}})"
+    "toutes": "See all announcements ({{n}})",
+    "choisir_cible": "— Choose —",
+    "toute_ecole_avert": "Every family in the school will receive this announcement and a notification."
   },
   "messages_famille": {
     "aide": "Write to the school office or to one of your child’s teachers.",
@@ -3292,6 +3307,8 @@
     "mdp_fiche": "Password on the sheet",
     "mdp_nouveau": "New password (8 characters min.)",
     "mdp_confirmer": "Once more",
-    "valider_mdp": "Confirm"
+    "valider_mdp": "Confirm",
+    "err_acces_suspendu": "Your school has suspended your access to the student space. Please ask your school.",
+    "err_non_ouvert": "The student space is not open for your class at the moment. Please ask your school."
   }
 }

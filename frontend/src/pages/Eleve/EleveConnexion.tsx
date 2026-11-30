@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChampEcole, ecoleMemorisee, memoriserEcole, type EcoleChoisie } from '../../components/auth/ChampEcole';
 import { LogoMark } from '../../components/ui/LogoMark';
 import { LanguageSelect } from '../../components/ui/LanguageSelect';
-import { appelEleve } from './api';
+import { appelEleve, ErreurEleve } from './api';
 
 // Connexion d'un élève (lot F) : école + matricule + mot de passe (imprimé sur la fiche remise par
 // l'école). Le QR de la fiche ouvre cette page avec ?ecole=&matricule= : il reste le mot de passe.
@@ -30,7 +30,13 @@ export function EleveConnexionPage() {
       await appelEleve('/connexion', { method: 'POST', body: JSON.stringify({ ecole: codeEcole, matricule: matricule.trim(), mot_de_passe: motDePasse }) });
       if (ecole) memoriserEcole(ecole);
       navigate('/eleve', { replace: true });
-    } catch (err) { setErreur((err as Error).message); } finally { setChargement(false); }
+    } catch (err) {
+      // Accès suspendu ou classe non ouverte (seulement après un bon mot de passe) : message traduit.
+      const code = err instanceof ErreurEleve ? err.code : undefined;
+      setErreur(code === 'ACCES_SUSPENDU' ? t('eleve_espace.err_acces_suspendu', (err as Error).message)
+        : code === 'NON_OUVERT' ? t('eleve_espace.err_non_ouvert', (err as Error).message)
+        : (err as Error).message);
+    } finally { setChargement(false); }
   }
 
   return (

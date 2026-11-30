@@ -13,7 +13,7 @@ export const BLOCAGE_MS = 15 * 60 * 1000;
 export const MDP_MIN = 8;
 
 export class EspaceEleveError extends Error {
-  constructor(message: string, public statusCode = 400) { super(message); }
+  constructor(message: string, public statusCode = 400, public code?: string) { super(message); }
 }
 
 const INVALIDE = () => new EspaceEleveError('Matricule ou mot de passe incorrect.', 401);
@@ -82,7 +82,10 @@ export async function connecter(ecole: string, matricule: string, mot_de_passe: 
       });
       throw INVALIDE();
     }
-    if (!compte.actif || !(await eligible(etab.id, compte.eleve_id))) throw INVALIDE();
+    // Mot de passe CORRECT : on peut dire pourquoi l'accès est fermé sans rien révéler à un inconnu
+    // (seul l'élève connaît son mot de passe). Avant, il lisait « incorrect » et redemandait une fiche.
+    if (!compte.actif) throw new EspaceEleveError('Ton accès à l\'espace élève a été suspendu par l\'école. Adresse-toi à ton école.', 403, 'ACCES_SUSPENDU');
+    if (!(await eligible(etab.id, compte.eleve_id))) throw new EspaceEleveError('L\'espace élève n\'est pas ouvert pour ta classe en ce moment. Adresse-toi à ton école.', 403, 'NON_OUVERT');
     const maj = await prisma.compteEleve.update({ where: { id: compte.id }, data: { echecs: 0, bloque_jusqua: null, derniere_connexion: new Date() } });
     const { session_id, refresh } = await ouvrirSession(compte.id, etab.id, appareil);
     return { compte: { id: maj.id, eleve_id: maj.eleve_id, etablissement_id: etab.id, langue: maj.langue, doit_changer: maj.doit_changer }, session_id, refresh };

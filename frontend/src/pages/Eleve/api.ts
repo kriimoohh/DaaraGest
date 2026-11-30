@@ -24,9 +24,14 @@ export async function appelEleve<T>(chemin: string, init: RequestInit = {}, deja
   if (!r.ok) {
     if (r.status === 401 && dejaRenouvele) throw new NonConnecteError('Non connecté');
     if (r.status === 403 && (corps as { code?: string }).code === 'MDP_A_CHANGER') throw new MotDePasseAChangerError('mdp');
-    throw new Error((corps as { error?: string }).error ?? `Erreur ${r.status}`);
+    throw new ErreurEleve((corps as { error?: string }).error ?? `Erreur ${r.status}`, (corps as { code?: string }).code);
   }
   return corps as T;
+}
+
+// Erreur avec un code stable (ACCES_SUSPENDU, NON_OUVERT…) pour afficher le message dans la langue de l'élève.
+export class ErreurEleve extends Error {
+  constructor(message: string, public code?: string) { super(message); }
 }
 
 export async function fichierEleve(chemin: string, dejaRenouvele = false): Promise<Blob> {

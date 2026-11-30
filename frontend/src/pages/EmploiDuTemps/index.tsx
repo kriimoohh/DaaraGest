@@ -10,6 +10,7 @@ import { Modal } from '../../components/ui/Modal';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
+import { confirmer } from '../../store/confirmStore';
 import { useAuthStore } from '../../store/authStore';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -206,7 +207,7 @@ export function EmploiDuTempsPage() {
 
   // Delete créneau
   const handleDelete = async (id: string) => {
-    if (!confirm(t('emploi_du_temps.confirm_suppression'))) return;
+    if (!(await confirmer({ message: t('emploi_du_temps.confirm_suppression'), danger: true }))) return;
     try {
       await api.delete(`/api/v1/emploi-du-temps/${id}`);
       toast.success(t('emploi_du_temps.creneau_supprime'));

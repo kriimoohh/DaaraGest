@@ -17,6 +17,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/ui/Pagination';
 import { PhotoPicker } from '../../components/ui/PhotoPicker';
+import { confirmer } from '../../store/confirmStore';
 import { ActionMenu } from '../../components/ui/ActionMenu';
 
 interface QRData {
@@ -49,7 +50,7 @@ function QRCodeModal({ personnelId, nom, onClose, api }: {
   useEffect(() => { charger(); }, [charger]);
 
   const handleRegenerer = async () => {
-    if (!confirm(t('personnel.qr_confirm_regen', { nom }))) return;
+    if (!(await confirmer({ message: t('personnel.qr_confirm_regen', { nom }), danger: true }))) return;
     setRegenerating(true);
     try {
       const data = await api.post<QRData>(`/api/v1/pointage/qr/${personnelId}/regenerer`, {});
@@ -659,7 +660,7 @@ export function PersonnelPage() {
                 disabled: !hasPhoto || carteUniqueLoading === p.id,
               },
               ...(isAdmin ? [{
-                label: t('actions.supprimer'),
+                label: t('personnel.desactiver_compte'),
                 icon: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>,
                 onClick: () => setConfirmDelete(p),
                 variant: 'danger' as const,
@@ -837,7 +838,7 @@ export function PersonnelPage() {
                         disabled: !photo || carteUniqueLoading === p.id,
                       },
                       ...(isAdmin ? [{
-                        label: t('actions.supprimer'),
+                        label: t('personnel.desactiver_compte'),
                         icon: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>,
                         onClick: () => setConfirmDelete(p),
                         variant: 'danger' as const,
@@ -1060,7 +1061,9 @@ export function PersonnelPage() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        message={`Désactiver le professeur "${confirmDelete?.nom_fr ?? ''}" ?`}
+        title={t('personnel.desactiver_titre')}
+        confirmLabel={t('personnel.desactiver_action')}
+        message={t('personnel.desactiver_msg', { nom: [confirmDelete?.prenom_fr, confirmDelete?.nom_fr].filter(Boolean).join(' ') })}
       />
 
       {qrTarget && (

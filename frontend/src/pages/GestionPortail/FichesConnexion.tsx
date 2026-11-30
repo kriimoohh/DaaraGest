@@ -11,6 +11,8 @@ interface ClasseOption { id: string; nom_fr: string }
 
 // Fiches à imprimer et remettre aux parents : une par numéro de téléphone (frères et sœurs regroupés),
 // avec un QR code qui ouvre la connexion à l'espace famille déjà remplie.
+const TOUTE_ECOLE = '__ecole__';
+
 export function FichesConnexion({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const api = useApi();
@@ -31,7 +33,7 @@ export function FichesConnexion({ isOpen, onClose }: { isOpen: boolean; onClose:
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(classeId ? { classe_id: classeId } : {}),
+        body: JSON.stringify(classeId !== TOUTE_ECOLE ? { classe_id: classeId } : {}),
       });
       if (!res.ok) { const e = await res.json().catch(() => ({ error: 'Erreur' })); throw new Error(e.error ?? 'Erreur'); }
       setBilan({ fiches: Number(res.headers.get('X-Fiches') ?? 0), sans_numero: Number(res.headers.get('X-Sans-Numero') ?? 0) });
@@ -50,12 +52,20 @@ export function FichesConnexion({ isOpen, onClose }: { isOpen: boolean; onClose:
       <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 12 }}>
         {t('acces_familles.fiches_aide')}
       </p>
+      {/* Rien de préchoisi : « Toute l'école » par défaut imprimait des centaines de fiches et
+          annulait les codes de toutes les familles quand on oubliait de choisir la classe. */}
       <Select
         label={t('acces_familles.fiches_classe', 'Classe')}
         value={classeId}
         onChange={e => setClasseId(e.target.value)}
-        options={[{ value: '', label: t('acces_familles.fiches_toute_ecole', 'Toute l’école') }, ...classes.map(c => ({ value: c.id, label: c.nom_fr }))]}
+        placeholder={t('acces_familles.fiches_choisir', '— Choisir une classe —')}
+        options={[...classes.map(c => ({ value: c.id, label: c.nom_fr })), { value: TOUTE_ECOLE, label: t('acces_familles.fiches_toute_ecole', 'Toute l’école') }]}
       />
+      {classeId === TOUTE_ECOLE && (
+        <div role="note" style={{ fontSize: 12.5, marginTop: 8, color: 'var(--warning-text, #8a5a00)', background: 'var(--warning-soft, #fff4df)', borderRadius: 'var(--r-md)', padding: '6px 10px' }}>
+          {t('acces_familles.fiches_toute_ecole_avert', 'Une fiche pour chaque famille de l’école. Les codes des fiches déjà imprimées et pas encore utilisés seront annulés.')}
+        </div>
+      )}
       {bilan && (
         <div role="status" style={{ fontSize: 13, marginTop: 12, color: 'var(--ink-2)' }}>
           {t('acces_familles.fiches_bilan', '{{n}} fiche(s) générée(s).', { n: bilan.fiches })}
@@ -64,7 +74,7 @@ export function FichesConnexion({ isOpen, onClose }: { isOpen: boolean; onClose:
       )}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
         <Button variant="secondary" onClick={fermer}>{t('actions.fermer', 'Fermer')}</Button>
-        <Button onClick={telecharger} loading={chargement}>{t('acces_familles.fiches_telecharger', 'Télécharger le PDF')}</Button>
+        <Button onClick={telecharger} loading={chargement} disabled={!classeId}>{t('acces_familles.fiches_telecharger', 'Télécharger le PDF')}</Button>
       </div>
     </Modal>
   );

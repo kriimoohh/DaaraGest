@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '../../components/ui/Modal';
 import { clientFamille, NonConnecteError, type ClientEspace } from './api';
 import { compresserPhoto } from './JustificationsFamille';
+import { confirmer } from '../../store/confirmStore';
 import type { PortailData } from '../PortailParent';
 
 // Devoirs rendus en photo (lot E) : « Rendre en photo » sur chaque devoir de l'onglet Devoirs,
@@ -74,7 +75,7 @@ export function useRendusFamille(eleveId: string | null, onDeconnecte: () => voi
   }
 
   async function retirer() {
-    if (!devoir || !eleveId || !window.confirm(t('rendus.confirmer_retrait', 'Retirer ce devoir rendu ?'))) return;
+    if (!devoir || !eleveId || !(await confirmer({ message: t('rendus.confirmer_retrait', 'Retirer ce devoir rendu ?'), danger: true }))) return;
     try { await api.appel(`${api.prefixe}/devoirs/${devoir.id}/rendu`, { method: 'DELETE' }); fermer(); charger(); } catch (e) { gerer(e); }
   }
 

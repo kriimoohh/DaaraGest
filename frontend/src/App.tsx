@@ -5,6 +5,7 @@ import { LandingPage } from './pages/LandingPage';
 import { Dashboard } from './pages/Dashboard';
 import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/ui/ProtectedRoute';
+import { ConfirmHost } from './components/ui/ConfirmHost';
 import './i18n';
 
 // Quand un nouveau déploiement renomme les chunks, l'ancien index-*.js
@@ -207,6 +208,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      <ConfirmHost />
     </BrowserRouter>
   );
 }

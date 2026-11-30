@@ -9,6 +9,7 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
+import { confirmer } from '../../store/confirmStore';
 import { useAuthStore } from '../../store/authStore';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -312,7 +313,7 @@ export function CalendrierPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t('calendrier.confirm_suppression'))) return;
+    if (!(await confirmer({ message: t('calendrier.confirm_suppression'), danger: true }))) return;
     try {
       await api.delete(`/api/v1/calendrier/${id}`);
       toast.success(t('calendrier.evenement_supprime'));
