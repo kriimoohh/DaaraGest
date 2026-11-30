@@ -57,6 +57,8 @@ import { rendusDevoirsRoutes } from './modules/rendus-devoirs/rendus-devoirs.rou
 import { accesElevesRoutes } from './modules/espace-eleve/acces-eleves.routes';
 import { espaceEleveRoutes } from './modules/espace-eleve/eleve.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
+import { demarrerHorlogeMesures, arreterHorlogeMesures } from './modules/mesures/horloge';
+import { observerRequete } from './modules/mesures/observer';
 import { familleRoutes } from './modules/famille/famille.routes';
 
 // La validation des variables d'environnement (JWT_SECRET, QR_SECRET, etc.)
@@ -184,6 +186,10 @@ async function build() {
     return payload;
   });
 
+  // Mesures d'usage agrégées (console plateforme) : comptage en mémoire, écrit en base chaque minute
+  // par l'horloge des mesures. Aucune écriture par requête.
+  fastify.addHook('onResponse', (request, reply, done) => { observerRequete(request, reply); done(); });
+
   fastify.get('/health', async (_req, reply) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
@@ -258,11 +264,20 @@ async function build() {
 async function start() {
   const app = await build();
   const port = env.PORT;
-  app.addHook('onClose', async () => { arreterHorloge(); });
+  app.addHook('onClose', async () => { arreterHorloge(); await arreterHorlogeMesures(); });
   try {
     await app.listen({ port, host: '0.0.0.0' });
     // Alertes WhatsApp programmées (récapitulatif du soir, rappel du mois) : une vérification par minute.
     demarrerHorloge();
+    demarrerHorlogeMesures();
+    // Arrêt du conteneur (déploiement) : fermeture propre, pour écrire les mesures de la dernière minute.
+    // Filet de sécurité : sortie forcée au bout de 8 s.
+    const arreter = () => {
+      setTimeout(() => process.exit(0), 8000).unref();
+      app.close().then(() => process.exit(0), () => process.exit(1));
+    };
+    process.once('SIGTERM', arreter);
+    process.once('SIGINT', arreter);
   } catch (err) {
     app.log.error(err);
     process.exit(1);

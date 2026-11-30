@@ -1,0 +1,200 @@
+# Administration de la plateforme : mesures, tableau de bord, modules par école (conception)
+
+Date : 2026-11-30. Arbitrages de l'utilisateur :
+
+1. **Activation des modules = B** : la plateforme fixe les modules auxquels l'école a droit. L'administrateur de l'école peut ensuite masquer ceux qu'il n'utilise pas.
+2. **Accès par rôle = B** : quelques réglages prédéfinis par école, sans grille libre rôle × module. Les choix de sécurité déjà faits restent acquis (le directeur n'a pas accès aux finances, l'audit est réservé à l'admin et au gestionnaire).
+3. **Mesures agrégées** par école et par rôle. Aucun détail par personne n'est visible.
+4. **Offres et abonnements : plus tard.** Le catalogue de modules doit pouvoir les accueillir.
+5. **Ordre** : on mesure d'abord. Le menu est réorganisé après 2 à 3 semaines de collecte.
+
+Point de départ :
+- La console plateforme (`modules/plateforme`, page `/plateforme`) liste les écoles, leurs effectifs et la dernière connexion, et tient un journal.
+- On ne mesure rien de l'usage.
+- Coolify (Sentinel) mesure le processeur, la mémoire et le disque du serveur entier.
+
+---
+
+## Phase 1 — Mesurer
+
+### Principes
+
+- **On compte, on ne trace pas.** On n'enregistre que des compteurs agrégés par école, profil, route et heure. On ne conserve ni contenu de requête, ni paramètre, ni identifiant d'élève, ni adresse IP.
+- **Coût quasi nul pour l'application.** Les requêtes sont comptées en mémoire. Une écriture groupée en base a lieu chaque minute, jamais une par requête.
+- **Pas de doublon pendant un déploiement**, même si deux conteneurs tournent en même temps : chaque processus *ajoute* ses compteurs (`INSERT … ON CONFLICT DO UPDATE SET nb = nb + EXCLUDED.nb`).
+- **Isolation des tables** : les tables qui portent `etablissement_id` reçoivent la politique RLS habituelle, car le test `rls.itest.ts` l'exige. Elles ne sont écrites et lues que hors isolation : par l'horloge des mesures et par la console plateforme.
+- **Mesurer ne doit jamais casser l'application** : toute erreur d'écriture est envoyée à Sentry et le lot est abandonné. Une requête utilisateur n'échoue jamais à cause de la mesure.
+
+### Données
+
+**`UsageApi`** : appels à l'API, par heure.
+
+- **Clé unique** : (`etablissement_id`, `heure`, `profil`, `methode`, `route`).
+  - `etablissement_id` vaut `''` pour une requête sans école (connexion, pages publiques). Il n'y a pas de clé étrangère.
+- **Champs** :
+  - `module` : premier segment après `/api/v1/` ;
+  - `route` : modèle de route Fastify (`/api/v1/eleves/:id`), jamais l'adresse réelle. Une route inconnue (404) est notée `(inconnue)` ;
+  - `profil` : rôle du personnel, `famille`, `eleve` ou `anonyme` ;
+  - `nb`, `nb_4xx`, `nb_5xx` ;
+  - `duree_totale_ms`, `duree_max_ms` ;
+  - histogramme de durée en 5 seaux (`d_100`, `d_300`, `d_1000`, `d_3000`, `d_plus`), pour estimer le 95ᵉ centile sans garder chaque durée ;
+  - `octets` : taille des réponses, quand elle est connue.
+- **Conservation** : 90 jours.
+
+**`UsageApiJour`** : mêmes colonnes, mais par `jour`.
+
+- Alimentée par la même écriture groupée.
+- Conservée sans limite.
+- C'est elle qui sert aux tendances longues.
+
+**`ActiviteJour`** : présence d'un utilisateur un jour donné. Elle sert à compter les actifs par jour, sur 7 jours et sur 30 jours.
+
+- **Clé unique** : (`etablissement_id`, `jour`, `profil`, `acteur`).
+- **`acteur`** : empreinte HMAC-SHA256 (16 caractères) de l'identifiant du compte (utilisateur, compte famille ou compte élève).
+  - La clé est dérivée de `JWT_SECRET`.
+  - L'empreinte permet de compter des personnes distinctes, mais ne permet pas de retrouver qui. Elle n'est jamais renvoyée par l'API.
+- **Conservation** : 90 jours.
+  - Avant purge, l'horloge consolide chaque jour dans **`ActiviteResume`** (`etablissement_id`, `jour`, `profil`, `actifs_jour`, `actifs_7j`, `actifs_30j`), conservée sans limite.
+
+**`UsagePage`** : pages ouvertes dans l'interface.
+
+- **Clé unique** : (`etablissement_id`, `jour`, `profil`, `page`).
+- `page` est le **modèle** de route du front (`/eleves/:id`), jamais l'adresse réelle.
+- Le front cumule les ouvertures et les envoie toutes les 60 s, et à la fermeture de l'onglet (`sendBeacon`), sur `POST /api/v1/mesures/pages`.
+  - La route se protège seule : liste de pages limitée à 50 lignes, modèles validés par une expression régulière, compteurs plafonnés.
+- Conservation sans limite : le volume est faible.
+
+**`MesureServeur`** : état du processus toutes les 5 minutes. Elle n'est pas rattachée à une école et n'a donc pas de RLS.
+
+- `rss_mo`, `tas_mo` ;
+- latence de la boucle d'évènements : `lag_p99_ms` (`monitorEventLoopDelay`) ;
+- requêtes de la période ;
+- `pdf_nb` et `pdf_duree_ms` : compteurs de `renderPdfHtml` ;
+- `push_ok` et `push_echec` : compteurs de `envoyerNotificationFamille` ;
+- `whatsapp_ok` et `whatsapp_echec`.
+- Conservation : 90 jours.
+
+**`TailleBase`** : relevé quotidien de la base.
+
+- Taille de chaque table (`pg_total_relation_size`) et taille totale (`pg_database_size`) ;
+- **`TailleEcole`** : octets de photos par école (somme de `octet_length(donnees)` sur `PieceJustificative` et `PhotoRendu`) et nombre de lignes des principales tables (élèves, notes, absences, messages).
+- Conservation sans limite : une ligne par table et par jour, pour projeter la croissance.
+
+### Collecte
+
+- **`utils/mesures.ts`** contient le collecteur en mémoire, une `Map` clé → compteurs. Il est pur et testable sans base.
+- **Hook `onResponse`** dans `server.ts` :
+  - il ignore `OPTIONS` et `/health` ;
+  - il lit l'école et le profil :
+    - `request.user` (personnel, posé par `authMiddleware`) ;
+    - `request.famille` ;
+    - `request.eleveConnecte` ;
+    - à défaut, profil `anonyme` et école `''` ;
+  - il prend `request.routeOptions.url` et `reply.elapsedTime`.
+- **`ActiviteJour`** : le même hook note (école, jour, profil, acteur) dans un `Set` en mémoire. Il n'y a qu'une ligne par personne et par jour, même avec 500 requêtes.
+- **Horloge des mesures** (`modules/mesures/horloge.ts`), lancée comme celle des alertes :
+  - **chaque minute** : vidage du collecteur dans `UsageApi`, `UsageApiJour` et `ActiviteJour`, en `INSERT … ON CONFLICT` groupés ;
+  - **toutes les 5 minutes** : une ligne `MesureServeur` ;
+  - **chaque nuit** : `TailleBase`, `TailleEcole`, `ActiviteResume` de la veille, puis purges à 90 jours ;
+  - **à l'arrêt** (`onClose`) : un dernier vidage.
+
+### Livraison
+
+- **PR 1.1** :
+  - tables `UsageApi`, `UsageApiJour`, `ActiviteJour` et `ActiviteResume` ;
+  - collecteur, hook, horloge (vidage, consolidation, purge) ;
+  - tests.
+- **PR 1.2** :
+  - `MesureServeur`, `TailleBase`, `TailleEcole` ;
+  - compteurs PDF, push et WhatsApp ;
+  - `UsagePage` avec sa route et le suivi côté front.
+
+**Tests** :
+- **unitaires** : agrégation, seaux, normalisation des routes, empreinte ;
+- **d'intégration** :
+  - une requête réelle (`app.inject`) incrémente le bon compteur ;
+  - deux vidages s'additionnent ;
+  - la purge ne touche que ce qui a plus de 90 jours ;
+  - la consolidation compte les personnes distinctes ;
+  - aucune adresse réelle n'est stockée (`/eleves/123` est stocké `/eleves/:id`).
+- Chaque test est vérifié par injection de régression.
+
+---
+
+## Phase 2 — Tableau de bord super-admin
+
+La page `/plateforme` (accueil) devient un tableau de bord. Les données viennent de nouvelles routes `GET /api/v1/plateforme/mesures/*`, réservées au super-admin et lues hors isolation. Toutes ont une période : 7, 30 ou 90 jours, ou depuis le début.
+
+- **Vue d'ensemble** :
+  - écoles actives ;
+  - actifs du jour, des 7 jours et des 30 jours, par profil, avec la tendance par rapport à la période précédente ;
+  - adoption de l'espace famille : comptes ouverts et familles actives sur 30 jours, par rapport au nombre d'élèves.
+- **Usage des fonctionnalités** :
+  - classement des modules (appels, pages ouvertes, nombre d'écoles qui s'en servent) ;
+  - pour chaque école, une carte des modules utilisés ou jamais utilisés ;
+  - filtres par profil.
+- **Performance** :
+  - routes les plus lentes (95ᵉ centile estimé), routes les plus appelées ;
+  - taux d'erreurs 5xx ;
+  - PDF générés et leur durée moyenne.
+- **Capacité** :
+  - mémoire et latence du processus ;
+  - taille de la base et projection : « au rythme des 30 derniers jours, +X Go par mois » ;
+  - photos par école ;
+  - processeur et disque du serveur : renvoi vers Coolify (Sentinel), sans le recopier.
+- **Fiche d'une école** :
+  - dernière activité, actifs par profil ;
+  - modules utilisés ;
+  - volume de données ;
+  - alertes : administrateur bloqué, aucune activité depuis 7 jours, fiches famille jamais imprimées, élèves sans numéro de parent.
+
+PR 2.1 : routes de lecture et vue d'ensemble. PR 2.2 : fonctionnalités, performance, capacité et fiche école.
+
+---
+
+## Phase 3 — Modules et accès par école
+
+- **Catalogue** (`config/modules.ts`, dans le code) : clé, libellés fr, ar et en, préfixes d'API, pages du front, dépendances, et le drapeau `socle` (non désactivable).
+  - **Socle** : élèves, classes, matières, notes, bulletins, années scolaires, paramètres, utilisateurs, personnel.
+  - **Optionnels** :
+    - finances ; absences et pointage ; emploi du temps ; calendrier ; cahier de texte ; évaluations ; progression ;
+    - activités ; bibliothèque ; documents ; rapports ; messagerie interne ; alertes WhatsApp ;
+    - espace famille, avec ses sous-modules : carnet, annonces, messagerie famille, rendez-vous, justifications, devoirs en photo, graphiques ;
+    - espace élève.
+  - **Dépendances** : par exemple, les devoirs en photo exigent le cahier de texte et l'espace famille.
+- **`ModuleEtablissement`** (`etablissement_id`, `module`, `autorise`, `masque`, `options` JSON) :
+  - **absence de ligne = autorisé et visible**, donc rien ne change pour les écoles existantes ;
+  - `autorise` est réglé par la plateforme, `masque` par l'administrateur de l'école ;
+  - `options` est le futur emplacement des quotas et de l'offre.
+- **Garde serveur** :
+  - un hook `preHandler` associe le préfixe de la route à son module ;
+  - il répond `403 { code: 'MODULE_INACTIF' }` si le module n'est pas autorisé pour l'école ;
+  - les droits sont gardés en cache 60 s et vidés à chaque modification ;
+  - un module **masqué** par l'école reste accessible à l'API : c'est un choix d'affichage, pas de sécurité.
+- **Interface** :
+  - le menu, les routes, les onglets de l'espace famille et de l'espace élève, et les notifications ignorent les modules inactifs ;
+  - page **Plateforme → École → Modules** (autoriser) et page **Paramètres → Modules** (masquer).
+- **Réglages d'accès prédéfinis** : une liste fermée, enregistrée dans `options` du module concerné. Exemples :
+  - « les professeurs voient les absences de toute la classe » ;
+  - « le surveillant saisit les retards » ;
+  - « les professeurs voient les paiements de leurs élèves » : **non**, reste interdit.
+  
+  Chaque réglage fait l'objet d'une décision au moment de son ajout.
+
+PR 3.1 : catalogue, table, garde serveur, console plateforme. PR 3.2 : masquage par l'école, menu et espaces famille et élève. PR 3.3 : premiers réglages d'accès.
+
+---
+
+## Phase 4 — Réorganiser l'expérience (après 2 à 3 semaines de mesures)
+
+- **Menu par domaines** :
+  - Pilotage ;
+  - Scolarité ;
+  - Pédagogie ;
+  - Communication (messagerie, annonces, carnet et rendez-vous en onglets) ;
+  - Personnel ;
+  - Finances ;
+  - Configuration (années, matières, domaines, mentions, modèles).
+- **Menu filtré** par rôle et par modules actifs. Les pages les plus utilisées du profil, d'après `UsagePage`, sont mises en avant.
+- **Démarrage guidé** d'une nouvelle école : année, classes, élèves, professeurs, fiches famille.
+- Le regroupement exact sera décidé **avec les chiffres** et présenté avant d'être construit.

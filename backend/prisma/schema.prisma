@@ -1880,3 +1880,79 @@ model SessionEleve {
 
   @@index([compte_eleve_id])
 }
+
+// ─── Mesures d'usage (administration plateforme, phase 1) ─────────────────────
+// Compteurs AGRÉGÉS, sans contenu, sans paramètre, sans identifiant lisible. Écrits par l'horloge des
+// mesures (hors isolation), lus seulement par la console plateforme. `etablissement_id` = '' pour une
+// requête sans école (connexion, pages publiques) : pas de clé étrangère.
+// Conception : docs/superpowers/specs/2026-11-30-administration-plateforme-design.md
+
+model UsageApi {
+  etablissement_id String
+  heure            DateTime @db.Timestamp(3)
+  profil           String
+  methode          String
+  route            String
+  module           String
+  nb               Int      @default(0)
+  nb_4xx           Int      @default(0)
+  nb_5xx           Int      @default(0)
+  duree_totale_ms  BigInt   @default(0)
+  duree_max_ms     Int      @default(0)
+  d_100            Int      @default(0)
+  d_300            Int      @default(0)
+  d_1000           Int      @default(0)
+  d_3000           Int      @default(0)
+  d_plus           Int      @default(0)
+  octets           BigInt   @default(0)
+
+  @@id([etablissement_id, heure, profil, methode, route])
+  @@index([heure])
+}
+
+model UsageApiJour {
+  etablissement_id String
+  jour             DateTime @db.Date
+  profil           String
+  methode          String
+  route            String
+  module           String
+  nb               Int      @default(0)
+  nb_4xx           Int      @default(0)
+  nb_5xx           Int      @default(0)
+  duree_totale_ms  BigInt   @default(0)
+  duree_max_ms     Int      @default(0)
+  d_100            Int      @default(0)
+  d_300            Int      @default(0)
+  d_1000           Int      @default(0)
+  d_3000           Int      @default(0)
+  d_plus           Int      @default(0)
+  octets           BigInt   @default(0)
+
+  @@id([etablissement_id, jour, profil, methode, route])
+  @@index([jour])
+}
+
+// Présence d'une personne un jour donné. `acteur` = empreinte HMAC (non réversible) de l'identifiant du
+// compte : sert à compter des personnes DISTINCTES, jamais renvoyée par l'API. Purgée à 90 jours.
+model ActiviteJour {
+  etablissement_id String
+  jour             DateTime @db.Date
+  profil           String
+  acteur           String
+
+  @@id([etablissement_id, jour, profil, acteur])
+  @@index([jour])
+}
+
+// Consolidation quotidienne d'ActiviteJour, conservée sans limite.
+model ActiviteResume {
+  etablissement_id String
+  jour             DateTime @db.Date
+  profil           String
+  actifs_jour      Int
+  actifs_7j        Int
+  actifs_30j       Int
+
+  @@id([etablissement_id, jour, profil])
+}
