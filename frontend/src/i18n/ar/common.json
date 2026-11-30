@@ -329,7 +329,11 @@
     "preview_prenom": "اللقب",
     "preview_sexe": "الجنس",
     "classe_label": "القسم",
-    "export_excel": "⬇ Excel"
+    "export_excel": "⬇ Excel",
+    "parent_n": "الولي {{n}}",
+    "ajouter_parent": "إضافة ولي",
+    "retirer_parent": "حذف",
+    "err_parent_nom_req": "اسم الولي مطلوب"
   },
   "affectation": {
     "menu": "الإسنادات (الأقسام)",

@@ -329,7 +329,11 @@
     "preview_prenom": "Prénom",
     "preview_sexe": "Sexe",
     "classe_label": "Classe",
-    "export_excel": "⬇ Excel"
+    "export_excel": "⬇ Excel",
+    "parent_n": "Parent {{n}}",
+    "ajouter_parent": "Ajouter un parent",
+    "retirer_parent": "Retirer",
+    "err_parent_nom_req": "Le nom du parent est requis"
   },
   "affectation": {
     "menu": "Affectations (classes)",
