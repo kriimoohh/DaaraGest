@@ -37,10 +37,19 @@ export function grouperParNumero(eleves: EleveFiche[]): { fiches: FicheFamille[]
   return { fiches, sans_numero };
 }
 
-// Adresse publique de l'interface : FRONTEND_URL, sinon la première origine CORS autorisée.
-export function adresseInterface(): string {
-  const brute = process.env.FRONTEND_URL || env.CORS_ORIGIN.split(',').map(s => s.trim()).find(Boolean) || 'http://localhost:5173';
-  return brute.replace(/\/+$/, '');
+// Adresse publique de l'interface imprimée sur les fiches (QR + adresse en clair) :
+// 1. FRONTEND_URL si elle est réglée ;
+// 2. sinon l'origine du navigateur qui imprime, SI elle fait partie des origines CORS autorisées
+//    (on imprime depuis dg.sakai.sn → la fiche mène à dg.sakai.sn, même si test-dg est listée avant) ;
+// 3. sinon la première origine CORS autorisée.
+// Une origine inconnue n'est jamais reprise : la fiche ne doit pas pouvoir pointer vers un site tiers.
+export function adresseInterface(origine?: string | string[]): string {
+  const sansBarre = (u: string) => u.trim().replace(/\/+$/, '');
+  if (process.env.FRONTEND_URL) return sansBarre(process.env.FRONTEND_URL);
+  const autorisees = env.CORS_ORIGIN.split(',').map(sansBarre).filter(Boolean);
+  const demandee = typeof origine === 'string' ? sansBarre(origine) : '';
+  if (demandee && autorisees.includes(demandee)) return demandee;
+  return autorisees[0] ?? 'http://localhost:5173';
 }
 
 // Avec le code personnel, le QR connecte directement le parent (la fiche est remise en main propre).
@@ -173,10 +182,10 @@ export async function preparerFiches(etablissement_id: string, classe_id?: strin
   return { ecole, ...grouperParNumero(eleves) };
 }
 
-export async function genererFichesPdf(etablissement_id: string, classe_id: string | undefined, acteur: string): Promise<{ pdf: Buffer; nb_fiches: number; nb_sans_numero: number }> {
+export async function genererFichesPdf(etablissement_id: string, classe_id: string | undefined, acteur: string, origine?: string): Promise<{ pdf: Buffer; nb_fiches: number; nb_sans_numero: number }> {
   const { ecole, fiches, sans_numero } = await preparerFiches(etablissement_id, classe_id);
   if (fiches.length === 0 && sans_numero.length === 0) throw new FichesError('Aucun élève inscrit dans cette sélection');
-  const base = adresseInterface();
+  const base = adresseInterface(origine);
   // Un code personnel (30 jours, usage unique) par numéro ; réimprimer annule les précédents.
   const codes = await creerCodesFiches(etablissement_id, fiches.map(f => f.telephone), acteur);
   const valable_jusquau = new Date(Date.now() + CODE_FICHE_DUREE_MS);
