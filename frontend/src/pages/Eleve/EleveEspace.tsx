@@ -2,7 +2,7 @@ import { useEffect, useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect } from '../../components/ui/LanguageSelect';
-import { VueEleve, type PortailData } from '../PortailParent';
+import { VueEleve, libellesPeriodes, type PortailData } from '../PortailParent';
 import { AgendaFamille } from '../Famille/AgendaFamille';
 import { GraphiquesFamille } from '../Famille/GraphiquesFamille';
 import { useRendusFamille } from '../Famille/RendusFamille';
@@ -13,7 +13,7 @@ import { appelEleve, clientEleve, MotDePasseAChangerError, type ProfilEleve } fr
 // paiements ni les échanges école ↔ parents ; l'élève rend lui-même ses devoirs en photo.
 // À la première connexion (mot de passe de la fiche), il choisit d'abord son mot de passe.
 export function EleveEspacePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [profil, setProfil] = useState<ProfilEleve | null>(null);
   const [donnees, setDonnees] = useState<PortailData | null>(null);
@@ -44,12 +44,16 @@ export function EleveEspacePage() {
 
   if (!profil) return <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 48 }}>{erreur ?? t('portail_parent.chargement')}</div>;
 
-  const enTete = (
+  // Avec les données, la carte de VueEleve affiche déjà le nom et le matricule : l'en-tête
+  // ne porte alors que l'école (sinon tout apparaît deux fois).
+  const enTete = (avecEleve: boolean) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12, color: 'var(--ink-4)' }}>{profil.etablissement?.nom_fr} · {t('eleve_espace.titre_connexion', 'Espace élève')}</div>
-        <div style={{ fontSize: 18, fontWeight: 700 }}>{profil.eleve?.prenom_fr} {profil.eleve?.nom_fr}</div>
-        <div className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>{profil.eleve?.matricule}</div>
+        {avecEleve && <>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>{profil.eleve?.prenom_fr} {profil.eleve?.nom_fr}</div>
+          <div className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>{profil.eleve?.matricule}</div>
+        </>}
       </div>
     </div>
   );
@@ -62,14 +66,14 @@ export function EleveEspacePage() {
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => void deconnexion()}>{t('famille.deconnexion', 'Se déconnecter')}</button>
         </div>
         {profil.doit_changer ? (
-          <div className="card card-pad">{enTete}<ChoixMotDePasse onFait={() => { setProfil({ ...profil, doit_changer: false }); void charger(); }} onDeconnecte={versConnexion} /></div>
+          <div className="card card-pad">{enTete(true)}<ChoixMotDePasse onFait={() => { setProfil({ ...profil, doit_changer: false }); void charger(); }} onDeconnecte={versConnexion} /></div>
         ) : !donnees ? (
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{erreur ?? t('portail_parent.chargement')}</div>
         ) : (
           <>
-            <VueEleve data={donnees} enTete={enTete} sansPaiements
+            <VueEleve data={donnees} enTete={enTete(false)} sansPaiements
               agenda={<AgendaFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} client={clientEleve} />}
-              graphiques={<GraphiquesFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} periodeLabels={donnees.periode_labels} client={clientEleve} />}
+              graphiques={<GraphiquesFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} client={clientEleve} />}
               devoirsAction={rendus.action} />
             {rendus.modale}
           </>
