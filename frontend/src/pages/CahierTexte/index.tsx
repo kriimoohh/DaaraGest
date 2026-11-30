@@ -322,9 +322,10 @@ export function CahierTextePage() {
                     {/* Changement saisi par la vie scolaire pour ce jour (cours annulé ou remplacé). */}
                     {c.changement?.type === 'annule' && <Badge variant="danger" label={t('changements_cours.cours_annule', 'Cours annulé')} />}
                     {c.changement?.type === 'remplace' && <Badge variant="info" label={t('changements_cours.remplace_par', 'Remplacé par {{nom}}', { nom: c.changement.remplacant ?? '—' })} />}
+                    {/* Un cours annulé n'a rien à renseigner (il est aussi exclu de la complétude). */}
                     {seance
                       ? <Badge variant="success" dot label={t('cahier.renseignee')} />
-                      : <Badge variant="neutral" dot label={t('cahier.a_renseigner')} />}
+                      : c.changement?.type !== 'annule' && <Badge variant="neutral" dot label={t('cahier.a_renseigner')} />}
                     {verrouille && <Badge variant="warning" dot label={t('cahier.verrouillee')} />}
                   </div>
 

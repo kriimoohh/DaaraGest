@@ -12,6 +12,19 @@ import { codeFiliere, selectFiliereRef } from '../../utils/filiere';
 import { filtreEleve, type Portee } from '../../utils/portee';
 const VALID_SORT_FIELDS = ['nom_fr', 'prenom_fr', 'matricule', 'sexe', 'date_naissance'];
 
+// Recherche « Diop Awa », « Awa Diop » ou « awa CAAM-E » : chaque mot doit se trouver dans le nom,
+// le prénom ou le matricule (avant, la phrase entière devait tenir dans un seul de ces champs).
+export function filtreRecherche(search?: string): Record<string, unknown>[] {
+  const mots = (search ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 5);
+  return mots.map(mot => ({
+    OR: [
+      { nom_fr: { contains: mot, mode: 'insensitive' } },
+      { prenom_fr: { contains: mot, mode: 'insensitive' } },
+      { matricule: { contains: mot, mode: 'insensitive' } },
+    ],
+  }));
+}
+
 export async function listerEleves(
   etablissement_id: string,
   page = 1,
@@ -33,13 +46,8 @@ export async function listerEleves(
   if (actif !== undefined) where.actif = actif;
   if (sexe) where.sexe = sexe;
 
-  if (search) {
-    where.OR = [
-      { nom_fr: { contains: search, mode: 'insensitive' } },
-      { prenom_fr: { contains: search, mode: 'insensitive' } },
-      { matricule: { contains: search, mode: 'insensitive' } },
-    ];
-  }
+  const recherche = filtreRecherche(search);
+  if (recherche.length) where.AND = [...((where.AND as unknown[]) ?? []), ...recherche];
 
   if (classe_id) {
     where.inscriptions = {

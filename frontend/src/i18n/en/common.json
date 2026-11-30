@@ -3026,7 +3026,8 @@
     "nouveau_badge": "New",
     "a_signer_badge": "To sign",
     "de_l_ecole": "From the school",
-    "de_vous": "Sent by the family"
+    "de_vous": "Sent by the family",
+    "signe_par_nom": "Seen and signed by {{nom}} ({{tel}}) on {{date}}"
   },
   "annonces": {
     "titre": "Announcements to families",
@@ -3210,7 +3211,7 @@
     "pas_de_note_periode": "No marks for this term.",
     "plage": "From {{min}} to {{max}} in the class",
     "lecture": "Dot: your child · line: class average · band: lowest to highest mark in the class.",
-    "legende_tableau": "Your child’s mark (class average)"
+    "legende_tableau": "Your child’s mark (class average · lowest–highest mark)"
   },
   "rendus": {
     "onglet": "Handed-in homework",

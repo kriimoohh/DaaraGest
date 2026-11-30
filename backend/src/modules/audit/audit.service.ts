@@ -118,7 +118,7 @@ export async function listerAuditLogs(etablissement_id: string, f: AuditFiltres)
         // Phrase prête à traduire : { cle, params } (voir audit-phrases.ts).
         phrase: construirePhrase(entrees[i], ctx),
         utilisateur_id: r.utilisateur_id,
-        acteur: u ? `${u.prenom_fr} ${u.nom_fr}`.trim() : r.utilisateur_id,
+        acteur: u ? nomComplet(u.prenom_fr, u.nom_fr) : r.utilisateur_id,
         acteur_role: u?.role?.libelle_fr ?? null,
       };
     }),

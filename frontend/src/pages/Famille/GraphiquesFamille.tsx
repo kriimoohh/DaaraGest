@@ -217,11 +217,12 @@ function Evolution({ points, echelle, libelle, t }: { points: Point[]; echelle: 
 // Vue tableau (accessibilité, impression) : mêmes données que les graphiques.
 function Tableau({ f, periodes, libelle, nomMatiere }: { f: Filiere; periodes: number[]; libelle: (p: number) => string; nomMatiere: (m: Matiere) => string }) {
   const { t } = useTranslation();
-  const cellule = (p?: Point) => p ? `${p.eleve != null ? fmt(p.eleve) : '—'}${p.classe ? ` (${fmt(p.classe.moyenne)})` : ''}` : '—';
+  // « 12,5 (10,2 · 6–15) » : la note, puis la moyenne et la plage de la classe (sinon visibles seulement au survol).
+  const cellule = (p?: Point) => p ? `${p.eleve != null ? fmt(p.eleve) : '—'}${p.classe ? ` (${fmt(p.classe.moyenne)} · ${fmt(p.classe.min)}–${fmt(p.classe.max)})` : ''}` : '—';
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
       <table className="table" style={{ width: '100%', fontSize: 13 }}>
-        <caption style={{ textAlign: 'start', padding: 8, fontSize: 12, color: 'var(--ink-4)' }}>{t('graphiques.legende_tableau', 'Note de votre enfant (moyenne de la classe)')}</caption>
+        <caption style={{ textAlign: 'start', padding: 8, fontSize: 12, color: 'var(--ink-4)' }}>{t('graphiques.legende_tableau', 'Note de votre enfant (moyenne de la classe · note la plus basse–la plus haute)')}</caption>
         <thead><tr><th style={{ textAlign: 'start' }}>{t('graphiques.matiere', 'Matière')}</th>{periodes.map(p => <th key={p}>{libelle(p)}</th>)}</tr></thead>
         <tbody>
           <tr><td><strong>{t('graphiques.generale_court', 'Moyenne générale')}</strong></td>{periodes.map(p => <td key={p} className="num" style={{ textAlign: 'center' }}>{cellule(f.generale.find(x => x.periode === p))}</td>)}</tr>
