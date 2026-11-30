@@ -1,6 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { JwtPayload } from '../../utils/jwt';
-import { personnelSchema, affectationSchema } from './personnel.schema';
+import { personnelSchema, affectationSchema, matieresAffectationSchema } from './personnel.schema';
 import {
   listerPersonnel,
   getPersonnel,
@@ -10,6 +10,7 @@ import {
   listerAffectations,
   ajouterAffectation,
   supprimerAffectation,
+  modifierMatieresAffectation,
 } from './personnel.service';
 import { HttpError } from '../../utils/errors';
 
@@ -105,6 +106,18 @@ export async function ajouterAffectationHandler(request: FastifyRequest, reply: 
   try {
     const data = await ajouterAffectation(id, etablissement_id, parsed.data);
     return reply.status(201).send(data);
+  } catch (err) {
+    return reply.status(err instanceof HttpError ? err.statusCode : 400).send({ error: (err as Error).message });
+  }
+}
+
+export async function modifierMatieresAffectationHandler(request: FastifyRequest, reply: FastifyReply) {
+  const { etablissement_id } = request.user as JwtPayload;
+  const { id, classe_id } = request.params as { id: string; classe_id: string };
+  const parsed = matieresAffectationSchema.safeParse(request.body);
+  if (!parsed.success) return reply.status(400).send({ error: parsed.error.errors[0].message });
+  try {
+    return reply.send(await modifierMatieresAffectation(id, classe_id, etablissement_id, parsed.data.matiere_ids));
   } catch (err) {
     return reply.status(err instanceof HttpError ? err.statusCode : 400).send({ error: (err as Error).message });
   }

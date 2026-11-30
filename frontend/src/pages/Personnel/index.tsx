@@ -133,17 +133,20 @@ interface AffectationGroupe {
   classe: { id: string; nom_fr: string; filiere: string };
   annee_scolaire: { id: string; libelle: string };
   nb_matieres: number;
+  matiere_ids: string[];
+  programme: { id: string; nom_fr: string; nom_ar: string | null }[];
 }
 
-// Gestion des affectations d'un enseignant par classe — année courante.
-// Rattache le prof à toutes les matières de la classe → débloque la saisie de
-// notes (teachingPolicy).
+// Gestion des affectations d'un enseignant — année courante. Ajouter une classe le rattache à toutes
+// ses matières ; on décoche ensuite celles qu'il n'enseigne pas. Ce sont ces matières qui ouvrent la
+// saisie des notes (teachingPolicy), les devoirs rendus et la messagerie des familles.
 function AffectationsModal({ personnelId, nom, anneeId, onClose, onChanged, api }: {
   personnelId: string; nom: string; anneeId: string;
   onClose: () => void; onChanged: () => void; api: ReturnType<typeof useApi>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [affectations, setAffectations] = useState<AffectationGroupe[]>([]);
+  const [enCours, setEnCours] = useState<string | null>(null); // classe dont les matières s'enregistrent
   const [classes, setClasses] = useState<{ id: string; nom_fr: string; filiere: string }[]>([]);
   const [classeId, setClasseId] = useState('');
   const [loading, setLoading] = useState(true);
@@ -180,6 +183,18 @@ function AffectationsModal({ personnelId, nom, anneeId, onClose, onChanged, api 
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('affectation.erreur'));
     } finally { setAdding(false); }
+  }
+
+  async function basculerMatiere(a: AffectationGroupe, matiere_id: string) {
+    const voulues = a.matiere_ids.includes(matiere_id) ? a.matiere_ids.filter(m => m !== matiere_id) : [...a.matiere_ids, matiere_id];
+    if (voulues.length === 0) { toast.error(t('affectation.au_moins_une')); return; }
+    setEnCours(a.classe.id);
+    try {
+      setAffectations(await api.put<AffectationGroupe[]>(`/api/v1/personnel/${personnelId}/affectations/${a.classe.id}`, { matiere_ids: voulues }));
+      onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('affectation.erreur'));
+    } finally { setEnCours(null); }
   }
 
   async function handleRemove(classe_id: string) {
@@ -222,12 +237,23 @@ function AffectationsModal({ personnelId, nom, anneeId, onClose, onChanged, api 
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {affectations.map((a) => (
-                <div key={a.classe.id} className="row" style={{ justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: 'var(--paper-2)', border: '1px solid var(--rule)', borderRadius: 6 }}>
-                  <span style={{ fontSize: 13 }}>
-                    <strong>{a.classe.nom_fr}</strong> <span className="muted">({a.classe.filiere})</span>
-                    <span className="muted" style={{ fontSize: 11 }}> · {a.nb_matieres} {t('affectation.matieres_count')}</span>
-                  </span>
-                  <button className="btn btn-ghost btn-sm" onClick={() => handleRemove(a.classe.id)} title={t('actions.supprimer')}>✕</button>
+                <div key={a.classe.id} style={{ padding: '8px 10px', background: 'var(--paper-2)', border: '1px solid var(--rule)', borderRadius: 6 }}>
+                  <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 13 }}>
+                      <strong>{a.classe.nom_fr}</strong> <span className="muted">({a.classe.filiere})</span>
+                      <span className="muted" style={{ fontSize: 11 }}> · {t('affectation.n_sur_m', { n: a.matiere_ids.length, m: a.programme.length })}</span>
+                    </span>
+                    <button className="btn btn-ghost btn-sm" onClick={() => handleRemove(a.classe.id)} title={t('affectation.retirer_classe')} aria-label={t('affectation.retirer_classe')}>✕</button>
+                  </div>
+                  {/* Matières enseignées dans cette classe : décocher celles que l'enseignant n'a pas. */}
+                  <div role="group" aria-label={t('affectation.matieres_enseignees')} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 6 }}>
+                    {a.programme.map(m => (
+                      <label key={m.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, cursor: enCours ? 'wait' : 'pointer' }}>
+                        <input type="checkbox" checked={a.matiere_ids.includes(m.id)} disabled={enCours === a.classe.id} onChange={() => void basculerMatiere(a, m.id)} />
+                        {i18n.language.startsWith('ar') && m.nom_ar ? m.nom_ar : m.nom_fr}
+                      </label>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -797,6 +823,11 @@ export function PersonnelPage() {
                         icon: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x={3} y={3} width={7} height={7}/><rect x={14} y={3} width={7} height={7}/><rect x={3} y={14} width={7} height={7}/><path d="M14 14h3v3m0-3h3v3m-3 3h3"/></svg>,
                         onClick: () => setQrTarget(p),
                       },
+                      ...(canGererAffectations ? [{
+                        label: t('affectation.menu'),
+                        icon: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>,
+                        onClick: () => setAffectTarget(p),
+                      }] : []),
                       {
                         label: carteUniqueLoading === p.id
                           ? t('personnel.carte_generation')

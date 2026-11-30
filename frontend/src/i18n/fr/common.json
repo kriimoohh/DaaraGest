@@ -339,14 +339,18 @@
     "menu": "Affectations (classes)",
     "carte_label": "Affectations",
     "titre": "Affectations — {{nom}}",
-    "aide": "Rattachez l'enseignant aux classes où il enseigne (année courante). Indispensable pour qu'il puisse saisir les notes.",
+    "aide": "Ajoutez les classes où l’enseignant intervient (année courante) : toutes leurs matières sont cochées. Décochez ensuite celles qu’il n’enseigne pas. Ces matières déterminent les notes qu’il peut saisir, les devoirs rendus qu’il voit et les messages des familles.",
     "classe": "Classe",
     "choisir_classe": "— Choisir une classe —",
     "matieres_count": "matière(s)",
     "ajouter": "Ajouter l'affectation",
     "ajoutee": "Affectation ajoutée",
     "aucune": "Aucune affectation pour cette année.",
-    "erreur": "Erreur lors de l'opération"
+    "erreur": "Erreur lors de l'opération",
+    "n_sur_m": "{{n}}/{{m}} matière(s)",
+    "au_moins_une": "Gardez au moins une matière, ou retirez la classe.",
+    "retirer_classe": "Retirer cette classe",
+    "matieres_enseignees": "Matières enseignées"
   },
   "personnel": {
     "rh": "Ressources humaines",

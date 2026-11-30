@@ -716,14 +716,18 @@
     "menu": "Assignments (classes)",
     "carte_label": "Assignments",
     "titre": "Assignments — {{nom}}",
-    "aide": "Attach the teacher to the classes where they teach (current year). Required for them to enter grades.",
+    "aide": "Add the classes where the teacher works (current year): all their subjects are ticked. Then untick the ones they do not teach. These subjects decide which marks they can enter, which handed-in homework they see and the family messages.",
     "classe": "Class",
     "choisir_classe": "— Choose a class —",
     "matieres_count": "subject(s)",
     "ajouter": "Add the assignment",
     "ajoutee": "Assignment added",
     "aucune": "No assignment for this year.",
-    "erreur": "Error during the operation"
+    "erreur": "Error during the operation",
+    "n_sur_m": "{{n}}/{{m}} subject(s)",
+    "au_moins_une": "Keep at least one subject, or remove the class.",
+    "retirer_classe": "Remove this class",
+    "matieres_enseignees": "Subjects taught"
   },
   "bulletin": {
     "titre": "Report cards",

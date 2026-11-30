@@ -41,6 +41,13 @@ export type PersonnelInput = z.infer<typeof personnelSchema>;
 
 export const affectationSchema = z.object({
   classe_id: z.string().uuid(),
+  // Facultatif : sans liste, toutes les matières du programme de la classe (comportement historique).
+  matiere_ids: z.array(z.string().min(1).max(64)).min(1).max(60).optional(),
+});
+
+// Remplace les matières enseignées dans une classe déjà affectée (au moins une ; sinon retirer l'affectation).
+export const matieresAffectationSchema = z.object({
+  matiere_ids: z.array(z.string().min(1).max(64)).min(1, 'Gardez au moins une matière, ou retirez la classe').max(60),
 });
 
 export type AffectationInput = z.infer<typeof affectationSchema>;
