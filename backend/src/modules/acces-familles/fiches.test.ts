@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { grouperParNumero, htmlFiches, lienConnexion, adresseInterface, EleveFiche } from './fiches';
+import { env } from '../../config/env';
 
 const el = (id: string, prenom: string, classe: string, tels: (string | null)[]): EleveFiche => ({
   id, nom_fr: 'Diop', prenom_fr: prenom, classes: classe ? [classe] : [], parents: tels.map(t => ({ telephone_norm: t })),
@@ -46,6 +47,31 @@ describe('lienConnexion / adresseInterface', () => {
     try { expect(adresseInterface()).toBe('https://ecole.example'); } finally {
       if (avant === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = avant;
     }
+  });
+
+  // Incident prod 2026-11-30 : sans FRONTEND_URL, la 1re origine CORS (test-dg) partait sur les fiches de dg.
+  describe('sans FRONTEND_URL', () => {
+    const avecCors = (cors: string, f: () => void) => {
+      const avantUrl = process.env.FRONTEND_URL, avantCors = env.CORS_ORIGIN;
+      delete process.env.FRONTEND_URL;
+      env.CORS_ORIGIN = cors;
+      try { f(); } finally {
+        env.CORS_ORIGIN = avantCors;
+        if (avantUrl !== undefined) process.env.FRONTEND_URL = avantUrl;
+      }
+    };
+    const CORS = 'https://test-dg.sakai.sn, https://dg.sakai.sn/';
+    it("reprend l'origine du navigateur qui imprime quand elle est autorisée", () => avecCors(CORS, () => {
+      expect(adresseInterface('https://dg.sakai.sn')).toBe('https://dg.sakai.sn');
+      expect(adresseInterface('https://test-dg.sakai.sn')).toBe('https://test-dg.sakai.sn');
+    }));
+    it('ignore une origine inconnue (jamais de lien vers un site tiers)', () => avecCors(CORS, () => {
+      expect(adresseInterface('https://pirate.example')).toBe('https://test-dg.sakai.sn');
+      expect(adresseInterface(['https://dg.sakai.sn'])).toBe('https://test-dg.sakai.sn');
+    }));
+    it('sans origine : la première origine autorisée', () => avecCors(CORS, () => {
+      expect(adresseInterface()).toBe('https://test-dg.sakai.sn');
+    }));
   });
 });
 

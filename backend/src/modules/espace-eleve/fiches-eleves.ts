@@ -68,9 +68,9 @@ export function htmlFichesEleves(ecole: { nom_fr: string; code: string }, fiches
   </style></head><body>${pages.join('')}</body></html>`;
 }
 
-export async function pdfFichesEleves(etablissement_id: string, identifiants: IdentifiantsEleve[]): Promise<Buffer> {
+export async function pdfFichesEleves(etablissement_id: string, identifiants: IdentifiantsEleve[], origine?: string): Promise<Buffer> {
   const ecole = await prisma.etablissement.findUniqueOrThrow({ where: { id: etablissement_id }, select: { nom_fr: true, code: true } });
-  const base = adresseInterface();
+  const base = adresseInterface(origine);
   const fiches = await Promise.all(identifiants.map(async f => {
     const lien = lienConnexionEleve(base, ecole.code, f.matricule);
     return { ...f, lien, qr: await QRCode.toDataURL(lien, { width: 400, margin: 1, errorCorrectionLevel: 'M' }) };

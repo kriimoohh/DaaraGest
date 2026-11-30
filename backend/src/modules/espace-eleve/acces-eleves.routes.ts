@@ -44,7 +44,7 @@ export async function accesElevesRoutes(fastify: FastifyInstance) {
       const { classe, identifiants } = await genererComptesClasse(etab, p.data.classe_id, p.data.tous);
       if (identifiants.length === 0) return reply.status(409).send({ error: 'Tous les élèves de cette classe ont déjà un compte. Cochez « toute la classe » pour réimprimer.' });
       await logAction(etab, u(request).id, 'ESPACE_ELEVE', 'Classe', p.data.classe_id, { classe_id: p.data.classe_id, count: identifiants.length, tous: p.data.tous });
-      return pdf(reply.header('X-Fiches', String(identifiants.length)), await pdfFichesEleves(etab, identifiants), `fiches-eleves-${classe.replace(/[^\w-]+/g, '_')}.pdf`);
+      return pdf(reply.header('X-Fiches', String(identifiants.length)), await pdfFichesEleves(etab, identifiants, request.headers.origin), `fiches-eleves-${classe.replace(/[^\w-]+/g, '_')}.pdf`);
     } catch (e) { return erreur(e, reply); }
   });
 
@@ -53,7 +53,7 @@ export async function accesElevesRoutes(fastify: FastifyInstance) {
     try {
       const id = await reinitialiser(etab, (request.params as { eleve_id: string }).eleve_id);
       await logAction(etab, u(request).id, 'ESPACE_ELEVE', 'CompteEleve', id.eleve_id, { code: 'reinitialise', nom: `${id.prenom_fr} ${id.nom_fr}`, matricule: id.matricule });
-      return pdf(reply, await pdfFichesEleves(etab, [id]), `fiche-eleve-${id.matricule.replace(/[^\w-]+/g, '_')}.pdf`);
+      return pdf(reply, await pdfFichesEleves(etab, [id], request.headers.origin), `fiche-eleve-${id.matricule.replace(/[^\w-]+/g, '_')}.pdf`);
     } catch (e) { return erreur(e, reply); }
   });
 

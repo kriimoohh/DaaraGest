@@ -94,7 +94,7 @@ export async function accesFamillesRoutes(fastify: FastifyInstance) {
     if (!p.success) return reply.status(400).send({ error: 'Classe invalide' });
     try {
       const { etablissement_id, id: acteur } = u(request);
-      const r = await genererFichesPdf(etablissement_id, p.data.classe_id, acteur);
+      const r = await genererFichesPdf(etablissement_id, p.data.classe_id, acteur, request.headers.origin);
       await logAction(etablissement_id, acteur, 'FAMILLE_CODE', 'CompteFamille', 'fiches', { count: r.nb_fiches, code: 'fiches' });
       return reply
         .header('Content-Type', 'application/pdf')
