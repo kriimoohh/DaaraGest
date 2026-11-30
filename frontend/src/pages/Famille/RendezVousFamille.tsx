@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { confirmer } from '../../store/confirmStore';
 import { appelFamille, NonConnecteError } from './api';
 
 interface Professeur { id: string; nom: string; matieres: { fr: string; ar: string | null }[] }
@@ -54,7 +55,7 @@ export function RendezVousFamille({ eleveId, onDeconnecte, onAFaire }: { eleveId
   }
 
   async function annuler(r: RendezVous) {
-    if (!window.confirm(t('rdv_famille.confirmer_annulation', 'Annuler ce rendez-vous ?'))) return;
+    if (!(await confirmer({ message: t('rdv_famille.confirmer_annulation', 'Annuler ce rendez-vous ?'), danger: true }))) return;
     setErreur(null);
     try { await appelFamille(`/enfants/${eleveId}/rendez-vous/${r.id}/annuler`, { method: 'POST' }); await charger(); } catch (e) { gerer(e); }
   }

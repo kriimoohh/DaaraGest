@@ -232,7 +232,14 @@ describe('l\'école garde la main', () => {
   it('désactiver coupe la session tout de suite ; réactiver permet de revenir', async () => {
     expect((await ecole('PATCH', `/eleves/${ids.awa}`, { actif: false })).statusCode).toBe(200);
     expect((await eleveApi(sessionAwa, 'GET', '/donnees')).statusCode).toBe(401);
-    expect((await connexion(mat(ids.awa), 'MonSecret2026')).statusCode).toBe(401);
+    // Bon mot de passe : l'élève apprend que l'accès est suspendu ; mauvais : réponse habituelle.
+    const suspendu = await connexion(mat(ids.awa), 'MonSecret2026');
+    expect(suspendu.statusCode).toBe(403);
+    expect(suspendu.json().code).toBe('ACCES_SUSPENDU');
+    expect(suspendu.headers['set-cookie']).toBeUndefined();
+    const faux = await connexion(mat(ids.awa), 'pas-le-bon');
+    expect(faux.statusCode).toBe(401);
+    expect(faux.json()).toEqual({ error: 'Matricule ou mot de passe incorrect.' });
     expect((await ecole('PATCH', `/eleves/${ids.awa}`, { actif: true })).statusCode).toBe(200);
     // L'ancienne session ne revit pas à la réactivation : il faut se reconnecter.
     invaliderEtatSessionEleve();
@@ -245,7 +252,10 @@ describe('l\'école garde la main', () => {
   it('fermer le niveau coupe l\'espace (session et connexion)', async () => {
     await ecole('PUT', '/niveaux', { niveau_ids: [] });
     expect((await eleveApi(sessionAwa, 'GET', '/donnees')).statusCode).toBe(401);
-    expect((await connexion(mat(ids.awa), 'MonSecret2026')).statusCode).toBe(401);
+    const ferme = await connexion(mat(ids.awa), 'MonSecret2026');
+    expect(ferme.statusCode).toBe(403);
+    expect(ferme.json().code).toBe('NON_OUVERT');
+    expect((await connexion(mat(ids.awa), 'pas-le-bon')).statusCode).toBe(401);
     await ecole('PUT', '/niveaux', { niveau_ids: [n1] });
   });
 

@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/Badge';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
 import { useNoteMax } from '../../store/noteScaleStore';
+import { confirmer } from '../../store/confirmStore';
 import { useAuthStore } from '../../store/authStore';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ export function ActivitesPage() {
   };
 
   const deleteAct = async (a: Activite) => {
-    if (!confirm(`Supprimer "${a.nom_fr}" et toutes ses données ?`)) return;
+    if (!(await confirmer({ message: t('activite.confirm_suppr_activite', { nom: a.nom_fr }), danger: true }))) return;
     try { await api.delete(`/api/v1/activites/${a.id}`); toast.success(t('activite.ok_supprimee')); loadActivites(); }
     catch (err) { toast.error((err as Error).message); }
   };
@@ -183,7 +184,7 @@ export function ActivitesPage() {
 
   const desinscrireEleve = async (insc: Inscription) => {
     if (!activeAct || !anneeId) return;
-    if (!confirm(`Désinscrire ${insc.eleve.prenom_fr} ${insc.eleve.nom_fr} ?`)) return;
+    if (!(await confirmer({ message: t('activite.confirm_desinscrire', { nom: `${insc.eleve.prenom_fr} ${insc.eleve.nom_fr}` }), danger: true }))) return;
     try {
       await api.delete(`/api/v1/activites/${activeAct.id}/inscriptions/${insc.eleve.id}?annee_scolaire_id=${anneeId}`);
       toast.success(t('activite.ok_desinscription')); loadInscriptions(); loadActivites();
@@ -208,7 +209,7 @@ export function ActivitesPage() {
 
   const supprimerSeance = async (s: Seance) => {
     if (!activeAct) return;
-    if (!confirm(t('activite.confirm_suppr_seance'))) return;
+    if (!(await confirmer({ message: t('activite.confirm_suppr_seance'), danger: true }))) return;
     try {
       await api.delete(`/api/v1/activites/${activeAct.id}/seances/${s.id}`);
       toast.success(t('activite.ok_seance_supprimee'));

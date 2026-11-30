@@ -34,7 +34,8 @@ function appareil(ua: string | undefined) {
   return /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'Mac' : 'Appareil';
 }
 const erreur = (reply: FastifyReply, e: unknown) => {
-  if (e instanceof EspaceEleveError || e instanceof RenduError) return reply.status(e.statusCode).send({ error: e.message });
+  if (e instanceof EspaceEleveError) return reply.status(e.statusCode).send({ error: e.message, ...(e.code ? { code: e.code } : {}) });
+  if (e instanceof RenduError) return reply.status(e.statusCode).send({ error: e.message });
   throw e;
 };
 

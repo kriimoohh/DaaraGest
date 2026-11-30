@@ -10,6 +10,7 @@ import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
+import { confirmer } from '../../store/confirmStore';
 import { Toggle } from '../../components/ui/Toggle';
 
 type Tab = 'etablissement' | 'pedagogie' | 'filieres' | 'niveaux' | 'fonctions' | 'compte' | 'bulletins' | 'tarifs' | 'notifications' | 'securite';
@@ -279,9 +280,9 @@ function BulletinTemplateEditor() {
 
   useEffect(() => { load(); }, [load]);
 
-  const changeType = (next: 'FR' | 'AR' | 'EN' | 'COMBINE' | 'ANNUEL') => {
+  const changeType = async (next: 'FR' | 'AR' | 'EN' | 'COMBINE' | 'ANNUEL') => {
     if (next === type) return;
-    if (dirty && !confirm(t('parametre.confirm_perdre_changements'))) return;
+    if (dirty && !(await confirmer({ message: t('parametre.confirm_perdre_changements'), danger: false }))) return;
     setType(next);
   };
 
@@ -316,7 +317,7 @@ function BulletinTemplateEditor() {
   };
 
   const handleReset = async () => {
-    if (!confirm(t('parametre.confirm_reset_modele'))) return;
+    if (!(await confirmer({ message: t('parametre.confirm_reset_modele'), danger: true }))) return;
     setResetting(true);
     try {
       await api.delete(`/api/v1/bulletins/template/${type}/reset`);
@@ -1135,7 +1136,7 @@ export function ParametresPage() {
   };
 
   const revoquerSessions = async () => {
-    if (!confirm(t('parametre.securite_deconnecter_tout') + ' ?')) return;
+    if (!(await confirmer({ message: t('parametre.securite_deconnecter_tout') + ' ?', danger: true }))) return;
     setSaving('sessions');
     try {
       await api.delete('/api/v1/auth/sessions');

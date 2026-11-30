@@ -10,6 +10,7 @@ import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
 import { useAuthStore } from '../../store/authStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
+import { confirmer } from '../../store/confirmStore';
 import { nomMatiere } from '../../lib/noms';
 
 interface AnneeScolaire { id: string; libelle: string; active: boolean; }
@@ -200,7 +201,7 @@ export function EvaluationsPage() {
   };
 
   const deleteEval = async (ev: Evaluation) => {
-    if (!confirm(t('evaluation.confirm_suppression', { titre: ev.titre }))) return;
+    if (!(await confirmer({ message: t('evaluation.confirm_suppression', { titre: ev.titre }), danger: true }))) return;
     try {
       await api.delete(`/api/v1/evaluations/${ev.id}`);
       toast.success(t('evaluation.ok_supprimee')); loadEvaluations();

@@ -333,7 +333,10 @@
     "parent_n": "Parent {{n}}",
     "ajouter_parent": "Ajouter un parent",
     "retirer_parent": "Retirer",
-    "err_parent_nom_req": "Le nom du parent est requis"
+    "err_parent_nom_req": "Le nom du parent est requis",
+    "ok_supprime_def": "Élève supprimé définitivement",
+    "supprimer_def_titre": "Supprimer définitivement l’élève",
+    "confirm_suppr_def_msg": "Supprimer définitivement « {{prenom}} {{nom}} » ? Cette action est IRRÉVERSIBLE : elle efface toutes ses données (notes, bulletins, paiements, absences…). Pour un archivage réversible, utilisez plutôt « Désactiver »."
   },
   "affectation": {
     "menu": "Affectations (classes)",
@@ -416,7 +419,11 @@
     "date_naissance": "Date de naissance",
     "lieu_naissance": "Lieu de naissance",
     "diplome_academique": "Diplôme académique",
-    "diplome_professionnel": "Diplôme professionnel"
+    "diplome_professionnel": "Diplôme professionnel",
+    "desactiver_compte": "Désactiver le compte",
+    "desactiver_titre": "Désactiver le compte",
+    "desactiver_action": "Désactiver",
+    "desactiver_msg": "« {{nom}} » ne pourra plus se connecter et son identifiant sera libéré. Son historique (notes saisies, pointages, cahier de texte…) est conservé."
   },
   "professeur": {
     "titre": "Professeurs",
@@ -1767,7 +1774,9 @@
     "nom_label": "Nom *",
     "nom_ph": "Ex : Club de football",
     "capacite_label": "Capacité maximale",
-    "capacite_ph": "Illimitée si vide"
+    "capacite_ph": "Illimitée si vide",
+    "confirm_suppr_activite": "Supprimer « {{nom}} » et toutes ses données ?",
+    "confirm_desinscrire": "Désinscrire {{nom}} ?"
   },
   "bibliotheque": {
     "titre": "Bibliothèque",
@@ -2368,7 +2377,9 @@
     "masquer_mdp": "Masquer le mot de passe"
   },
   "confirm": {
-    "titre_suppression": "Confirmer la suppression"
+    "titre_suppression": "Confirmer la suppression",
+    "titre": "Confirmer",
+    "confirmer": "Confirmer"
   },
   "cahier": {
     "eyebrow": "Pédagogie",
@@ -2825,7 +2836,9 @@
       "echec": "Échec",
       "journal": "Tracée (non envoyée)"
     },
-    "appareils_n": "{{n}} appareils"
+    "appareils_n": "{{n}} appareils",
+    "fiches_choisir": "— Choisir une classe —",
+    "fiches_toute_ecole_avert": "Une fiche pour chaque famille de l’école. Les codes des fiches déjà imprimées et pas encore utilisés seront annulés."
   },
   "famille": {
     "titre_connexion": "Espace famille",
@@ -3067,7 +3080,9 @@
     "votre_reponse": "Votre réponse :",
     "repondre": "Répondre",
     "moins": "Voir moins",
-    "toutes": "Voir toutes les annonces ({{n}})"
+    "toutes": "Voir toutes les annonces ({{n}})",
+    "choisir_cible": "— Choisir —",
+    "toute_ecole_avert": "Toutes les familles de l’école recevront cette annonce et une notification."
   },
   "messages_famille": {
     "aide": "Écrivez à la vie scolaire ou à un professeur de votre enfant.",
@@ -3288,6 +3303,8 @@
     "mdp_fiche": "Mot de passe de la fiche",
     "mdp_nouveau": "Nouveau mot de passe (8 caractères au moins)",
     "mdp_confirmer": "Encore une fois",
-    "valider_mdp": "Valider"
+    "valider_mdp": "Valider",
+    "err_acces_suspendu": "Ton accès à l’espace élève a été suspendu par l’école. Adresse-toi à ton école.",
+    "err_non_ouvert": "L’espace élève n’est pas ouvert pour ta classe en ce moment. Adresse-toi à ton école."
   }
 }

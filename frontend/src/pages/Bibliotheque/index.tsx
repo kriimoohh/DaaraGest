@@ -9,6 +9,7 @@ import { Modal } from '../../components/ui/Modal';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { useApi } from '../../hooks/useApi';
 import { toast } from '../../store/toastStore';
+import { confirmer } from '../../store/confirmStore';
 import { useAuthStore } from '../../store/authStore';
 
 interface Livre {
@@ -152,7 +153,7 @@ export function BibliothequeePage() {
   }
 
   async function supprimerLivre(id: string) {
-    if (!confirm(t('bibliotheque.confirm_suppr_livre'))) return;
+    if (!(await confirmer({ message: t('bibliotheque.confirm_suppr_livre'), danger: true }))) return;
     try {
       await api.delete(`/api/v1/bibliotheque/livres/${id}`);
       toast.success(t('bibliotheque.ok_livre_supprime'));
@@ -184,7 +185,7 @@ export function BibliothequeePage() {
   }
 
   async function enregistrerRetour(id: string) {
-    if (!confirm(t('bibliotheque.confirm_retour'))) return;
+    if (!(await confirmer({ message: t('bibliotheque.confirm_retour'), danger: false }))) return;
     try {
       await api.put(`/api/v1/bibliotheque/emprunts/${id}/retour`, { statut: 'rendu' });
       toast.success(t('bibliotheque.ok_retour'));

@@ -22,6 +22,7 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/ui/Pagination';
 import { ActionMenu } from '../../components/ui/ActionMenu';
 import { erreursParents, lienCanonique, lignesParents, parentsAEnvoyer, PARENT_VIDE, PARENTS_MAX, type ParentLigne } from './parentsForm';
+import { confirmer } from '../../store/confirmStore';
 import { PhotoPicker } from '../../components/ui/PhotoPicker';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -534,7 +535,7 @@ export function ElevesPage() {
     setDeleting(true);
     try {
       await api.delete(`/api/v1/eleves/${confirmDelete.id}`);
-      toast.success(t('eleve.ok_desactive_simple'));
+      toast.success(t('eleve.ok_supprime_def'));
       setConfirmDelete(null);
       fetchEleves();
     } catch (err) {
@@ -917,7 +918,7 @@ export function ElevesPage() {
 
   const handlePhotoDelete = async () => {
     if (!ficheModal) return;
-    if (!confirm(`Supprimer la photo de ${ficheModal.prenom_fr} ${ficheModal.nom_fr} ?`)) return;
+    if (!(await confirmer({ message: t('eleve.photo_supprimer_confirm', { prenom: ficheModal.prenom_fr, nom: ficheModal.nom_fr }), danger: true }))) return;
     setPhotoSaving(true);
     try {
       await api.put(`/api/v1/eleves/${ficheModal.id}`, { photo_url: null });
@@ -1499,7 +1500,9 @@ export function ElevesPage() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        message={`Supprimer définitivement l'élève "${confirmDelete?.prenom_fr} ${confirmDelete?.nom_fr}" ? Cette action est IRRÉVERSIBLE et efface toutes ses données (notes, bulletins, paiements, absences…). Pour un simple archivage réversible, utilisez plutôt « Désactiver ».`}
+        title={t('eleve.supprimer_def_titre')}
+        confirmLabel={t('eleve.supprimer_def_action')}
+        message={t('eleve.confirm_suppr_def_msg', { prenom: confirmDelete?.prenom_fr ?? '', nom: confirmDelete?.nom_fr ?? '' })}
       />
 
       {/* ── Confirmation désactivation bulk ─────────────────────────────────── */}

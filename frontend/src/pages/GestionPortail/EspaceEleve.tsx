@@ -5,6 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { API_BASE } from '../../lib/api';
 import { toast } from '../../store/toastStore';
 import { Button } from '../../components/ui/Button';
+import { confirmer } from '../../store/confirmStore';
 import { Select } from '../../components/ui/Select';
 
 interface Niveau { id: string; libelle: string; espace_eleve: boolean }
@@ -62,7 +63,7 @@ export function EspaceEleve() {
   }
 
   async function fiches(tous: boolean) {
-    if (tous && !window.confirm(t('espace_eleve.confirmer_tous', 'Tous les mots de passe de la classe vont changer, et les élèves déjà connectés seront déconnectés. Continuer ?'))) return;
+    if (tous && !(await confirmer({ message: t('espace_eleve.confirmer_tous', 'Tous les mots de passe de la classe vont changer, et les élèves déjà connectés seront déconnectés. Continuer ?'), danger: true }))) return;
     setBusy('fiches');
     try {
       const classe = classes.find(c => c.id === classeId)?.nom_fr ?? 'classe';
@@ -73,7 +74,7 @@ export function EspaceEleve() {
   }
 
   async function reinitialiser(e: EleveCompte) {
-    if (!window.confirm(t('espace_eleve.confirmer_reinit', 'Nouveau mot de passe pour {{nom}} ? Ses appareils seront déconnectés.', { nom: `${e.prenom_fr} ${e.nom_fr}` }))) return;
+    if (!(await confirmer({ message: t('espace_eleve.confirmer_reinit', 'Nouveau mot de passe pour {{nom}} ? Ses appareils seront déconnectés.', { nom: `${e.prenom_fr} ${e.nom_fr}` }), danger: true }))) return;
     setBusy(e.id);
     try { await telechargerPdf(`/api/v1/acces-eleves/eleves/${e.id}/reinitialiser`, undefined, `fiche_eleve_${e.matricule}.pdf`); await chargerClasse(); }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(null); }

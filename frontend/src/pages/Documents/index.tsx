@@ -9,6 +9,7 @@ import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { useAnneeCourante } from '../../store/anneeStore';
 import { API_BASE } from '../../lib/api';
+import { confirmer } from '../../store/confirmStore';
 import { nomClasse } from '../../lib/noms';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -394,7 +395,7 @@ function TemplateEditor({ type, templates, onSaved }: {
   };
 
   const handleReset = async () => {
-    if (!confirm(t('document.template_reset_confirm'))) return;
+    if (!(await confirmer({ message: t('document.template_reset_confirm'), danger: true }))) return;
     setResetting(true);
     try {
       await api.delete(`/api/v1/documents/${type}/reset`);
