@@ -12,6 +12,7 @@ import { FamillesInjoignables } from './FamillesInjoignables';
 import { ComptesFamille } from './ComptesFamille';
 import { NotificationsEnvoyees } from './NotificationsEnvoyees';
 import { ReglagesFamille } from './ReglagesFamille';
+import { EspaceEleve } from './EspaceEleve';
 import { AlertesFamille } from './AlertesFamille';
 import { useAuthStore } from '../../store/authStore';
 
@@ -45,7 +46,7 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
-  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'notifications' | 'alertes' | 'reglages'>('comptes');
+  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'notifications' | 'alertes' | 'eleves' | 'reglages'>('comptes');
   const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
   // Alertes aux familles : administrateur et gestionnaire (les rappels de paiement relèvent de la gestion).
   const voitAlertes = useAuthStore(st => st.user?.role === 'admin' || st.user?.role === 'gestionnaire');
@@ -115,6 +116,7 @@ export function GestionPortailPage() {
               : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
             { value: 'notifications', label: t('acces_familles.onglet_notifications', 'Notifications envoyées') },
             ...(voitAlertes ? [{ value: 'alertes', label: t('acces_familles.onglet_alertes', 'Alertes') }] : []),
+            { value: 'eleves', label: t('espace_eleve.onglet', 'Espace élève') },
             { value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') },
           ]}
         />
@@ -124,6 +126,7 @@ export function GestionPortailPage() {
       {onglet === 'notifications' && <NotificationsEnvoyees />}
       {onglet === 'alertes' && voitAlertes && <AlertesFamille />}
       {onglet === 'reglages' && <ReglagesFamille />}
+      {onglet === 'eleves' && <EspaceEleve />}
       {onglet === 'injoignables' && <FamillesInjoignables onTotal={setNbInjoignables} />}
       {onglet === 'liens' && (<>
       <div className="card card-pad" style={{ marginBottom: 16, maxWidth: 360 }}>

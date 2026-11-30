@@ -65,6 +65,7 @@ export const CLES_PHRASES = [
   'FAMILLE_REGLAGES.alertes', 'FAMILLE_REGLAGES.alertes_attestation', 'FAMILLE_REGLAGES.alertes_attestation_retiree', 'FAMILLE_REGLAGES.bulletins_annonces',
   'JUSTIFICATION_ABSENCE.acceptee', 'JUSTIFICATION_ABSENCE.refusee',
   'PROGRESSION_VALIDATE',
+  'ESPACE_ELEVE.niveaux', 'ESPACE_ELEVE.fiches', 'ESPACE_ELEVE.reinitialise', 'ESPACE_ELEVE.desactive', 'ESPACE_ELEVE.reactive',
 ] as const;
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -227,6 +228,16 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
 
     case 'JUSTIFICATION_ABSENCE.JustificationAbsence':
       return ph(d.code === 'refusee' ? 'JUSTIFICATION_ABSENCE.refusee' : 'JUSTIFICATION_ABSENCE.acceptee', { nom: str(d.nom), matricule: str(d.matricule), count: num(d.count) });
+
+    case 'ESPACE_ELEVE.Etablissement':
+      return ph('ESPACE_ELEVE.niveaux', { count: num(d.count) });
+    case 'ESPACE_ELEVE.Classe':
+      return ph('ESPACE_ELEVE.fiches', { classe: classeNom(d.classe_id), count: num(d.count) });
+    case 'ESPACE_ELEVE.CompteEleve': {
+      const code = str(d.code);
+      const cle = code === 'desactive' || code === 'reactive' ? code : 'reinitialise';
+      return ph(`ESPACE_ELEVE.${cle}`, { nom: str(d.nom), matricule: str(d.matricule) });
+    }
 
     case 'PROGRESSION_VALIDATE.ProgressionEleve':
       return ph('PROGRESSION_VALIDATE', { nom: str(d.nom), matricule: str(d.matricule), decision: str(d.code) });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { appelFamille, NonConnecteError } from './api';
+import { clientFamille, NonConnecteError, type ClientEspace } from './api';
 
 interface Changement { type: 'annule' | 'remplace'; remplacant: string | null; salle: string | null; commentaire: string | null }
 interface Cours { heure_debut: string; heure_fin: string; matiere: string; matiere_ar: string | null; professeur: string | null; salle: string | null; changement?: Changement | null }
@@ -16,7 +16,8 @@ const COULEUR_EVENEMENT: Record<string, string> = {
 
 // Agenda de la semaine d'un enfant : cours (emploi du temps de ses classes), devoirs à rendre,
 // événements de l'école, rendez-vous confirmés pour ce numéro. Jours sans rien (dimanche…) masqués.
-export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDeconnecte: () => void }) {
+export function AgendaFamille({ eleveId, onDeconnecte, client }: { eleveId: string; onDeconnecte: () => void; client?: ClientEspace }) {
+  const api = client ?? clientFamille(eleveId);
   const { t, i18n } = useTranslation();
   const ar = i18n.language.startsWith('ar');
   const locale = ar ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR';
@@ -26,7 +27,7 @@ export function AgendaFamille({ eleveId, onDeconnecte }: { eleveId: string; onDe
 
   useEffect(() => {
     setErreur(null);
-    appelFamille<Agenda>(`/enfants/${eleveId}/agenda${semaine ? `?semaine=${semaine}` : ''}`)
+    api.appel<Agenda>(`${api.prefixe}/agenda${semaine ? `?semaine=${semaine}` : ''}`)
       .then(setAgenda)
       .catch(e => { if (e instanceof NonConnecteError) onDeconnecte(); else setErreur((e as Error).message); });
   }, [eleveId, semaine]); // eslint-disable-line react-hooks/exhaustive-deps
