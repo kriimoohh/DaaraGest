@@ -397,7 +397,11 @@
     "preview_prenom": "First name",
     "preview_sexe": "Sex",
     "classe_label": "Class",
-    "export_excel": "⬇ Excel"
+    "export_excel": "⬇ Excel",
+    "parent_n": "Parent {{n}}",
+    "ajouter_parent": "Add a parent",
+    "retirer_parent": "Remove",
+    "err_parent_nom_req": "The parent's name is required"
   },
   "classe": {
     "titre": "Classes",

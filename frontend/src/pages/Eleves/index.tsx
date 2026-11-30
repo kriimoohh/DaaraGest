@@ -21,6 +21,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/ui/Pagination';
 import { ActionMenu } from '../../components/ui/ActionMenu';
+import { erreursParents, lienCanonique, lignesParents, parentsAEnvoyer, PARENT_VIDE, PARENTS_MAX, type ParentLigne } from './parentsForm';
 import { PhotoPicker } from '../../components/ui/PhotoPicker';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -98,12 +99,11 @@ interface EleveFormData {
   date_naissance: string;
   lieu_naissance: string;
   sexe: string;
-  parent_nom_fr: string;
-  parent_lien: string;
-  parent_telephone: string;
+  parents: ParentLigne[];
 }
 
-type FormErrors = Partial<Record<keyof EleveFormData, string>>;
+// Clés des champs, plus `parent_<champ>_<index>` pour les lignes de parents.
+type FormErrors = Partial<Record<string, string>>;
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -114,9 +114,7 @@ const EMPTY_FORM: EleveFormData = {
   date_naissance: '',
   lieu_naissance: '',
   sexe: '',
-  parent_nom_fr: '',
-  parent_lien: '',
-  parent_telephone: '',
+  parents: [PARENT_VIDE],
 };
 
 const PAGE_SIZE_OPTIONS = [
@@ -134,37 +132,7 @@ function validate(form: EleveFormData, isEdit: boolean, t: (key: string) => stri
   if (!form.prenom_fr.trim()) errors.prenom_fr = t('eleve.err_prenom_req');
   if (!form.sexe) errors.sexe = t('eleve.err_sexe_req');
   if (!form.date_naissance) errors.date_naissance = t('eleve.err_date_naissance_req');
-  // Un parent nommé doit avoir son lien et son téléphone : c'est ce numéro qui servira à joindre la famille.
-  if (form.parent_nom_fr.trim()) {
-    if (!form.parent_lien) errors.parent_lien = t('eleve.err_parent_lien_req');
-    if (!form.parent_telephone.trim()) errors.parent_telephone = t('eleve.err_parent_tel_req');
-  }
-  return errors;
-}
-
-// Les fiches historiques portent « Père », « mère », « Tutrice »… : on les ramène aux valeurs de la liste.
-function lienCanonique(lien: string | undefined): string {
-  const s = (lien ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-  if (s === 'pere' || s === 'mere') return s;
-  if (s.startsWith('tut')) return 'tuteur';
-  return '';
-}
-
-// Parents à envoyer à l'API : le premier parent vient du formulaire, les suivants (fiches à plusieurs
-// parents) sont renvoyés tels quels pour ne pas être supprimés. Effacer le nom retire le premier parent.
-function parentsAEnvoyer(form: EleveFormData, existants: Parent[]): Parent[] {
-  const autres = existants.slice(1).map(({ nom_fr, lien, telephone, email, adresse }) => ({
-    nom_fr, lien, telephone: telephone ?? '', ...(email ? { email } : {}), ...(adresse ? { adresse } : {}),
-  }));
-  if (!form.parent_nom_fr.trim()) return autres;
-  const premier = existants[0];
-  return [{
-    nom_fr: form.parent_nom_fr.trim(),
-    lien: form.parent_lien,
-    telephone: form.parent_telephone.trim(),
-    ...(premier?.email ? { email: premier.email } : {}),
-    ...(premier?.adresse ? { adresse: premier.adresse } : {}),
-  }, ...autres];
+  return { ...errors, ...erreursParents(form.parents, t) };
 }
 
 function formatDate(iso: string | undefined, locale: string): string {
@@ -673,9 +641,7 @@ export function ElevesPage() {
       date_naissance: eleve.date_naissance ? eleve.date_naissance.slice(0, 10) : '',
       lieu_naissance: eleve.lieu_naissance ?? '',
       sexe: eleve.sexe,
-      parent_nom_fr: eleve.parents[0]?.nom_fr ?? '',
-      parent_lien: lienCanonique(eleve.parents[0]?.lien),
-      parent_telephone: eleve.parents[0]?.telephone ?? '',
+      parents: lignesParents(eleve.parents),
     });
     setFormErrors({});
     setModalOpen(true);
@@ -684,6 +650,19 @@ export function ElevesPage() {
   function setField<K extends keyof EleveFormData>(key: K, value: EleveFormData[K]) {
     setForm((f) => ({ ...f, [key]: value }));
     setFormErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
+  function setParent(i: number, champ: 'nom_fr' | 'lien' | 'telephone', valeur: string) {
+    setForm((f) => ({ ...f, parents: f.parents.map((p, j) => (j === i ? { ...p, [champ]: valeur } : p)) }));
+    setFormErrors((e) => ({ ...e, [`parent_${champ}_${i}`]: undefined }));
+  }
+  function ajouterParent() {
+    setForm((f) => (f.parents.length >= PARENTS_MAX ? f : { ...f, parents: [...f.parents, { ...PARENT_VIDE }] }));
+  }
+  function retirerParent(i: number) {
+    setForm((f) => ({ ...f, parents: f.parents.length === 1 ? [{ ...PARENT_VIDE }] : f.parents.filter((_, j) => j !== i) }));
+    // Les erreurs sont indexées par ligne : on les efface plutôt que de les décaler.
+    setFormErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('parent_'))));
   }
 
   async function handleSubmit() {
@@ -701,7 +680,7 @@ export function ElevesPage() {
         date_naissance: form.date_naissance,
         lieu_naissance: form.lieu_naissance || undefined,
         sexe: form.sexe,
-        parents: parentsAEnvoyer(form, editTarget?.parents ?? []),
+        parents: parentsAEnvoyer(form.parents),
       };
       if (editTarget) {
         await api.put(`/api/v1/eleves/${editTarget.id}`, payload);
@@ -1190,29 +1169,48 @@ export function ElevesPage() {
           </div>
           <div className="divider" />
           <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{t('eleve.parent')}</h3>
-          <div className="grid-2">
-            <Input
-              label={t('common.nom_fr')}
-              value={form.parent_nom_fr}
-              onChange={(e) => setField('parent_nom_fr', e.target.value)}
-            />
-            <Select
-              label={t('eleve.lien')}
-              value={form.parent_lien}
-              onChange={(e) => setField('parent_lien', e.target.value)}
-              options={LIEN_OPTIONS}
-              placeholder={t('eleve.choisir')}
-              error={formErrors.parent_lien}
-            />
-          </div>
-          <Input
-            label={t('common.telephone')}
-            type="tel"
-            value={form.parent_telephone}
-            onChange={(e) => setField('parent_telephone', e.target.value)}
-            placeholder="77 000 00 00"
-            error={formErrors.parent_telephone}
-          />
+          {form.parents.map((p, i) => (
+            <div key={i} style={{ display: 'grid', gap: 8, paddingBottom: 8, ...(i > 0 ? { borderTop: '1px dashed var(--rule)', paddingTop: 10 } : {}) }}>
+              {form.parents.length > 1 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{t('eleve.parent_n', { n: i + 1 })}</span>
+                  <Button variant="ghost" size="sm" onClick={() => retirerParent(i)}>{t('eleve.retirer_parent')}</Button>
+                </div>
+              )}
+              <div className="grid-2">
+                <Input
+                  id={`parent-nom_fr-${i}`}
+                  label={t('common.nom_fr')}
+                  value={p.nom_fr}
+                  onChange={(e) => setParent(i, 'nom_fr', e.target.value)}
+                  error={formErrors[`parent_nom_fr_${i}`]}
+                />
+                <Select
+                  id={`parent-lien-${i}`}
+                  label={t('eleve.lien')}
+                  value={p.lien}
+                  onChange={(e) => setParent(i, 'lien', e.target.value)}
+                  options={LIEN_OPTIONS}
+                  placeholder={t('eleve.choisir')}
+                  error={formErrors[`parent_lien_${i}`]}
+                />
+              </div>
+              <Input
+                id={`parent-telephone-${i}`}
+                label={t('common.telephone')}
+                type="tel"
+                value={p.telephone}
+                onChange={(e) => setParent(i, 'telephone', e.target.value)}
+                placeholder="77 000 00 00"
+                error={formErrors[`parent_telephone_${i}`]}
+              />
+            </div>
+          ))}
+          {form.parents.length < PARENTS_MAX && (
+            <div>
+              <Button variant="secondary" size="sm" onClick={ajouterParent}>+ {t('eleve.ajouter_parent')}</Button>
+            </div>
+          )}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 8 }}>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>{t('actions.annuler')}</Button>
             <Button onClick={handleSubmit} loading={submitting}>
