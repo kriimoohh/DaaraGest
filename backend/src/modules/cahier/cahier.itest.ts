@@ -271,3 +271,33 @@ describe('Cahier de texte — visa & complétude (DB réelle)', () => {
     await expect(completude(etabId, { classe_id: classeId, annee_scolaire_id: anneeId, du: '2025-01-01', au: '2026-12-31' })).rejects.toThrow();
   });
 });
+
+describe('Cahier de texte — cours annulés et remplacés (lot D1)', () => {
+  it('un cours annulé n\'est pas « prévu » dans la complétude, et « Ma journée » le signale', async () => {
+    const avant = await completude(etabId, { classe_id: classeId, annee_scolaire_id: anneeId, du: '2026-04-06', au: '2026-04-12' });
+    expect(avant.total_prevus).toBe(1);
+    await prisma.changementCours.create({ data: { etablissement_id: etabId, creneau_id: creneauId, date: new Date('2026-04-06T00:00:00Z'), type: 'annule', cree_par: userDir } });
+    const apres = await completude(etabId, { classe_id: classeId, annee_scolaire_id: anneeId, du: '2026-04-06', au: '2026-04-12' });
+    expect(apres.total_prevus).toBe(0);
+    expect(apres.total_renseignes).toBe(0);
+    // Une autre semaine n'est pas touchée.
+    expect((await completude(etabId, { classe_id: classeId, annee_scolaire_id: anneeId, du: '2026-03-02', au: '2026-03-08' })).total_prevus).toBe(1);
+    const j = await journee(etabId, userA, { date: '2026-04-06', annee_scolaire_id: anneeId });
+    expect(j.creneaux[0].changement).toEqual({ type: 'annule', remplacant: null });
+    expect((await journee(etabId, userA, { date: LUNDI, annee_scolaire_id: anneeId })).creneaux[0].changement).toBeNull();
+  });
+
+  it('remplacement : le titulaire voit son remplaçant ; le remplaçant voit le cours qu\'il assure', async () => {
+    await prisma.changementCours.create({ data: { etablissement_id: etabId, creneau_id: creneauId, date: new Date('2026-04-13T00:00:00Z'), type: 'remplace', remplacant_id: persB, cree_par: userDir } });
+    const titulaire = await journee(etabId, userA, { date: '2026-04-13', annee_scolaire_id: anneeId });
+    expect(titulaire.creneaux[0].changement?.type).toBe('remplace');
+    expect(titulaire.creneaux[0].changement?.remplacant).toBeTruthy();
+    const remplacant = await journee(etabId, userB, { date: '2026-04-13', annee_scolaire_id: anneeId });
+    expect(remplacant.remplacements).toHaveLength(1);
+    expect((await journee(etabId, userB, { date: LUNDI, annee_scolaire_id: anneeId })).remplacements).toEqual([]);
+    expect(remplacant.remplacements?.[0]).toMatchObject({ heure_debut: expect.any(String), classe: expect.any(String) });
+    // Un remplacement ne retire pas le cours de la complétude : il a lieu.
+    expect((await completude(etabId, { classe_id: classeId, annee_scolaire_id: anneeId, du: '2026-04-13', au: '2026-04-19' })).total_prevus).toBe(1);
+  });
+});
+
