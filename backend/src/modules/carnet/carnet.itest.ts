@@ -146,8 +146,11 @@ describe('côté famille', () => {
     expect(await prisma.notification.count({ where: { etablissement_id: A, type: 'carnet', entite_id: motAwa } })).toBeGreaterThan(0);
 
     const vu = (await app.inject({ method: 'GET', url: `/api/v1/carnet/${motAwa}`, cookies: perso() })).json();
-    expect(vu.messages.map((m: { auteur: string; signataire: string | null }) => [m.auteur, m.signataire])).toEqual([['ecole', 'Aminata Sow'], ['famille', T1]]);
+    expect(vu.messages.map((m: { auteur: string; signataire: string | null }) => [m.auteur, m.signataire])).toEqual([['ecole', 'Aminata Sow'], ['famille', `P (${T1})`]]);
+    // Le signataire est nommé d'après la fiche élève ; la liste des parents n'est pas renvoyée.
     expect(vu.signatures).toHaveLength(2);
+    expect(vu.signatures.map((s: { nom: string | null }) => s.nom)).toEqual(['P', 'P']);
+    expect(vu.eleve.parents).toBeUndefined();
     expect(await compterNonLus(A)).toBe(0);
 
     expect((await app.inject({ method: 'POST', url: `/api/v1/carnet/${motAwa}/messages`, payload: { texte: 'Merci à vous.' }, cookies: perso() })).statusCode).toBe(201);

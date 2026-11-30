@@ -17,7 +17,7 @@ interface Detail {
   id: string; objet: string; origine: string; signature_requise: boolean;
   eleve: { prenom_fr: string; nom_fr: string; matricule: string };
   messages: { id: string; auteur: 'ecole' | 'famille'; texte: string; created_at: string; signataire: string | null }[];
-  signatures: { telephone: string; signe_le: string }[];
+  signatures: { telephone: string; nom: string | null; signe_le: string }[];
 }
 interface Classe { id: string; nom_fr: string }
 interface EleveTrouve { id: string; prenom_fr: string; nom_fr: string; matricule: string }
@@ -117,7 +117,9 @@ export function CarnetPage() {
             {ouvert.signature_requise && (
               <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>
                 {ouvert.signatures.length === 0 ? t('carnet.pas_encore_signe', 'Pas encore signé par les parents.')
-                  : ouvert.signatures.map(s => t('carnet.signe_par', 'Vu et signé par le {{tel}} le {{date}}', { tel: s.telephone, date: quand(s.signe_le) })).join(' · ')}
+                  : ouvert.signatures.map(s => s.nom
+                    ? t('carnet.signe_par_nom', 'Vu et signé par {{nom}} ({{tel}}) le {{date}}', { nom: s.nom, tel: s.telephone, date: quand(s.signe_le) })
+                    : t('carnet.signe_par', 'Vu et signé par le {{tel}} le {{date}}', { tel: s.telephone, date: quand(s.signe_le) })).join(' · ')}
               </div>
             )}
             <textarea className="input" rows={3} maxLength={2000} value={reponse} onChange={e => setReponse(e.target.value)} placeholder={t('carnet.repondre_ph', 'Votre réponse…')} style={champTexte} />

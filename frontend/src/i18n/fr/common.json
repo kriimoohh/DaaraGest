@@ -3022,7 +3022,8 @@
     "nouveau_badge": "Nouveau",
     "a_signer_badge": "À signer",
     "de_l_ecole": "De l’école",
-    "de_vous": "Envoyé par la famille"
+    "de_vous": "Envoyé par la famille",
+    "signe_par_nom": "Vu et signé par {{nom}} ({{tel}}) le {{date}}"
   },
   "annonces": {
     "titre": "Annonces aux familles",
@@ -3206,7 +3207,7 @@
     "pas_de_note_periode": "Pas de note pour cette période.",
     "plage": "De {{min}} à {{max}} dans la classe",
     "lecture": "Point : votre enfant · trait : moyenne de la classe · bande : de la plus basse à la plus haute note de la classe.",
-    "legende_tableau": "Note de votre enfant (moyenne de la classe)"
+    "legende_tableau": "Note de votre enfant (moyenne de la classe · note la plus basse–la plus haute)"
   },
   "rendus": {
     "onglet": "Devoirs rendus",

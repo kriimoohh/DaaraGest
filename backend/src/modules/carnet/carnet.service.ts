@@ -94,7 +94,7 @@ export async function lireMotEcole(etablissement_id: string, id: string) {
   const mot = await prisma.motCarnet.findFirst({
     where: { id, etablissement_id },
     include: {
-      eleve: { select: { id: true, prenom_fr: true, nom_fr: true, matricule: true } },
+      eleve: { select: { id: true, prenom_fr: true, nom_fr: true, matricule: true, parents: { select: { nom_fr: true, telephone_norm: true } } } },
       messages: { orderBy: { created_at: 'asc' } },
       signatures: { orderBy: { signe_le: 'asc' } },
     },
@@ -106,10 +106,14 @@ export async function lireMotEcole(etablissement_id: string, id: string) {
     select: { id: true, prenom_fr: true, nom_fr: true },
   });
   const nom = new Map(auteurs.map(a => [a.id, [a.prenom_fr, a.nom_fr].filter(Boolean).join(' ')]));
+  // Côté famille, on connaît un numéro : on y rattache le nom du parent de la fiche élève.
+  const { parents, ...eleve } = mot.eleve;
+  const parent = new Map(parents.filter(p => p.telephone_norm).map(p => [p.telephone_norm!, p.nom_fr]));
+  const famille = (telephone: string | null) => (telephone ? (parent.has(telephone) ? `${parent.get(telephone)} (${telephone})` : telephone) : null);
   return {
-    id: mot.id, objet: mot.objet, origine: mot.origine, signature_requise: mot.signature_requise, created_at: mot.created_at, eleve: mot.eleve,
-    messages: mot.messages.map(m => ({ id: m.id, auteur: m.auteur, texte: m.texte, created_at: m.created_at, signataire: m.utilisateur_id ? nom.get(m.utilisateur_id) ?? null : m.telephone })),
-    signatures: mot.signatures.map(s => ({ telephone: s.telephone, signe_le: s.signe_le })),
+    id: mot.id, objet: mot.objet, origine: mot.origine, signature_requise: mot.signature_requise, created_at: mot.created_at, eleve,
+    messages: mot.messages.map(m => ({ id: m.id, auteur: m.auteur, texte: m.texte, created_at: m.created_at, signataire: m.utilisateur_id ? nom.get(m.utilisateur_id) ?? null : famille(m.telephone) })),
+    signatures: mot.signatures.map(s => ({ telephone: s.telephone, nom: parent.get(s.telephone) ?? null, signe_le: s.signe_le })),
   };
 }
 
