@@ -2806,7 +2806,7 @@
     "desactiver": "Disable",
     "fiches_bouton": "Print login sheets",
     "fiches_titre": "Login sheets to print",
-    "fiches_aide": "One sheet per parent number (siblings grouped), with a personal code valid 30 days and a QR code that signs straight into the family space. Reprinting cancels unused codes from previous sheets. Two sheets per A4 page, to cut out; students without a usable number are listed at the end.",
+    "fiches_aide": "One sheet per parent number, listing all of their enrolled children (even in other classes), with a personal code valid 30 days and a QR code that signs straight into the family space. Reprinting the same class (or the whole school) cancels unused codes from previous sheets; printing another class does not. Two sheets per A4 page, to cut out; students without a usable number are listed at the end.",
     "fiches_classe": "Class",
     "fiches_toute_ecole": "Whole school",
     "fiches_bilan": "{{n}} sheet(s) generated.",
