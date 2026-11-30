@@ -231,6 +231,8 @@ export interface AffectationGroupe {
   classe: { id: string; nom_fr: string; filiere: string };
   annee_scolaire: { id: string; libelle: string };
   nb_matieres: number;
+  matiere_ids: string[];                                          // matières enseignées par ce personnel
+  programme: { id: string; nom_fr: string; nom_ar: string | null }[]; // toutes les matières de la classe
 }
 
 /** Liste les affectations du personnel, groupées par classe. */
@@ -239,16 +241,28 @@ export async function listerAffectations(id: string, etablissement_id: string, a
   const liens = await prisma.personnelMatiereClasse.findMany({
     where: { personnel_id: prof.id, ...(annee_scolaire_id ? { annee_scolaire_id } : {}) },
     select: {
-      classe: { select: { id: true, nom_fr: true, filiere_ref: { select: { code: true } } } },
+      matiere_id: true,
+      classe: {
+        select: {
+          id: true, nom_fr: true, filiere_ref: { select: { code: true } },
+          classe_matieres: { select: { matiere: { select: { id: true, nom_fr: true, nom_ar: true } } } },
+        },
+      },
       annee_scolaire: { select: { id: true, libelle: true } },
     },
   });
   const map = new Map<string, AffectationGroupe>();
   for (const l of liens) {
     const e = map.get(l.classe.id);
-    if (e) e.nb_matieres += 1;
+    if (e) { e.nb_matieres += 1; e.matiere_ids.push(l.matiere_id); continue; }
     // `filiere` exposé depuis la relation (colonne string supprimée en Phase 2d).
-    else map.set(l.classe.id, { classe: { id: l.classe.id, nom_fr: l.classe.nom_fr, filiere: l.classe.filiere_ref.code }, annee_scolaire: l.annee_scolaire, nb_matieres: 1 });
+    map.set(l.classe.id, {
+      classe: { id: l.classe.id, nom_fr: l.classe.nom_fr, filiere: l.classe.filiere_ref.code },
+      annee_scolaire: l.annee_scolaire,
+      nb_matieres: 1,
+      matiere_ids: [l.matiere_id],
+      programme: l.classe.classe_matieres.map(m => m.matiere).sort((a, b) => a.nom_fr.localeCompare(b.nom_fr, 'fr')),
+    });
   }
   return [...map.values()].sort((a, b) => a.classe.nom_fr.localeCompare(b.classe.nom_fr, 'fr'));
 }
@@ -271,6 +285,7 @@ export async function ajouterAffectation(id: string, etablissement_id: string, d
   if (programme.length === 0) {
     throw new ValidationError('Aucune matière dans le programme de la classe');
   }
+  const voulues = choisirMatieres(programme.map(p => p.matiere_id), data.matiere_ids);
 
   // N'insère que les matières pas encore affectées (pas de contrainte d'unicité en base).
   const existantes = new Set(
@@ -279,7 +294,7 @@ export async function ajouterAffectation(id: string, etablissement_id: string, d
       select: { matiere_id: true },
     })).map(r => r.matiere_id),
   );
-  const aCreer = programme.filter(p => !existantes.has(p.matiere_id));
+  const aCreer = voulues.filter(m => !existantes.has(m)).map(matiere_id => ({ matiere_id }));
   if (aCreer.length === 0) {
     throw new ConflictError('Cet enseignant est déjà affecté à cette classe');
   }
@@ -293,6 +308,32 @@ export async function ajouterAffectation(id: string, etablissement_id: string, d
     })),
   });
 
+  return listerAffectations(id, etablissement_id, classe.annee_scolaire_id);
+}
+
+// Matières demandées : toutes celles du programme si rien n'est précisé ; sinon elles doivent toutes
+// en faire partie (pas d'affectation à une matière que la classe n'a pas).
+export function choisirMatieres(programme: string[], demandees?: string[]): string[] {
+  if (!demandees) return programme;
+  const uniques = [...new Set(demandees)];
+  if (uniques.some(m => !programme.includes(m))) throw new ValidationError('Matière hors du programme de la classe');
+  return uniques;
+}
+
+/** Remplace les matières enseignées par le personnel dans une classe où il est déjà affecté. */
+export async function modifierMatieresAffectation(id: string, classe_id: string, etablissement_id: string, matiere_ids: string[]) {
+  const prof = await resoudrePersonnel(id, etablissement_id);
+  const classe = await prisma.classe.findFirst({ where: { id: classe_id, etablissement_id }, select: { id: true, annee_scolaire_id: true } });
+  if (!classe) throw new NotFoundError('Classe introuvable');
+  const ou = { personnel_id: prof.id, classe_id: classe.id, annee_scolaire_id: classe.annee_scolaire_id };
+  const actuelles = (await prisma.personnelMatiereClasse.findMany({ where: ou, select: { matiere_id: true } })).map(r => r.matiere_id);
+  if (actuelles.length === 0) throw new NotFoundError('Affectation introuvable');
+  const programme = (await prisma.classeMatiere.findMany({ where: { classe_id: classe.id }, select: { matiere_id: true } })).map(p => p.matiere_id);
+  const voulues = choisirMatieres(programme, matiere_ids);
+  await prisma.$transaction([
+    prisma.personnelMatiereClasse.deleteMany({ where: { ...ou, matiere_id: { notIn: voulues } } }),
+    prisma.personnelMatiereClasse.createMany({ data: voulues.filter(m => !actuelles.includes(m)).map(matiere_id => ({ ...ou, matiere_id })) }),
+  ]);
   return listerAffectations(id, etablissement_id, classe.annee_scolaire_id);
 }
 

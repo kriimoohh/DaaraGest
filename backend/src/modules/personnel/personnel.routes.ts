@@ -4,7 +4,7 @@ import { requireRole } from '../../middlewares/role.middleware';
 import { ROLE_GROUPS } from '../../config/roles';
 import {
   listerHandler, getHandler, creerHandler, modifierHandler, supprimerHandler,
-  listerAffectationsHandler, ajouterAffectationHandler, supprimerAffectationHandler,
+  listerAffectationsHandler, ajouterAffectationHandler, supprimerAffectationHandler, modifierMatieresAffectationHandler,
 } from './personnel.controller';
 
 const lecture        = requireRole(...ROLE_GROUPS.PRESENCE);
@@ -21,5 +21,6 @@ export async function personnelRoutes(fastify: FastifyInstance) {
   // Affectations par classe (rattachement enseignant → ce qu'il enseigne)
   fastify.get('/:id/affectations',                { preHandler: [authMiddleware, lecture] }, listerAffectationsHandler);
   fastify.post('/:id/affectations',               { preHandler: [authMiddleware, gestion] }, ajouterAffectationHandler);
+  fastify.put('/:id/affectations/:classe_id',     { preHandler: [authMiddleware, gestion] }, modifierMatieresAffectationHandler);
   fastify.delete('/:id/affectations/:classe_id',  { preHandler: [authMiddleware, gestion] }, supprimerAffectationHandler);
 }
