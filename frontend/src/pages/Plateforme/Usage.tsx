@@ -12,7 +12,7 @@ import {
 // Tableau de bord « Usage » de la plateforme (super-admin) : personnes actives, fonctionnalités et pages
 // les plus utilisées, adoption par école. Chiffres agrégés uniquement.
 
-export function UsagePlateforme() {
+export function UsagePlateforme({ onFicheEcole }: { onFicheEcole: (id: string) => void }) {
   const { t, i18n } = useTranslation();
   const api = useApi();
   const [periode, setPeriode] = useState<Periode>(30);
@@ -128,7 +128,7 @@ export function UsagePlateforme() {
       )}
 
       {fonctions && fonctions.modules.length > 0 && fonctions.ecoles.length > 0 && (
-        <Matrice fonctions={fonctions} libModule={libModule} rtl={i18n.dir() === 'rtl'} />
+        <Matrice fonctions={fonctions} libModule={libModule} rtl={i18n.dir() === 'rtl'} onFicheEcole={onFicheEcole} />
       )}
     </div>
   );
@@ -185,7 +185,7 @@ function Indicateurs({ apercu, libCat }: { apercu: Apercu; libCat: (c: Categorie
   );
 }
 
-function Matrice({ fonctions, libModule, rtl }: { fonctions: Fonctionnalites; libModule: (m: string) => string; rtl: boolean }) {
+function Matrice({ fonctions, libModule, rtl, onFicheEcole }: { fonctions: Fonctionnalites; libModule: (m: string) => string; rtl: boolean; onFicheEcole: (id: string) => void }) {
   const { t } = useTranslation();
   const cellules = new Map(fonctions.matrice.map(c => [`${c.etablissement_id}|${c.module}`, c]));
   const debut = rtl ? 'right' : 'left';
@@ -200,7 +200,11 @@ function Matrice({ fonctions, libModule, rtl }: { fonctions: Fonctionnalites; li
           <thead>
             <tr>
               <th style={{ textAlign: debut }}>{t('mesures.matrice_module')}</th>
-              {fonctions.ecoles.map(e => <th key={e.id} style={{ textAlign: 'center' }} title={e.nom_fr}>{e.code}</th>)}
+              {fonctions.ecoles.map(e => (
+                <th key={e.id} style={{ textAlign: 'center' }}>
+                  <button type="button" className="btn btn-ghost btn-sm" title={t('mesures.fiche_titre', { nom: e.nom_fr })} onClick={() => onFicheEcole(e.id)}>{e.code}</button>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>

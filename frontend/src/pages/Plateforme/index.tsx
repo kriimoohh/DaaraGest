@@ -13,6 +13,8 @@ import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { ActionMenu } from '../../components/ui/ActionMenu';
 import { UsagePlateforme } from './Usage';
+import { ServeurPlateforme } from './Serveur';
+import { FicheEcoleModal } from './FicheEcole';
 
 interface Etablissement {
   [k: string]: unknown;
@@ -34,12 +36,12 @@ const vide = {
 };
 
 // Administration de la plateforme multi-établissement (super-admins uniquement).
-type Section = 'accueil' | 'ecoles' | 'journal' | 'usage';
+type Section = 'accueil' | 'ecoles' | 'journal' | 'usage' | 'serveur';
 
 export function PlateformePage() {
   // La vue (vue d'ensemble / écoles / journal) suit l'adresse, choisie depuis le menu de gauche.
   const { pathname } = useLocation();
-  const section: Section = pathname.endsWith('/ecoles') ? 'ecoles' : pathname.endsWith('/journal') ? 'journal' : pathname.endsWith('/usage') ? 'usage' : 'accueil';
+  const section: Section = pathname.endsWith('/ecoles') ? 'ecoles' : pathname.endsWith('/journal') ? 'journal' : pathname.endsWith('/usage') ? 'usage' : pathname.endsWith('/serveur') ? 'serveur' : 'accueil';
   const { t } = useTranslation();
   const api = useApi();
   const superAdmin = useAuthStore(s => !!s.user?.super_admin);
@@ -58,6 +60,7 @@ export function PlateformePage() {
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [aReinit, setAReinit] = useState<Admin | null>(null);
   const [reinit, setReinit] = useState<Reinit | null>(null);
+  const [ficheId, setFicheId] = useState<string | null>(null);
   const { i18n } = useTranslation();
   const locale = i18n.language === 'ar' ? 'ar-SN' : i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   const fmt = (d: string | null) => d ? new Date(d).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) : t('plateforme.jamais');
@@ -190,6 +193,7 @@ export function PlateformePage() {
       <Badge variant={e.actif ? 'success' : 'warning'} label={e.actif ? t('plateforme.actif') : t('plateforme.suspendu')} /> },
     { key: 'actions', header: '', width: '48px', render: e => (
       <ActionMenu items={[
+        { label: t('mesures.voir_fiche'), onClick: () => setFicheId(e.id) },
         { label: t('plateforme.modifier'), onClick: () => ouvrirEdition(e) },
         { label: t('plateforme.admins'), onClick: () => ouvrirAdmins(e) },
         ...(e.id === monEtab ? [] : e.actif
@@ -206,9 +210,12 @@ export function PlateformePage() {
       {section === 'ecoles' && <PageHeader eyebrow={t('plateforme.eyebrow')} title={t('plateforme.ecoles_titre')} />}
       {section === 'journal' && <PageHeader eyebrow={t('plateforme.eyebrow')} title={t('plateforme.journal_titre')} />}
       {section === 'usage' && <PageHeader eyebrow={t('mesures.eyebrow')} title={t('mesures.titre')} />}
-      {section === 'usage' && <UsagePlateforme />}
+      {section === 'usage' && <UsagePlateforme onFicheEcole={setFicheId} />}
+      {section === 'serveur' && <PageHeader eyebrow={t('mesures.eyebrow')} title={t('mesures.serveur_titre')} />}
+      {section === 'serveur' && <ServeurPlateforme onFicheEcole={setFicheId} />}
+      <FicheEcoleModal id={ficheId} onClose={() => setFicheId(null)} />
 
-      {section !== 'journal' && section !== 'usage' && (
+      {section !== 'journal' && section !== 'usage' && section !== 'serveur' && (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
           {section === 'accueil' && <p style={{ margin: 0, color: 'var(--ink-3)' }}>{t('plateforme.bienvenue_sous')}</p>}
           <div style={{ flex: 1 }} />
@@ -216,7 +223,7 @@ export function PlateformePage() {
         </div>
       )}
 
-      {section !== 'journal' && section !== 'usage' && (
+      {section !== 'journal' && section !== 'usage' && section !== 'serveur' && (
         <div className="mb-4" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
           {indicateurs.map(k => (
             <div key={k.label} className="card stat">
@@ -265,7 +272,7 @@ export function PlateformePage() {
         </div>
       )}
 
-      {section !== 'journal' && section !== 'usage' && (
+      {section !== 'journal' && section !== 'usage' && section !== 'serveur' && (
         <div className="card">
           {section === 'accueil' && (
             <div className="card-hd" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

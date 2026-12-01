@@ -68,7 +68,8 @@
     "carnet": "دفتر المراسلة",
     "annonces": "إعلانات للأسر",
     "rendez_vous": "المواعيد",
-    "plateforme_usage": "الاستخدام"
+    "plateforme_usage": "الاستخدام",
+    "plateforme_serveur": "الخادم"
   },
   "theme": {
     "light": "الوضع الفاتح",
@@ -2778,6 +2779,14 @@
         "الوظيفة المعلَّمة بـ « — » لمدرسة ما لم تُستخدم خلال الفترة: يجب شرحها أو إخفاؤها.",
         "تُسجَّل القياسات كل دقيقة، ويُحصى الأشخاص النشطون يوميًا."
       ]
+    },
+    "plateforme_serveur": {
+      "intro": "أداء الواجهة البرمجية والسعة: ما هو بطيء، وما يستهلك، وبأي وتيرة تكبر القاعدة.",
+      "tips": [
+        "لا تُحتسب المسارات البطيئة إلا ابتداءً من 20 طلبًا لتفادي الحالات المعزولة.",
+        "يمدّ الإسقاط نموَّ الثلاثين يومًا الأخيرة: للمتابعة قبل امتلاء القرص.",
+        "معالج الجهاز وقرصه: راجع Coolify (Sentinel)."
+      ]
     }
   },
   "acces_familles": {
@@ -3418,6 +3427,87 @@
       "portail_token": "بوابة الأولياء (رابط)",
       "scanner": "الماسح",
       "plateforme_usage": "الاستخدام (لوحة المنصة)"
+    },
+    "serveur_titre": "الخادم والسعة",
+    "coolify_aide": "معالج الجهاز وقرصه: راجع Coolify (Sentinel).",
+    "kpi_requetes": "الطلبات",
+    "kpi_requetes_pied": "{{taux}} % أخطاء في الخادم ({{n}})",
+    "kpi_pdf": "ملفات PDF المنشأة",
+    "kpi_pdf_pied": "{{moy}} ث في المتوسط · {{echecs}} إخفاق",
+    "kpi_base": "حجم قاعدة البيانات",
+    "kpi_base_pied": "+{{jour}} يوميًا · بعد 30 يومًا: {{proj}}",
+    "kpi_base_pied_vide": "لا توجد قياسات كافية بعد لاستخلاص اتجاه.",
+    "kpi_notifications": "الإشعارات المرسلة إلى الأسر",
+    "kpi_notifications_pied": "{{ok}} وصلت · {{echec}} أخفقت · {{sans}} بلا جهاز",
+    "memoire_titre": "ذاكرة الخادم",
+    "memoire_aide": "المتوسط لكل فترة: الذاكرة الكلية للعملية وذاكرة JavaScript.",
+    "memoire_rss": "الكلية",
+    "memoire_tas": "JavaScript",
+    "lag_titre": "استجابة الخادم",
+    "lag_aide": "أقصى تأخير لحلقة الأحداث (المئين 99): فوق 100 ms يبدو التطبيق بطيئًا.",
+    "lag_serie": "التأخير",
+    "lentes_titre": "المسارات الأبطأ",
+    "lentes_aide": "مسارات طُلبت 20 مرة على الأقل؛ « 95 % »: المدة التي تتم دونها 95 % من الطلبات (تقديرية).",
+    "pdf_titre": "ملفات PDF المنشأة يوميًا",
+    "pdf_aide": "كشوف النقاط والبطاقات والاستمارات: أثقل العمليات على الخادم.",
+    "pdf_detail": "{{moy}} ث في المتوسط · {{echecs}} إخفاق",
+    "appelees_titre": "المسارات الأكثر طلبًا",
+    "erreurs_titre": "مسارات بها أخطاء في الخادم",
+    "aucune_erreur": "لا أخطاء في الخادم خلال الفترة.",
+    "base_titre": "حجم قاعدة البيانات",
+    "base_aide": "يُقاس كل ليلة.",
+    "base_serie": "القاعدة",
+    "tables_titre": "الجداول الأثقل",
+    "ecoles_volume_titre": "حجم البيانات حسب المدرسة",
+    "col_ecole": "المدرسة",
+    "col_photos": "الصور",
+    "col_eleves": "التلاميذ",
+    "col_notes": "النقاط",
+    "col_absences": "الغيابات",
+    "col_notifications": "الإشعارات",
+    "col_messages": "الرسائل",
+    "voir_fiche": "بطاقة الاستخدام",
+    "col_route": "المسار",
+    "col_appels": "الطلبات",
+    "col_moyenne": "المتوسط",
+    "col_p95": "95 %",
+    "col_erreurs": "الأخطاء",
+    "unite_o": "بايت",
+    "unite_ko": "ك.ب",
+    "unite_mo": "م.ب",
+    "unite_go": "ج.ب",
+    "fiche_titre": "بطاقة الاستخدام — {{nom}}",
+    "fiche_titre_court": "بطاقة الاستخدام",
+    "derniere_activite": "آخر نشاط: {{date}}",
+    "jamais_activite": "لم يُسجَّل أي نشاط.",
+    "attention_titre": "نقاط تستدعي الانتباه",
+    "attention_rien": "لا شيء يُذكر.",
+    "niveau_danger": "عاجل",
+    "niveau_warning": "للمتابعة",
+    "niveau_info": "للعلم",
+    "alerte": {
+      "admin_bloque": "{{n}} مسؤول محظور: يُرفع الحظر بإعادة تعيين كلمة المرور.",
+      "jamais_active": "لم يُسجَّل أي دخول منذ بدء القياسات.",
+      "inactive": "لا نشاط منذ {{n}} يومًا.",
+      "fiches_jamais_remises": "لم تُطبع أي بطاقة دخول للأسر.",
+      "eleves_sans_numero": "{{n}} تلميذ بلا رقم ولي أمر: لا يمكن فتح فضاء الأسرة لهم."
+    },
+    "actifs_par_role": "الأشخاص النشطون حسب الدور",
+    "volume_titre": "البيانات",
+    "comptes_famille": "حسابات الأسر",
+    "modules_ecole": "الوظائف المستخدمة",
+    "jours_usage": "{{n}} يوم",
+    "appels": "{{n}} طلب",
+    "profil": {
+      "admin": "المسؤولون",
+      "directeur": "المديرون",
+      "conseiller_pedagogique": "المستشارون التربويون",
+      "gestionnaire": "المسيّرون",
+      "agent_de_scolarite": "أعوان الشؤون المدرسية",
+      "professeur": "الأساتذة",
+      "pointeur": "مسجلو الحضور",
+      "famille": "الأسر",
+      "eleve": "التلاميذ"
     }
   }
 }

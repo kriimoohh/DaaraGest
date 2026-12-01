@@ -46,3 +46,14 @@ describe('tableau de bord Usage — outils', () => {
     expect(g.length).toBeLessThanOrEqual(6);
   });
 });
+
+describe('tailles lisibles', () => {
+  it('octets : unité adaptée, une décimale sous 10', async () => {
+    const { octets } = await import('./mesures');
+    expect(octets(0)).toEqual({ valeur: 0, unite: 'o' });
+    expect(octets(512)).toEqual({ valeur: 512, unite: 'o' });
+    expect(octets(1536)).toEqual({ valeur: 1.5, unite: 'ko' });
+    expect(octets(250 * 1024 * 1024)).toEqual({ valeur: 250, unite: 'mo' });
+    expect(octets(1.25 * 1024 ** 3)).toEqual({ valeur: 1.3, unite: 'go' });
+  });
+});

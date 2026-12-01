@@ -214,6 +214,7 @@ export default function App() {
             <Route path="/plateforme/ecoles" element={<PlateformePage />} />
             <Route path="/plateforme/journal" element={<PlateformePage />} />
             <Route path="/plateforme/usage" element={<PlateformePage />} />
+            <Route path="/plateforme/serveur" element={<PlateformePage />} />
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>

@@ -35,7 +35,10 @@ function Infobulle({ pct, titre, lignes }: { pct: number; titre: string; lignes:
 }
 
 /** Une ou plusieurs courbes sur les jours de la période. */
-export function CourbesJour({ jours, series, aria }: { jours: string[]; series: Serie[]; aria: string }) {
+// `jours` : abscisses (jours ISO par défaut) ; `formatX` les met en forme (heures, par exemple).
+export function CourbesJour({ jours, series, aria, formatX = jourCourt, formatY = fmtNumber }: {
+  jours: string[]; series: Serie[]; aria: string; formatX?: (v: string) => string; formatY?: (v: number) => string;
+}) {
   const [survol, setSurvol] = useState<number | null>(null);
   const larg = 640;
   const zone = larg - GAUCHE - DROITE_LIBELLES;
@@ -60,11 +63,11 @@ export function CourbesJour({ jours, series, aria }: { jours: string[]; series: 
         {ticks.map(t => (
           <g key={t}>
             <line x1={GAUCHE} x2={GAUCHE + zone} y1={y(t)} y2={y(t)} stroke="var(--rule)" strokeWidth={1} />
-            <text x={GAUCHE - 6} y={y(t) + 4} textAnchor="end" fontSize={10} fill="var(--ink-3)">{fmtNumber(t)}</text>
+            <text x={GAUCHE - 6} y={y(t) + 4} textAnchor="end" fontSize={10} fill="var(--ink-3)">{formatY(t)}</text>
           </g>
         ))}
         {[0, Math.floor((jours.length - 1) / 2), jours.length - 1].filter((v, i, a) => a.indexOf(v) === i && jours[v]).map(i => (
-          <text key={i} x={x(i)} y={HAUT + H + 16} textAnchor={i === 0 ? 'start' : i === jours.length - 1 ? 'end' : 'middle'} fontSize={10} fill="var(--ink-3)">{jourCourt(jours[i])}</text>
+          <text key={i} x={x(i)} y={HAUT + H + 16} textAnchor={i === 0 ? 'start' : i === jours.length - 1 ? 'end' : 'middle'} fontSize={10} fill="var(--ink-3)">{formatX(jours[i])}</text>
         ))}
         {survol !== null && <line x1={x(survol)} x2={x(survol)} y1={HAUT} y2={HAUT + H} stroke="var(--ink-3)" strokeWidth={1} strokeDasharray="3 3" />}
         {series.map(s => (
@@ -79,8 +82,8 @@ export function CourbesJour({ jours, series, aria }: { jours: string[]; series: 
         <rect x={GAUCHE} y={HAUT} width={zone} height={H} fill="transparent" onMouseMove={surMouvement} onMouseLeave={() => setSurvol(null)} />
       </svg>
       {survol !== null && (
-        <Infobulle pct={(x(survol) / larg) * 100} titre={jourCourt(jours[survol])}
-          lignes={series.map(s => ({ couleur: s.couleur, texte: `${s.libelle} : ${fmtNumber(s.valeurs[survol] ?? 0)}` }))} />
+        <Infobulle pct={(x(survol) / larg) * 100} titre={formatX(jours[survol])}
+          lignes={series.map(s => ({ couleur: s.couleur, texte: `${s.libelle} : ${formatY(s.valeurs[survol] ?? 0)}` }))} />
       )}
     </div>
   );
