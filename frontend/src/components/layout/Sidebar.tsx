@@ -81,6 +81,7 @@ const NAV_SECTIONS_PLATEFORME = [
     groupKey: 'groupe_plateforme',
     items: [
       { key: 'plateforme_accueil', path: '/plateforme',         roles: [] as string[] },
+      { key: 'plateforme_usage',   path: '/plateforme/usage',   roles: [] as string[] },
       { key: 'plateforme_ecoles',  path: '/plateforme/ecoles',  roles: [] as string[] },
       { key: 'plateforme_journal', path: '/plateforme/journal', roles: [] as string[] },
     ],
@@ -122,6 +123,7 @@ const NAV_ICONS: Record<string, string> = {
   plateforme:       'M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z',
   plateforme_accueil: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
   plateforme_ecoles:  'M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z',
+  plateforme_usage:   'M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z',
   plateforme_journal: 'M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
 };
 
@@ -222,7 +224,9 @@ export function Sidebar() {
                     <NavLink
                       key={item.key}
                       to={item.path}
-                      className={`sb-item${isActive ? ' active' : ''}`}
+                      // Fonction : sinon NavLink ajoute lui-même « active » par préfixe (/plateforme
+                      // restait surligné sur /plateforme/usage, /ecoles, /journal) ; seul estActif décide.
+                      className={() => `sb-item${isActive ? ' active' : ''}`}
                     >
                       {NAV_ICONS[item.key] && (
                         <NavIcon path={NAV_ICONS[item.key]} size={16} />
