@@ -28,6 +28,13 @@ export interface LigneUsage extends Compteurs {
 
 export interface LigneActivite { etablissement_id: string; jour: string; profil: string; acteur: string }
 
+export interface LignePage { etablissement_id: string; jour: string; profil: string; page: string; nb: number }
+
+export interface LotMesures { usage: LigneUsage[]; activite: LigneActivite[]; pages: LignePage[] }
+
+/** Compteurs du processus, relevés (et remis à zéro) toutes les 5 minutes. */
+export interface ReleveProcessus { requetes: number; pdf_nb: number; pdf_echecs: number; pdf_duree_ms: number }
+
 export interface Observation {
   etablissement_id: string;   // '' sans école
   profil: string;
@@ -51,6 +58,27 @@ export function moduleDeRoute(route: string): string {
   if (route === ROUTE_INCONNUE) return ROUTE_INCONNUE;
   const m = /^\/api\/v1\/([^/?]+)/.exec(route);
   return m ? m[1] : '(hors-api)';
+}
+
+// ─── Pages du front ─────────────────────────────────────────────────────────────
+export const PAGES_MAX = 50;
+export const NB_PAGE_MAX = 500;
+const SEGMENT_ID = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+|(?=[^/]*\d)[A-Za-z0-9_-]{8,})$/i;
+// Routes du front dont un segment est un paramètre, même s'il ne ressemble pas à un identifiant.
+const ROUTES_PARAMETREES: [RegExp, string][] = [[/^\/portail\/[^/]+$/, '/portail/:token']];
+
+/**
+ * Modèle d'une page du front : les segments qui ressemblent à un identifiant (uuid, nombre, jeton) sont
+ * remplacés par `:id`, la requête et l'ancre sont retirées. Rend null pour une valeur invalide.
+ */
+export function normaliserPage(brut: unknown): string | null {
+  if (typeof brut !== 'string') return null;
+  let page = brut.split(/[?#]/)[0].trim();
+  if (!page.startsWith('/') || page.length > 120) return null;
+  for (const [motif, modele] of ROUTES_PARAMETREES) if (motif.test(page)) return modele;
+  page = page.split('/').map(seg => (seg && !seg.startsWith(':') && SEGMENT_ID.test(seg) ? ':id' : seg)).join('/');
+  if (page.length > 1) page = page.replace(/\/+$/, '');
+  return /^\/[A-Za-z0-9_\-/:]*$/.test(page) ? page : null;
 }
 
 export function seau(duree_ms: number): number {
@@ -77,6 +105,8 @@ export class CollecteurMesures {
   // après 500 requêtes. Remis à zéro au changement de jour.
   private vusDuJour = new Set<string>();
   private jourVus = '';
+  private pages = new Map<string, LignePage>();
+  private processus: ReleveProcessus = { requetes: 0, pdf_nb: 0, pdf_echecs: 0, pdf_duree_ms: 0 };
 
   enregistrer(o: Observation): void {
     const maintenant = o.maintenant ?? new Date();
@@ -90,6 +120,7 @@ export class CollecteurMesures {
       this.usage.set(cle, l);
     }
     const duree = Math.max(0, Math.round(o.duree_ms));
+    this.processus.requetes += 1;
     l.nb += 1;
     if (o.statut >= 500) l.nb_5xx += 1;
     else if (o.statut >= 400) l.nb_4xx += 1;
@@ -108,17 +139,44 @@ export class CollecteurMesures {
     }
   }
 
+  /** Pages ouvertes envoyées par le front (déjà validées et normalisées par l'appelant). */
+  enregistrerPages(etablissement_id: string, profil: string, pages: { page: string; nb: number }[], maintenant = new Date()): void {
+    const jour = jourUtc(maintenant);
+    for (const p of pages) {
+      const cle = [etablissement_id, jour, profil, p.page].join('\u0000');
+      const l = this.pages.get(cle);
+      if (l) l.nb += p.nb;
+      else this.pages.set(cle, { etablissement_id, jour, profil, page: p.page, nb: p.nb });
+    }
+  }
+
+  /** Génération d'un PDF (rendu Chromium), réussie ou non. */
+  noterPdf(duree_ms: number, ok: boolean): void {
+    this.processus.pdf_nb += 1;
+    if (!ok) this.processus.pdf_echecs += 1;
+    this.processus.pdf_duree_ms += Math.max(0, Math.round(duree_ms));
+  }
+
+  /** Compteurs du processus depuis le relevé précédent ; repart de zéro. */
+  releverProcessus(): ReleveProcessus {
+    const r = this.processus;
+    this.processus = { requetes: 0, pdf_nb: 0, pdf_echecs: 0, pdf_duree_ms: 0 };
+    return r;
+  }
+
   /** Rend tout ce qui a été compté depuis le dernier vidage et repart de zéro. */
-  vider(): { usage: LigneUsage[]; activite: LigneActivite[] } {
+  vider(): LotMesures {
     const usage = [...this.usage.values()];
     const activite = [...this.activiteEnAttente.values()];
+    const pages = [...this.pages.values()];
     this.usage = new Map();
     this.activiteEnAttente = new Map();
-    return { usage, activite };
+    this.pages = new Map();
+    return { usage, activite, pages };
   }
 
   /** Remet dans le collecteur un lot qui n'a pas pu être écrit (base indisponible). */
-  restituer(lot: { usage: LigneUsage[]; activite: LigneActivite[] }): void {
+  restituer(lot: LotMesures): void {
     for (const r of lot.usage) {
       const cle = [r.etablissement_id, r.heure, r.profil, r.methode, r.route].join('\u0000');
       const l = this.usage.get(cle);
@@ -129,10 +187,15 @@ export class CollecteurMesures {
       l.octets += r.octets;
     }
     for (const a of lot.activite) this.activiteEnAttente.set([a.etablissement_id, a.jour, a.profil, a.acteur].join('\u0000'), a);
+    for (const p of lot.pages) {
+      const cle = [p.etablissement_id, p.jour, p.profil, p.page].join('\u0000');
+      const l = this.pages.get(cle);
+      if (l) l.nb += p.nb; else this.pages.set(cle, { ...p });
+    }
   }
 
   /** Nombre de lignes en attente (garde-fou mémoire). */
-  get taille(): number { return this.usage.size + this.activiteEnAttente.size; }
+  get taille(): number { return this.usage.size + this.activiteEnAttente.size + this.pages.size; }
 }
 
 /** Collecteur du processus (le hook onResponse y écrit, l'horloge le vide). */

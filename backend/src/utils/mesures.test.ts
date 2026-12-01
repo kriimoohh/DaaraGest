@@ -64,3 +64,35 @@ describe('mesures — collecteur en mémoire', () => {
     expect(empreinteActeur('s'.repeat(32), 'f', 'user-123')).not.toBe(e);
   });
 });
+
+describe('mesures — pages du front et compteurs du processus', () => {
+  it('normaliserPage garde le modèle : identifiants et jetons remplacés, requête retirée, valeurs invalides refusées', async () => {
+    const { normaliserPage } = await import('./mesures');
+    expect(normaliserPage('/eleves')).toBe('/eleves');
+    expect(normaliserPage('/eleves?search=awa#x')).toBe('/eleves');
+    expect(normaliserPage('/eleves/3f2504e0-4f89-11d3-9a0c-0305e82c3301')).toBe('/eleves/:id');
+    expect(normaliserPage('/classes/42/notes')).toBe('/classes/:id/notes');
+    expect(normaliserPage('/portail/abcdefXYZ')).toBe('/portail/:token');
+    expect(normaliserPage('/plateforme/journal/')).toBe('/plateforme/journal');
+    expect(normaliserPage('/emploi-du-temps')).toBe('/emploi-du-temps');
+    expect(normaliserPage('eleves')).toBeNull();
+    expect(normaliserPage('/<script>')).toBeNull();
+    expect(normaliserPage('/' + 'a'.repeat(200))).toBeNull();
+    expect(normaliserPage(42)).toBeNull();
+  });
+
+  it('cumule les pages par (école, jour, profil, page) et relève les compteurs du processus', () => {
+    const c = new CollecteurMesures();
+    c.enregistrerPages('A', 'admin', [{ page: '/eleves', nb: 2 }, { page: '/notes', nb: 1 }], T);
+    c.enregistrerPages('A', 'admin', [{ page: '/eleves', nb: 3 }], T);
+    expect(c.vider().pages).toEqual([
+      { etablissement_id: 'A', jour: '2026-12-02', profil: 'admin', page: '/eleves', nb: 5 },
+      { etablissement_id: 'A', jour: '2026-12-02', profil: 'admin', page: '/notes', nb: 1 },
+    ]);
+    c.enregistrer(base);
+    c.noterPdf(1200, true);
+    c.noterPdf(800, false);
+    expect(c.releverProcessus()).toEqual({ requetes: 1, pdf_nb: 2, pdf_echecs: 1, pdf_duree_ms: 2000 });
+    expect(c.releverProcessus()).toEqual({ requetes: 0, pdf_nb: 0, pdf_echecs: 0, pdf_duree_ms: 0 });
+  });
+});

@@ -1,5 +1,6 @@
-import { lazy, Suspense, ComponentType } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, ComponentType, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { demarrerSuiviPages, noterPage } from './lib/mesurePages';
 import { Login } from './pages/Login';
 import { LandingPage } from './pages/LandingPage';
 import { Dashboard } from './pages/Dashboard';
@@ -92,9 +93,18 @@ function PageFallback() {
   );
 }
 
+// Mesure d'usage agrégée (console plateforme) : compte les pages ouvertes.
+function SuiviPages() {
+  const { pathname } = useLocation();
+  useEffect(() => { demarrerSuiviPages(); }, []);
+  useEffect(() => { noterPage(pathname); }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <SuiviPages />
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />

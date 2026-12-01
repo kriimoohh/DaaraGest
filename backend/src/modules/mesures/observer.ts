@@ -5,7 +5,8 @@ import { collecteur, empreinteActeur, type CollecteurMesures } from '../../utils
 // Hook onResponse : compte la réponse dans le collecteur en mémoire. Ne fait AUCUNE écriture en base et
 // ne lève jamais : la mesure ne doit pas pouvoir casser une requête.
 
-const IGNOREES = new Set(['/health']);
+// /health : sondes de Coolify ; /mesures/pages : la mesure ne se mesure pas elle-même.
+const IGNOREES = new Set(['/health', '/api/v1/mesures/pages']);
 
 interface Identite { etablissement_id: string; profil: string; acteur?: string }
 
