@@ -6,6 +6,14 @@ import { HttpError } from '../../utils/errors';
 import { creerEtablissementSchema, modifierEtablissementSchema } from './plateforme.schema';
 import { listerEtablissements, creerEtablissement, modifierEtablissement, listerAdmins, reinitialiserAdmin, journalPlateforme } from './plateforme.service';
 import { horsIsolation } from '../../config/database';
+import { z } from 'zod';
+import { apercu, fonctionnalites, PERIODES, CATEGORIES, type Periode } from './mesures.service';
+
+// Période (jours) et catégorie de profil des tableaux de bord de mesures.
+const filtresMesures = z.object({
+  jours: z.coerce.number().refine((v): v is Periode => (PERIODES as readonly number[]).includes(v)).default(30),
+  categorie: z.enum(CATEGORIES).optional(),
+});
 
 function envoyer(reply: FastifyReply, err: unknown) {
   if (err instanceof HttpError) return reply.status(err.statusCode).send({ error: err.message });
@@ -54,5 +62,18 @@ export async function plateformeRoutes(fastify: FastifyInstance) {
   fastify.get('/journal', garde, async (request: FastifyRequest, reply: FastifyReply) => {
     const { etablissement_id } = request.user as JwtPayload;
     return reply.send(await horsIsolation(() => journalPlateforme(etablissement_id)));
+  });
+
+  // ─── Mesures d'usage (tableau de bord) ─────────────────────────────────────
+  fastify.get('/mesures/apercu', garde, async (request, reply) => {
+    const f = filtresMesures.safeParse(request.query);
+    if (!f.success) return reply.status(400).send({ error: 'Période invalide' });
+    return reply.send(await horsIsolation(() => apercu(f.data.jours as Periode)));
+  });
+
+  fastify.get('/mesures/fonctionnalites', garde, async (request, reply) => {
+    const f = filtresMesures.safeParse(request.query);
+    if (!f.success) return reply.status(400).send({ error: 'Filtres invalides' });
+    return reply.send(await horsIsolation(() => fonctionnalites(f.data.jours as Periode, f.data.categorie)));
   });
 }

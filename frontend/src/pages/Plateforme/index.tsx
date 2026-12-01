@@ -12,6 +12,7 @@ import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { ActionMenu } from '../../components/ui/ActionMenu';
+import { UsagePlateforme } from './Usage';
 
 interface Etablissement {
   [k: string]: unknown;
@@ -33,12 +34,12 @@ const vide = {
 };
 
 // Administration de la plateforme multi-établissement (super-admins uniquement).
-type Section = 'accueil' | 'ecoles' | 'journal';
+type Section = 'accueil' | 'ecoles' | 'journal' | 'usage';
 
 export function PlateformePage() {
   // La vue (vue d'ensemble / écoles / journal) suit l'adresse, choisie depuis le menu de gauche.
   const { pathname } = useLocation();
-  const section: Section = pathname.endsWith('/ecoles') ? 'ecoles' : pathname.endsWith('/journal') ? 'journal' : 'accueil';
+  const section: Section = pathname.endsWith('/ecoles') ? 'ecoles' : pathname.endsWith('/journal') ? 'journal' : pathname.endsWith('/usage') ? 'usage' : 'accueil';
   const { t } = useTranslation();
   const api = useApi();
   const superAdmin = useAuthStore(s => !!s.user?.super_admin);
@@ -204,8 +205,10 @@ export function PlateformePage() {
       )}
       {section === 'ecoles' && <PageHeader eyebrow={t('plateforme.eyebrow')} title={t('plateforme.ecoles_titre')} />}
       {section === 'journal' && <PageHeader eyebrow={t('plateforme.eyebrow')} title={t('plateforme.journal_titre')} />}
+      {section === 'usage' && <PageHeader eyebrow={t('mesures.eyebrow')} title={t('mesures.titre')} />}
+      {section === 'usage' && <UsagePlateforme />}
 
-      {section !== 'journal' && (
+      {section !== 'journal' && section !== 'usage' && (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
           {section === 'accueil' && <p style={{ margin: 0, color: 'var(--ink-3)' }}>{t('plateforme.bienvenue_sous')}</p>}
           <div style={{ flex: 1 }} />
@@ -213,7 +216,7 @@ export function PlateformePage() {
         </div>
       )}
 
-      {section !== 'journal' && (
+      {section !== 'journal' && section !== 'usage' && (
         <div className="mb-4" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
           {indicateurs.map(k => (
             <div key={k.label} className="card stat">
@@ -262,7 +265,7 @@ export function PlateformePage() {
         </div>
       )}
 
-      {section !== 'journal' && (
+      {section !== 'journal' && section !== 'usage' && (
         <div className="card">
           {section === 'accueil' && (
             <div className="card-hd" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

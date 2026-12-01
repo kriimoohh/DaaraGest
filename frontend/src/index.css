@@ -54,6 +54,10 @@
   /* Séries des graphiques de notes (élève / classe) — validées daltonisme (dataviz validate_palette). */
   --serie-eleve:  #B85433;
   --serie-classe: #4A62B8;
+  /* Séries du tableau de bord de la plateforme (personnel / familles / élèves) — validées daltonisme. */
+  --serie-personnel: #B85433;
+  --serie-famille:   #4A62B8;
+  --serie-eleve-cat: #1F8A5B;
 
   --danger-border:  #D9A898;
   --success-border: #A8C9B0;
@@ -146,6 +150,9 @@
   --info-border:  #3A4680;
   --serie-eleve:  #D9714C;
   --serie-classe: #6B7EC4;
+  --serie-personnel: #D9714C;
+  --serie-famille:   #6B7EC4;
+  --serie-eleve-cat: #45A878;
 
   --danger-border:  #7A3020;
   --success-border: #2D5938;
@@ -170,6 +177,10 @@ html, body, #root {
 html[dir="rtl"] body {
   font-family: var(--font-arabic), var(--font-sans);
 }
+/* JetBrains Mono n'a pas de lettres arabes : sans cela, les étiquettes « mono » (tuiles, en-têtes de
+   tableaux, sections du menu) tombaient sur une police système à chasse fixe, lettres détachées.
+   Les chiffres et le latin restent en JetBrains Mono, l'arabe prend la police arabe de l'appli. */
+html[dir="rtl"] { --font-mono: 'JetBrains Mono', var(--font-arabic), ui-monospace, monospace; }
 
 button { font-family: inherit; }
 input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
@@ -195,6 +206,9 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
    appliquer rtl mettait la sidebar dans la track `1fr` → .main coincée en
    280px et le contenu débordait hors viewport. */
 html[dir="rtl"] .app { direction: rtl; }
+/* L'espacement des lettres casse la liaison des lettres arabes (étiquettes de tuiles, en-têtes de
+   tableaux, titres de section) : annulé partout en arabe. */
+html[dir="rtl"] *, html[dir="rtl"] *::before, html[dir="rtl"] *::after { letter-spacing: 0 !important; }
 
 .main {
   display: flex;
