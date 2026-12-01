@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { definirTenant } from '../../config/database';
 import { etatSessionFamille } from './famille.service';
+import { refuserSiModuleInactif } from '../modules-ecole/modules.service';
 
 export const COOKIE_ACCES_FAMILLE = 'daaragest_famille';
 export const COOKIE_REFRESH_FAMILLE = 'daaragest_famille_refresh';
@@ -37,4 +38,6 @@ export async function familleMiddleware(request: FastifyRequest, reply: FastifyR
   if (!etat.valide) return reply.status(401).send({ error: 'Session expirée' });
   definirTenant(parsed.data.etab);
   request.famille = parsed.data;
+  // Espace famille ou sous-module coupé pour cette école : 403 MODULE_INACTIF.
+  if (await refuserSiModuleInactif(request, reply, parsed.data.etab)) return reply;
 }

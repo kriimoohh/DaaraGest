@@ -9,9 +9,10 @@ import { useApi } from '../hooks/useApi';
 // `if (role === …)` éparpillés). Aligné sur les permissions API : les endpoints
 // finances sont gardés par FINANCES (SANS le directeur — arbitrage établissement),
 // les analytics par la DIRECTION.
-function dashboardCaps(role: string | undefined) {
+// `modulesInactifs` : modules coupés par la plateforme pour l'école (les finances disparaissent alors).
+function dashboardCaps(role: string | undefined, modulesInactifs: string[] = []) {
   return {
-    finances:  ['admin', 'gestionnaire', 'agent de scolarité'].includes(role ?? ''),
+    finances:  ['admin', 'gestionnaire', 'agent de scolarité'].includes(role ?? '') && !modulesInactifs.includes('finances'),
     analytics: ['admin', 'directeur', 'conseiller pédagogique'].includes(role ?? ''),
   };
 }
@@ -101,8 +102,9 @@ export function Dashboard() {
     return fmtNum(n);
   };
 
-  const caps = dashboardCaps(user?.role);
-  const raccourcis = RACCOURCIS[user?.role ?? ''] ?? [];
+  const caps = dashboardCaps(user?.role, user?.modules_inactifs);
+  // Sans les pages des modules coupés par la plateforme.
+  const raccourcis = (RACCOURCIS[user?.role ?? ''] ?? []).filter(r => !(user?.pages_inactives ?? []).includes(r.to));
 
   const [stats, setStats]               = useState<Stats>({ nb_eleves: 0, nb_personnel: 0, nb_classes: 0 });
   const [statsMois, setStatsMois]       = useState<StatsMois | null>(null);

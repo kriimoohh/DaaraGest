@@ -194,7 +194,9 @@ export function Sidebar() {
       <nav className="sb-nav">
         {sections.map((section) => {
           const visible = section.items.filter(item =>
-            plateforme || ('superAdmin' in item && item.superAdmin ? !!user?.super_admin : item.roles.includes(role)));
+            (plateforme || ('superAdmin' in item && item.superAdmin ? !!user?.super_admin : item.roles.includes(role)))
+            // Modules coupés par la plateforme pour l'école : entrée masquée.
+            && !(user?.pages_inactives ?? []).includes(item.path));
           if (visible.length === 0) return null;
           const estActif = (path: string) =>
             path === '/' || path === '/plateforme' ? location.pathname === path : location.pathname === path || location.pathname.startsWith(path + '/');

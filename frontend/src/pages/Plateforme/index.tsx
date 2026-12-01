@@ -15,6 +15,7 @@ import { ActionMenu } from '../../components/ui/ActionMenu';
 import { UsagePlateforme } from './Usage';
 import { ServeurPlateforme } from './Serveur';
 import { FicheEcoleModal } from './FicheEcole';
+import { ModulesEcoleModal } from './ModulesEcole';
 
 interface Etablissement {
   [k: string]: unknown;
@@ -61,6 +62,7 @@ export function PlateformePage() {
   const [aReinit, setAReinit] = useState<Admin | null>(null);
   const [reinit, setReinit] = useState<Reinit | null>(null);
   const [ficheId, setFicheId] = useState<string | null>(null);
+  const [modulesDe, setModulesDe] = useState<Etablissement | null>(null);
   const { i18n } = useTranslation();
   const locale = i18n.language === 'ar' ? 'ar-SN' : i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   const fmt = (d: string | null) => d ? new Date(d).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) : t('plateforme.jamais');
@@ -151,6 +153,10 @@ export function PlateformePage() {
     const d = l.details ?? {};
     const ecole = String(d.etablissement ?? d.nom ?? '');
     const code = d.code ? ` (${String(d.code)})` : '';
+    if (l.entite === 'ModuleEtablissement') {
+      const mod = t(`modules.${String(d.module ?? '')}.nom`, { defaultValue: String(d.module ?? '') });
+      return `${d.autorise ? t('plateforme.act_module_active') : t('plateforme.act_module_coupe')} « ${mod} » — ${ecole}${code}`;
+    }
     if (l.action === 'PASSWORD_RESET') return `${t('plateforme.act_PASSWORD_RESET')} ${String(d.identifiant ?? '')} — ${ecole}${code}`;
     const statut = d.actif === false ? ` — ${t('plateforme.suspendu_le')}` : d.actif === true ? ` — ${t('plateforme.reactive_le')}` : '';
     return `${t(`plateforme.act_${l.action}`, l.action)} ${ecole}${code}${statut}`;
@@ -194,6 +200,7 @@ export function PlateformePage() {
     { key: 'actions', header: '', width: '48px', render: e => (
       <ActionMenu items={[
         { label: t('mesures.voir_fiche'), onClick: () => setFicheId(e.id) },
+        { label: t('modules.menu'), onClick: () => setModulesDe(e) },
         { label: t('plateforme.modifier'), onClick: () => ouvrirEdition(e) },
         { label: t('plateforme.admins'), onClick: () => ouvrirAdmins(e) },
         ...(e.id === monEtab ? [] : e.actif
@@ -214,6 +221,7 @@ export function PlateformePage() {
       {section === 'serveur' && <PageHeader eyebrow={t('mesures.eyebrow')} title={t('mesures.serveur_titre')} />}
       {section === 'serveur' && <ServeurPlateforme onFicheEcole={setFicheId} />}
       <FicheEcoleModal id={ficheId} onClose={() => setFicheId(null)} />
+      <ModulesEcoleModal ecole={modulesDe} onClose={() => setModulesDe(null)} />
 
       {section !== 'journal' && section !== 'usage' && section !== 'serveur' && (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>

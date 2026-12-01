@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { jwtPayloadSchema } from '../utils/jwt';
 import { etatSession } from '../utils/sessions';
 import { definirTenant } from '../config/database';
+import { refuserSiModuleInactif } from '../modules/modules-ecole/modules.service';
 
 const ROUTES_PLATEFORME = ['/api/v1/plateforme', '/api/v1/auth/'];
 
@@ -55,4 +56,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
       doit_changer_mdp: true,
     });
   }
+
+  // Module coupé pour cette école par la plateforme : 403 MODULE_INACTIF.
+  if (await refuserSiModuleInactif(request, reply, user.etablissement_id)) return reply;
 }

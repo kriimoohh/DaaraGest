@@ -37,6 +37,7 @@ export const AUDIT_ENTITES = [
   'PaiementPersonnel', 'Note', 'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode',
   'ProgressionEleve', 'PortailParentToken',
   'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement', 'CompteFamille', 'JustificationAbsence', 'CompteEleve',
+  'ModuleEtablissement',
 ] as const;
 
 // Libellés FR — servent UNIQUEMENT à composer la description stockée en base
@@ -80,6 +81,7 @@ const ENTITE_LABEL_FR: Record<string, string> = {
   CompteFamille: 'Accès famille',
   JustificationAbsence: 'Justification d\'absence',
   CompteEleve: 'Compte élève',
+  ModuleEtablissement: 'Module d\'une école',
 };
 
 type Details = Record<string, unknown> | null | undefined;

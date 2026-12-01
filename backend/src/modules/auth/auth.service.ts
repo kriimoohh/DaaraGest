@@ -4,6 +4,7 @@ import { JwtPayload } from '../../utils/jwt';
 import { assertMotDePasseValide } from '../../utils/passwordPolicy';
 import { NotFoundError } from '../../utils/errors';
 import { revoquerSessions } from '../../utils/sessions';
+import { modulesPourInterface } from '../modules-ecole/modules.service';
 
 // ─── Verrouillage anti brute-force ──────────────────────────────────────────────
 // Persisté en base (et non en mémoire process) pour rester efficace même quand
@@ -122,6 +123,8 @@ export async function login(identifiant: string, mot_de_passe: string, code_etab
       must_change_password: utilisateur.must_change_password,
       super_admin: utilisateur.super_admin,
       compte_plateforme: utilisateur.etablissement.est_plateforme,
+      // Modules coupés par la plateforme pour cette école : le front masque leurs pages.
+      ...(await modulesPourInterface(utilisateur.etablissement_id)),
     },
   };
 }
@@ -246,6 +249,7 @@ export async function getMe(id: string) {
     must_change_password: utilisateur.must_change_password,
     super_admin: utilisateur.super_admin,
     compte_plateforme: utilisateur.etablissement.est_plateforme,
+    ...(await modulesPourInterface(utilisateur.etablissement_id)),
     etablissement: {
       id: utilisateur.etablissement.id,
       nom_fr: utilisateur.etablissement.nom_fr,

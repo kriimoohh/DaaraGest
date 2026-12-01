@@ -2242,7 +2242,8 @@
       "Etablissement": "Établissement",
       "CompteFamille": "Accès famille",
       "JustificationAbsence": "Justification d'absence",
-      "CompteEleve": "Compte élève"
+      "CompteEleve": "Compte élève",
+      "ModuleEtablissement": "Module d'une école"
     },
     "phrases": {
       "defaut": "a effectué une action : {{action}} — {{entite}}",
@@ -2538,7 +2539,9 @@
     "copie": "Copié",
     "fermer": "Fermer",
     "vide": "Aucun établissement.",
-    "err": "Opération impossible"
+    "err": "Opération impossible",
+    "act_module_active": "a activé le module",
+    "act_module_coupe": "a coupé le module"
   },
   "aide": {
     "titre": "Aide"
@@ -3508,6 +3511,99 @@
       "pointeur": "Pointeurs",
       "famille": "Familles",
       "eleve": "Élèves"
+    }
+  },
+  "modules": {
+    "menu": "Modules",
+    "titre": "Modules — {{nom}}",
+    "aide": "Couper un module masque ses pages pour cette école et l'API le refuse. Les données sont conservées : le réactiver les retrouve.",
+    "socle_titre": "Toujours actifs",
+    "socle_liste": "élèves, classes, matières, notes, bulletins, années scolaires, paramètres, utilisateurs, personnel.",
+    "couper": "Couper",
+    "couper_titre": "Couper « {{nom}} » ?",
+    "couper_message": "Les pages de « {{nom}} » disparaissent pour {{ecole}} et l'accès est refusé, sous-modules compris. Les données sont conservées.",
+    "ok_active": "« {{nom}} » activé",
+    "ok_coupe": "« {{nom}} » coupé",
+    "inactif_parent": "inactif : « {{nom}} » est coupé",
+    "inactif_dependance": "inactif : nécessite {{liste}}",
+    "inactif_titre": "Fonctionnalité non activée",
+    "inactif_message": "Cette fonctionnalité n'est pas activée pour votre école. Contactez l'équipe DaaraGest pour l'activer.",
+    "finances": {
+      "nom": "Finances",
+      "description": "Paiements des élèves et du personnel, tarifs, reçus."
+    },
+    "absences": {
+      "nom": "Absences des élèves",
+      "description": "Saisie des absences et des retards."
+    },
+    "pointage": {
+      "nom": "Pointage du personnel",
+      "description": "Arrivées et départs par QR code."
+    },
+    "conges": {
+      "nom": "Congés et permissions",
+      "description": "Demandes d'absence du personnel."
+    },
+    "emploi_du_temps": {
+      "nom": "Emploi du temps",
+      "description": "Grilles horaires et changements de cours."
+    },
+    "calendrier": {
+      "nom": "Calendrier"
+    },
+    "cahier": {
+      "nom": "Cahier de texte",
+      "description": "Séances, devoirs et visas."
+    },
+    "evaluations": {
+      "nom": "Évaluations"
+    },
+    "activites": {
+      "nom": "Activités"
+    },
+    "bibliotheque": {
+      "nom": "Bibliothèque"
+    },
+    "documents": {
+      "nom": "Documents"
+    },
+    "rapports": {
+      "nom": "Rapports"
+    },
+    "messagerie": {
+      "nom": "Messagerie interne",
+      "description": "Messages entre membres du personnel."
+    },
+    "espace_famille": {
+      "nom": "Espace famille",
+      "description": "Accès des parents, fiches de connexion, alertes."
+    },
+    "famille_carnet": {
+      "nom": "Carnet de correspondance"
+    },
+    "famille_annonces": {
+      "nom": "Annonces aux familles"
+    },
+    "famille_messagerie": {
+      "nom": "Messagerie avec les familles"
+    },
+    "famille_rendez_vous": {
+      "nom": "Rendez-vous"
+    },
+    "famille_justifications": {
+      "nom": "Justifications d'absence en ligne"
+    },
+    "devoirs_photo": {
+      "nom": "Devoirs rendus en photo",
+      "description": "Par les familles et les élèves."
+    },
+    "graphiques": {
+      "nom": "Graphiques de notes",
+      "description": "Dans les espaces famille et élève."
+    },
+    "espace_eleve": {
+      "nom": "Espace élève",
+      "description": "Accès des élèves à leurs notes et devoirs."
     }
   }
 }

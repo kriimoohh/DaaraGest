@@ -92,6 +92,7 @@ model Etablissement {
   photos_rendus          PhotoRendu[]
   comptes_eleves         CompteEleve[]
   sessions_eleves        SessionEleve[]
+  modules                ModuleEtablissement[]
 }
 
 // Filière = piste académique d'un établissement (langue d'enseignement propre,
@@ -2006,4 +2007,23 @@ model TailleEcole {
   nb_messages      Int
 
   @@id([etablissement_id, jour])
+}
+
+// ─── Modules par école (administration plateforme, phase 3) ───────────────────
+// Absence de ligne = module autorisé et visible (rien ne change pour les écoles existantes).
+// `autorise` : réglé par la plateforme (refus d'accès côté serveur) ; `masque` : choix d'affichage de
+// l'école (phase 3.2) ; `options` : réglages d'accès prédéfinis et, plus tard, quotas / offre.
+// Catalogue : src/config/modules.ts.
+model ModuleEtablissement {
+  etablissement_id String
+  module           String
+  autorise         Boolean  @default(true)
+  masque           Boolean  @default(false)
+  options          Json?
+  modifie_par      String?
+  updated_at       DateTime @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissement_id], references: [id])
+
+  @@id([etablissement_id, module])
 }
