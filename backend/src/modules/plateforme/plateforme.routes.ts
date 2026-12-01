@@ -7,7 +7,7 @@ import { creerEtablissementSchema, modifierEtablissementSchema } from './platefo
 import { listerEtablissements, creerEtablissement, modifierEtablissement, listerAdmins, reinitialiserAdmin, journalPlateforme } from './plateforme.service';
 import { horsIsolation } from '../../config/database';
 import { z } from 'zod';
-import { apercu, fonctionnalites, PERIODES, CATEGORIES, type Periode } from './mesures.service';
+import { apercu, fonctionnalites, performance, capacite, ficheEcole, PERIODES, CATEGORIES, type Periode } from './mesures.service';
 
 // Période (jours) et catégorie de profil des tableaux de bord de mesures.
 const filtresMesures = z.object({
@@ -75,5 +75,25 @@ export async function plateformeRoutes(fastify: FastifyInstance) {
     const f = filtresMesures.safeParse(request.query);
     if (!f.success) return reply.status(400).send({ error: 'Filtres invalides' });
     return reply.send(await horsIsolation(() => fonctionnalites(f.data.jours as Periode, f.data.categorie)));
+  });
+
+  fastify.get('/mesures/performance', garde, async (request, reply) => {
+    const f = filtresMesures.safeParse(request.query);
+    if (!f.success) return reply.status(400).send({ error: 'Période invalide' });
+    return reply.send(await horsIsolation(() => performance(f.data.jours as Periode)));
+  });
+
+  fastify.get('/mesures/capacite', garde, async (request, reply) => {
+    const f = filtresMesures.safeParse(request.query);
+    if (!f.success) return reply.status(400).send({ error: 'Période invalide' });
+    return reply.send(await horsIsolation(() => capacite(f.data.jours as Periode)));
+  });
+
+  fastify.get('/mesures/ecoles/:id', garde, async (request, reply) => {
+    const f = filtresMesures.safeParse(request.query);
+    if (!f.success) return reply.status(400).send({ error: 'Période invalide' });
+    const fiche = await horsIsolation(() => ficheEcole((request.params as { id: string }).id, f.data.jours as Periode));
+    if (!fiche) return reply.status(404).send({ error: 'École introuvable' });
+    return reply.send(fiche);
   });
 }

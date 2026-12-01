@@ -78,3 +78,42 @@ export function graduations(max: number): number[] {
   const haut = Math.ceil(max / pas) * pas;
   return Array.from({ length: Math.round(haut / pas) + 1 }, (_, i) => i * pas);
 }
+
+// ─── Performance, capacité, fiche école (phase 2.2) ───────────────────────────
+
+export interface RouteMesuree { methode: string; route: string; module: string; nb: number; nb_5xx: number; duree_moy_ms: number; duree_max_ms: number; p95_seau: number }
+export interface Performance {
+  periode: Periode; total: number; total_5xx: number;
+  lentes: RouteMesuree[]; appelees: RouteMesuree[]; erreurs: RouteMesuree[];
+  pdf: { jour: string; nb: number; echecs: number; duree_moy_ms: number }[];
+  serveur: { pas: 'hour' | 'day'; points: { t: string; rss_mo: number; tas_mo: number; lag_p99_ms: number; requetes: number }[] };
+}
+export interface Capacite {
+  periode: Periode;
+  base: { actuelle: number | null; croissance_jour: number | null; projection_30j: number | null; serie: { jour: string; octets: number }[] };
+  tables: { table: string; octets: number }[];
+  ecoles: { id: string; nom_fr: string; code: string; photos_octets: number; nb_eleves: number; nb_notes: number; nb_absences: number; nb_notifications: number; nb_messages: number }[];
+  notifications: Record<string, number>;
+}
+export interface FicheEcole {
+  ecole: { id: string; nom_fr: string; code: string; actif: boolean };
+  periode: Periode;
+  derniere_activite: string | null;
+  actifs: { profil: string; nb: number }[];
+  modules: { module: string; nb: number; jours: number }[];
+  taille: { jour: string; photos_octets: number; nb_eleves: number; nb_notes: number; nb_absences: number; nb_notifications: number; nb_messages: number } | null;
+  chiffres: { eleves: number; sans_numero: number; comptes_famille: number; codes_fiches: number; admins_bloques: number };
+  alertes: { code: string; niveau: 'danger' | 'warning' | 'info'; n?: number }[];
+}
+
+/** Libellés des seaux de durée (95ᵉ centile estimé), dans l'ordre du serveur. */
+export const SEAUX_P95 = ['< 100 ms', '100–300 ms', '300 ms – 1 s', '1–3 s', '> 3 s'] as const;
+
+export type UniteOctets = 'o' | 'ko' | 'mo' | 'go';
+/** Taille lisible : valeur arrondie (1 décimale sous 10) et unité (base 1024). */
+export function octets(n: number): { valeur: number; unite: UniteOctets } {
+  const unites: UniteOctets[] = ['o', 'ko', 'mo', 'go'];
+  let v = Math.max(0, n), i = 0;
+  while (v >= 1024 && i < unites.length - 1) { v /= 1024; i++; }
+  return { valeur: v < 10 && i > 0 ? Math.round(v * 10) / 10 : Math.round(v), unite: unites[i] };
+}

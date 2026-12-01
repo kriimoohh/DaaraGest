@@ -48,7 +48,8 @@
     "carnet": "Correspondence notebook",
     "annonces": "Announcements to families",
     "rendez_vous": "Meetings",
-    "plateforme_usage": "Usage"
+    "plateforme_usage": "Usage",
+    "plateforme_serveur": "Server"
   },
   "common": {
     "actif": "Active",
@@ -2778,6 +2779,14 @@
         "A feature marked “—” for a school was never used over the period: explain it, or hide it.",
         "Measurements are written every minute; active people are counted per day."
       ]
+    },
+    "plateforme_serveur": {
+      "intro": "API performance and capacity: what is slow, what consumes, and how fast the database grows.",
+      "tips": [
+        "Slow routes only count from 20 calls, to avoid one-off cases.",
+        "The projection extends the growth of the last 30 days: watch it before the disk fills up.",
+        "Machine CPU and disk: see Coolify (Sentinel)."
+      ]
     }
   },
   "acces_familles": {
@@ -3418,6 +3427,87 @@
       "portail_token": "Parent portal (link)",
       "scanner": "Scanner",
       "plateforme_usage": "Usage (console)"
+    },
+    "serveur_titre": "Server and capacity",
+    "coolify_aide": "Machine CPU and disk: see Coolify (Sentinel).",
+    "kpi_requetes": "Requests",
+    "kpi_requetes_pied": "{{taux}}% server errors ({{n}})",
+    "kpi_pdf": "PDFs generated",
+    "kpi_pdf_pied": "{{moy}} s on average · {{echecs}} failure(s)",
+    "kpi_base": "Database size",
+    "kpi_base_pied": "+{{jour}} per day · in 30 days: {{proj}}",
+    "kpi_base_pied_vide": "Not enough readings yet for a trend.",
+    "kpi_notifications": "Family notifications",
+    "kpi_notifications_pied": "{{ok}} delivered · {{echec}} failed · {{sans}} without device",
+    "memoire_titre": "Server memory",
+    "memoire_aide": "Average per period: total process memory and JavaScript memory.",
+    "memoire_rss": "Total",
+    "memoire_tas": "JavaScript",
+    "lag_titre": "Server responsiveness",
+    "lag_aide": "Maximum event-loop delay (99th percentile): above 100 ms the app feels slow.",
+    "lag_serie": "Delay",
+    "lentes_titre": "Slowest routes",
+    "lentes_aide": "Routes called at least 20 times; “95%”: duration under which 95% of calls complete (estimated).",
+    "pdf_titre": "PDFs generated per day",
+    "pdf_aide": "Report cards, sheets, cards: the heaviest operations for the server.",
+    "pdf_detail": "{{moy}} s on average · {{echecs}} failure(s)",
+    "appelees_titre": "Most called routes",
+    "erreurs_titre": "Routes with server errors",
+    "aucune_erreur": "No server errors over the period.",
+    "base_titre": "Database size",
+    "base_aide": "Measured every night.",
+    "base_serie": "Database",
+    "tables_titre": "Largest tables",
+    "ecoles_volume_titre": "Data volume by school",
+    "col_ecole": "School",
+    "col_photos": "Photos",
+    "col_eleves": "Students",
+    "col_notes": "Marks",
+    "col_absences": "Absences",
+    "col_notifications": "Notifications",
+    "col_messages": "Messages",
+    "voir_fiche": "Usage sheet",
+    "col_route": "Route",
+    "col_appels": "Calls",
+    "col_moyenne": "Average",
+    "col_p95": "95%",
+    "col_erreurs": "Errors",
+    "unite_o": "B",
+    "unite_ko": "KB",
+    "unite_mo": "MB",
+    "unite_go": "GB",
+    "fiche_titre": "Usage sheet — {{nom}}",
+    "fiche_titre_court": "Usage sheet",
+    "derniere_activite": "Last activity: {{date}}",
+    "jamais_activite": "No activity recorded.",
+    "attention_titre": "Points of attention",
+    "attention_rien": "Nothing to report.",
+    "niveau_danger": "Urgent",
+    "niveau_warning": "To watch",
+    "niveau_info": "Good to know",
+    "alerte": {
+      "admin_bloque": "{{n}} administrator(s) locked out: unlock by resetting the password.",
+      "jamais_active": "No sign-in recorded since measurements began.",
+      "inactive": "No activity for {{n}} days.",
+      "fiches_jamais_remises": "No family sign-in sheet has been printed.",
+      "eleves_sans_numero": "{{n}} student(s) without a parent number: no family access possible."
+    },
+    "actifs_par_role": "Active people by role",
+    "volume_titre": "Data",
+    "comptes_famille": "Family accounts",
+    "modules_ecole": "Features used",
+    "jours_usage": "{{n}} day(s)",
+    "appels": "{{n}} calls",
+    "profil": {
+      "admin": "Administrators",
+      "directeur": "Principals",
+      "conseiller_pedagogique": "Pedagogical advisers",
+      "gestionnaire": "Managers",
+      "agent_de_scolarite": "School officers",
+      "professeur": "Teachers",
+      "pointeur": "Attendance officers",
+      "famille": "Families",
+      "eleve": "Students"
     }
   }
 }

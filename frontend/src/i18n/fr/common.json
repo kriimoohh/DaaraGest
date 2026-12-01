@@ -68,7 +68,8 @@
     "carnet": "Carnet de correspondance",
     "annonces": "Annonces aux familles",
     "rendez_vous": "Rendez-vous",
-    "plateforme_usage": "Usage"
+    "plateforme_usage": "Usage",
+    "plateforme_serveur": "Serveur"
   },
   "theme": {
     "light": "Mode clair",
@@ -2778,6 +2779,14 @@
         "Une fonctionnalité marquée « — » pour une école n'a jamais servi sur la période : à expliquer, ou à masquer.",
         "Les mesures sont écrites chaque minute ; les personnes actives sont comptées par jour."
       ]
+    },
+    "plateforme_serveur": {
+      "intro": "Performance de l'API et capacité : ce qui est lent, ce qui consomme, et à quel rythme la base grossit.",
+      "tips": [
+        "Les routes lentes ne comptent qu'à partir de 20 appels, pour éviter les cas isolés.",
+        "La projection prolonge la croissance des 30 derniers jours : à surveiller avant que le disque ne sature.",
+        "Processeur et disque de la machine : voir Coolify (Sentinel)."
+      ]
     }
   },
   "acces_familles": {
@@ -3418,6 +3427,87 @@
       "portail_token": "Portail parent (lien)",
       "scanner": "Scanner",
       "plateforme_usage": "Usage (console)"
+    },
+    "serveur_titre": "Serveur et capacité",
+    "coolify_aide": "Processeur et disque de la machine : voir Coolify (Sentinel).",
+    "kpi_requetes": "Requêtes",
+    "kpi_requetes_pied": "{{taux}} % d'erreurs serveur ({{n}})",
+    "kpi_pdf": "PDF générés",
+    "kpi_pdf_pied": "{{moy}} s en moyenne · {{echecs}} échec(s)",
+    "kpi_base": "Taille de la base",
+    "kpi_base_pied": "+{{jour}} par jour · dans 30 jours : {{proj}}",
+    "kpi_base_pied_vide": "Pas encore assez de relevés pour une tendance.",
+    "kpi_notifications": "Notifications aux familles",
+    "kpi_notifications_pied": "{{ok}} reçues · {{echec}} en échec · {{sans}} sans appareil",
+    "memoire_titre": "Mémoire du serveur",
+    "memoire_aide": "Moyenne par période : mémoire totale du processus et mémoire JavaScript.",
+    "memoire_rss": "Totale",
+    "memoire_tas": "JavaScript",
+    "lag_titre": "Réactivité du serveur",
+    "lag_aide": "Retard maximal de la boucle d'évènements (99ᵉ centile) : au-delà de 100 ms, l'appli paraît lente.",
+    "lag_serie": "Retard",
+    "lentes_titre": "Routes les plus lentes",
+    "lentes_aide": "Routes appelées au moins 20 fois ; « 95 % » : durée sous laquelle se font 95 % des appels (estimée).",
+    "pdf_titre": "PDF générés par jour",
+    "pdf_aide": "Bulletins, fiches, cartes : les opérations les plus lourdes pour le serveur.",
+    "pdf_detail": "{{moy}} s en moyenne · {{echecs}} échec(s)",
+    "appelees_titre": "Routes les plus appelées",
+    "erreurs_titre": "Routes en erreur serveur",
+    "aucune_erreur": "Aucune erreur serveur sur la période.",
+    "base_titre": "Taille de la base",
+    "base_aide": "Relevée chaque nuit.",
+    "base_serie": "Base",
+    "tables_titre": "Tables les plus lourdes",
+    "ecoles_volume_titre": "Volume par école",
+    "col_ecole": "École",
+    "col_photos": "Photos",
+    "col_eleves": "Élèves",
+    "col_notes": "Notes",
+    "col_absences": "Absences",
+    "col_notifications": "Notifications",
+    "col_messages": "Messages",
+    "voir_fiche": "Fiche d'usage",
+    "col_route": "Route",
+    "col_appels": "Appels",
+    "col_moyenne": "Moyenne",
+    "col_p95": "95 %",
+    "col_erreurs": "Erreurs",
+    "unite_o": "o",
+    "unite_ko": "Ko",
+    "unite_mo": "Mo",
+    "unite_go": "Go",
+    "fiche_titre": "Fiche d'usage — {{nom}}",
+    "fiche_titre_court": "Fiche d'usage",
+    "derniere_activite": "Dernière activité : {{date}}",
+    "jamais_activite": "Aucune activité enregistrée.",
+    "attention_titre": "Points d'attention",
+    "attention_rien": "Rien à signaler.",
+    "niveau_danger": "Urgent",
+    "niveau_warning": "À surveiller",
+    "niveau_info": "À savoir",
+    "alerte": {
+      "admin_bloque": "{{n}} administrateur(s) bloqué(s) : à débloquer en réinitialisant le mot de passe.",
+      "jamais_active": "Aucune connexion enregistrée depuis le début des mesures.",
+      "inactive": "Aucune activité depuis {{n}} jours.",
+      "fiches_jamais_remises": "Aucune fiche de connexion famille n'a été imprimée.",
+      "eleves_sans_numero": "{{n}} élève(s) sans numéro de parent : pas d'accès famille possible."
+    },
+    "actifs_par_role": "Personnes actives par rôle",
+    "volume_titre": "Données",
+    "comptes_famille": "Comptes famille",
+    "modules_ecole": "Fonctionnalités utilisées",
+    "jours_usage": "{{n}} jour(s)",
+    "appels": "{{n}} appels",
+    "profil": {
+      "admin": "Administrateurs",
+      "directeur": "Directeurs",
+      "conseiller_pedagogique": "Conseillers pédagogiques",
+      "gestionnaire": "Gestionnaires",
+      "agent_de_scolarite": "Agents de scolarité",
+      "professeur": "Professeurs",
+      "pointeur": "Pointeurs",
+      "famille": "Familles",
+      "eleve": "Élèves"
     }
   }
 }
