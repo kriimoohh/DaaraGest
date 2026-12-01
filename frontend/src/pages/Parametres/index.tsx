@@ -12,8 +12,10 @@ import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { confirmer } from '../../store/confirmStore';
 import { Toggle } from '../../components/ui/Toggle';
+import { useModuleVisible } from '../../lib/modules';
+import { ModulesEcoleParametres } from './ModulesEcole';
 
-type Tab = 'etablissement' | 'pedagogie' | 'filieres' | 'niveaux' | 'fonctions' | 'compte' | 'bulletins' | 'tarifs' | 'notifications' | 'securite';
+type Tab = 'etablissement' | 'pedagogie' | 'filieres' | 'niveaux' | 'fonctions' | 'compte' | 'bulletins' | 'tarifs' | 'notifications' | 'securite' | 'modules';
 
 interface Niveau {
   id: string;
@@ -590,6 +592,7 @@ export function ParametresPage() {
   const canManageFonctions = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'].includes(user?.role ?? '');
 
   const [tab, setTab] = useState<Tab>('etablissement');
+  const financesVisibles = useModuleVisible('finances');
   const [etab, setEtab] = useState<Etablissement | null>(null);
   const [config, setConfig] = useState<ConfigNotes | null>(null);
   const [niveaux, setNiveaux] = useState<Niveau[]>([]);
@@ -1161,10 +1164,12 @@ export function ParametresPage() {
             { key: 'niveaux', label: t('parametre.tab_niveaux') },
             { key: 'fonctions', label: t('parametre.tab_fonctions') },
             { key: 'bulletins', label: t('parametre.bulletins_section') },
-            { key: 'tarifs', label: t('parametre.tarifs') },
+            // Tarifs : module des finances (caché s'il est coupé ou masqué).
+            ...(financesVisibles ? [{ key: 'tarifs', label: t('parametre.tarifs') }] : []),
             { key: 'compte', label: t('parametre.mon_compte') },
             { key: 'notifications', label: t('parametre.notifications_section') },
             { key: 'securite', label: t('parametre.securite') },
+            { key: 'modules', label: t('modules.menu') },
           ] as { key: Tab; label: string }[]).map(item => (
             <button
               key={item.key}
@@ -2446,6 +2451,9 @@ export function ParametresPage() {
           </div>
         </div>
       )}
+
+      {/* ── Modules (masqués par l'école) ── */}
+      {tab === 'modules' && <ModulesEcoleParametres />}
 
       {/* ── Sécurité ── */}
       {!loading && tab === 'securite' && (

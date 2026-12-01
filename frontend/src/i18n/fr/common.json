@@ -3604,6 +3604,13 @@
     "espace_eleve": {
       "nom": "Espace élève",
       "description": "Accès des élèves à leurs notes et devoirs."
-    }
+    },
+    "masque_titre": "Fonctionnalité masquée",
+    "masque_message": "Votre école a masqué cette fonctionnalité. Un administrateur peut la réafficher dans Paramètres → Modules.",
+    "ok_affiche": "« {{nom}} » affiché",
+    "ok_masque": "« {{nom}} » masqué",
+    "parent_masque": "masqué avec son module parent",
+    "ecole_titre": "Modules de l'école",
+    "ecole_aide": "Masquez ce que votre école n'utilise pas : le menu, les onglets, les espaces famille et élève et les notifications correspondantes disparaissent. Rien n'est effacé : réafficher retrouve tout."
   }
 }

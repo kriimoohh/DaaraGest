@@ -13,6 +13,7 @@ import { useNoteMax } from '../../store/noteScaleStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
 import { toast } from '../../store/toastStore';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { useModuleVisible } from '../../lib/modules';
 
 interface AnneeScolaire { id: string; libelle: string; active?: boolean; }
 interface Classe { id: string; nom_fr: string; nom_ar?: string | null; filiere: string; }
@@ -223,7 +224,9 @@ export function BulletinsPage() {
   // « Prévenir les familles » (notification « bulletin disponible ») : direction et gestion,
   // année active seulement, si l'école a activé cette alerte.
   const role = useAuthStore(st => st.user?.role);
-  const peutPrevenir = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'].includes(role ?? '');
+  const espaceFamilleActif = useModuleVisible('espace_famille');
+  const peutPrevenir = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'].includes(role ?? '')
+    && espaceFamilleActif;
   const anneeActive = annees.find(a => a.id === anneeId)?.active === true;
   const [avisFamilles, setAvisFamilles] = useState<{ disponible: boolean; dernier_envoi: string | null } | null>(null);
   const [confirmAvis, setConfirmAvis] = useState(false);

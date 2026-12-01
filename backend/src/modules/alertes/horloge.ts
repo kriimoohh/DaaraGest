@@ -5,7 +5,7 @@ import { Bilan, OptionsDiffusion } from './envoi';
 import { envoyerAbsences } from './alertes-absences';
 import { envoyerRappels } from './alertes-paiements';
 import { envoyerNotes } from './alertes-notes';
-import { modulesInactifsEcole } from '../modules-ecole/modules.service';
+import { modulesCachesEcole } from '../modules-ecole/modules.service';
 
 // Horloge des alertes programmées : chaque minute, pour chaque école aux alertes ouvertes, envoie
 // ce qui est dû (récapitulatif du soir, notes de la semaine, rappel du mois). Le journal EnvoiAlerte garantit l'unicité
@@ -21,9 +21,9 @@ export async function tourHorloge(maintenant = new Date(), o: OptionsDiffusion =
     });
     const resultats: ResultatTour[] = [];
     for (const c of configs) {
-      // Modules coupés par la plateforme : pas d'alerte de l'espace famille, ni d'absences ni de paiements
-      // si le module correspondant est inactif pour l'école.
-      const inactifs = await modulesInactifsEcole(c.etablissement_id);
+      // Modules coupés par la plateforme ou masqués par l'école : pas d'alerte de l'espace famille, ni
+      // d'absences ni de paiements si le module correspondant l'est (diffuser() le vérifie aussi).
+      const inactifs = await modulesCachesEcole(c.etablissement_id);
       if (inactifs.has('espace_famille')) continue;
       for (const e of echeancesDues(c, maintenant)) {
         if (e.type === 'absences' && inactifs.has('absences')) continue;

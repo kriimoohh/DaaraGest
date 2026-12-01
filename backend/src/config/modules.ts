@@ -38,7 +38,9 @@ export const MODULES: DefinitionModule[] = [
   { cle: 'messagerie', routes: ['/api/v1/messagerie'], pages: ['/messagerie'] },
 
   // Espace famille et ses sous-modules.
-  { cle: 'espace_famille', routes: ['/api/v1/famille', '/api/v1/acces-familles', '/api/v1/alertes'], pages: ['/liens-portail', '/famille', '/famille/connexion'] },
+  // « Accès des familles » (/liens-portail) n'est pas listée : elle porte aussi l'onglet de l'espace
+  // élève ; le front ne la cache que si les deux espaces le sont (frontend/src/lib/modules.ts).
+  { cle: 'espace_famille', routes: ['/api/v1/famille', '/api/v1/acces-familles', '/api/v1/alertes'], pages: ['/famille', '/famille/connexion'] },
   { cle: 'famille_carnet', parent: 'espace_famille', routes: ['/api/v1/carnet', `${F}/carnet`], pages: ['/carnet'] },
   { cle: 'famille_annonces', parent: 'espace_famille', routes: ['/api/v1/annonces', '/api/v1/famille/annonces'], pages: ['/annonces'] },
   { cle: 'famille_messagerie', parent: 'espace_famille', routes: ['/api/v1/messagerie-familles', `${F}/messages`], pages: [] },

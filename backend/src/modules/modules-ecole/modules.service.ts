@@ -8,18 +8,35 @@ import { NotFoundError, ValidationError } from '../../utils/errors';
 // (config/modules.ts), garde serveur (403 MODULE_INACTIF) et réglage par la plateforme.
 
 const TTL_MS = 60_000;
-const cache = new Map<string, { expire: number; inactifs: Set<string> }>();
+interface EtatEcole { expire: number; inactifs: Set<string>; masques: Set<string> }
+const cache = new Map<string, EtatEcole>();
 
-/** Modules inactifs d'une école (cache 60 s par école ; vidé à chaque modification). */
-export async function modulesInactifsEcole(etablissement_id: string): Promise<Set<string>> {
+async function etatEcole(etablissement_id: string): Promise<EtatEcole> {
   const c = cache.get(etablissement_id);
-  if (c && c.expire > Date.now()) return c.inactifs;
-  const refuses = await prisma.moduleEtablissement.findMany({
-    where: { etablissement_id, autorise: false }, select: { module: true },
+  if (c && c.expire > Date.now()) return c;
+  const lignes = await prisma.moduleEtablissement.findMany({
+    where: { etablissement_id, OR: [{ autorise: false }, { masque: true }] }, select: { module: true, autorise: true, masque: true },
   });
-  const inactifs = modulesInactifs(refuses.map(r => r.module));
-  cache.set(etablissement_id, { expire: Date.now() + TTL_MS, inactifs });
-  return inactifs;
+  const inactifs = modulesInactifs(lignes.filter(l => !l.autorise).map(l => l.module));
+  // Masquer un module masque aussi ses sous-modules (comme pour la coupure).
+  const masques = new Set([...modulesInactifs(lignes.filter(l => l.masque).map(l => l.module))].filter(m => !inactifs.has(m)));
+  const e = { expire: Date.now() + TTL_MS, inactifs, masques };
+  cache.set(etablissement_id, e);
+  return e;
+}
+
+/** Modules inactifs d'une école : coupés par la plateforme (cache 60 s par école ; vidé à chaque modification). */
+export async function modulesInactifsEcole(etablissement_id: string): Promise<Set<string>> {
+  return (await etatEcole(etablissement_id)).inactifs;
+}
+
+/**
+ * Modules à NE PAS montrer (personnel, familles, élèves) : coupés par la plateforme OU masqués par l'école.
+ * Le masquage n'est qu'un choix d'affichage : l'API reste ouverte pour un module seulement masqué.
+ */
+export async function modulesCachesEcole(etablissement_id: string): Promise<Set<string>> {
+  const e = await etatEcole(etablissement_id);
+  return new Set([...e.inactifs, ...e.masques]);
 }
 
 export function viderCacheModules(etablissement_id?: string): void {
@@ -42,10 +59,16 @@ export async function refuserSiModuleInactif(request: FastifyRequest, reply: Fas
   return true;
 }
 
-/** Ce que le front doit masquer pour l'utilisateur connecté. */
+/**
+ * Ce que le front doit masquer pour l'utilisateur connecté : modules coupés par la plateforme (page
+ * remplacée par « non activée ») et modules masqués par l'école (page remplacée par « masquée »).
+ */
 export async function modulesPourInterface(etablissement_id: string) {
-  const inactifs = await modulesInactifsEcole(etablissement_id);
-  return { modules_inactifs: [...inactifs], pages_inactives: pagesInactives(inactifs) };
+  const { inactifs, masques } = await etatEcole(etablissement_id);
+  return {
+    modules_inactifs: [...inactifs], pages_inactives: pagesInactives(inactifs),
+    modules_masques: [...masques], pages_masquees: pagesInactives(masques),
+  };
 }
 
 // ─── Console plateforme ──────────────────────────────────────────────────────
@@ -83,3 +106,29 @@ export async function autoriserModule(
   });
   return listerModulesEcole(etablissement_id);
 }
+
+// ─── Masquage par l'école (Paramètres → Modules) ─────────────────────────────
+
+/** Modules que l'école peut masquer : ceux que la plateforme laisse actifs, avec leur état. */
+export async function listerModulesPourEcole(etablissement_id: string) {
+  const lignes = await prisma.moduleEtablissement.findMany({ where: { etablissement_id } });
+  const parCle = new Map(lignes.map(l => [l.module, l]));
+  const inactifs = modulesInactifs(lignes.filter(l => !l.autorise).map(l => l.module));
+  return MODULES.filter(m => !inactifs.has(m.cle)).map(m => ({
+    cle: m.cle, parent: m.parent ?? null, masque: parCle.get(m.cle)?.masque ?? false,
+  }));
+}
+
+export async function masquerModule(etablissement_id: string, module: string, masque: boolean, utilisateur_id: string) {
+  if (!definitionModule(module)) throw new ValidationError('Module inconnu');
+  if ((await modulesInactifsEcole(etablissement_id)).has(module)) throw new ValidationError("Ce module n'est pas activé pour votre école.");
+  await prisma.moduleEtablissement.upsert({
+    where: { etablissement_id_module: { etablissement_id, module } },
+    create: { etablissement_id, module, masque, modifie_par: utilisateur_id },
+    update: { masque, modifie_par: utilisateur_id },
+  });
+  viderCacheModules(etablissement_id);
+  await logAction(etablissement_id, utilisateur_id, 'UPDATE', 'ModuleEtablissement', module, { module, masque });
+  return listerModulesPourEcole(etablissement_id);
+}
+

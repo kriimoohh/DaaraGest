@@ -7,6 +7,7 @@ import { NotFoundError } from '../../utils/errors';
 import { selectLiensClasse, classeIdParFiliere } from '../../utils/inscriptionClasse';
 import { codeFiliere } from '../../utils/filiere';
 import { logAction } from '../../utils/audit';
+import { modulesCachesEcole } from '../modules-ecole/modules.service';
 
 // Fallback : si pas d'année scolaire active, expire dans 90 jours (au lieu de 365).
 const TOKEN_FALLBACK_DUREE_MS = 90 * 24 * 60 * 60 * 1000;
@@ -116,6 +117,7 @@ export interface EtablissementDonnees { nom_fr: string; logo_url: string | null;
 // activités). Partagé par le lien portail (par enfant) et l'espace famille (compte multi-enfants) :
 // l'appelant a déjà vérifié que la famille a le droit de voir CET élève.
 export async function donneesEleve(etablissement_id: string, eleve: EleveDonnees, etablissement: EtablissementDonnees) {
+  const caches = await modulesCachesEcole(etablissement_id);
 
   // Get active inscription
   const inscription = await prisma.inscription.findFirst({
@@ -264,11 +266,14 @@ export async function donneesEleve(etablissement_id: string, eleve: EleveDonnees
     periode_labels_ar: periodes.map(periodeNomAr),
     notes,
     bulletins,
-    paiements,
-    absences,
-    evaluations_formatives: evaluationsFormatives,
-    activites: activitesInscriptions,
-    devoirs,
+    // Modules coupés par la plateforme ou masqués par l'école : section vide, et liste transmise pour
+    // que les espaces famille et élève n'en affichent pas l'onglet.
+    paiements: caches.has('finances') ? [] : paiements,
+    absences: caches.has('absences') ? [] : absences,
+    evaluations_formatives: caches.has('evaluations') ? [] : evaluationsFormatives,
+    activites: caches.has('activites') ? [] : activitesInscriptions,
+    devoirs: caches.has('cahier') ? [] : devoirs,
+    modules_caches: [...caches],
   };
 }
 

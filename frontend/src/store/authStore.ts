@@ -25,6 +25,9 @@ export interface AuthUser {
   modules_inactifs?: string[];
   /** Pages du front à masquer (menu) et à remplacer par un message (accès direct). */
   pages_inactives?: string[];
+  /** Modules masqués par l'école (Paramètres → Modules) : affichage seulement. */
+  modules_masques?: string[];
+  pages_masquees?: string[];
 }
 
 interface AuthState {

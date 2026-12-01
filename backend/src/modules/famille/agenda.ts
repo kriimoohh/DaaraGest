@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { modulesCachesEcole } from '../modules-ecole/modules.service';
 
 // Agenda d'un élève pour l'espace famille : la semaine (lundi → dimanche) avec, jour par jour,
 // les cours de l'emploi du temps de ses classes, les devoirs à rendre ce jour-là et les événements
@@ -35,10 +36,12 @@ export async function agendaEleve(etablissement_id: string, eleve_id: string, re
     select: { annee_scolaire_id: true, classes: { select: { classe_id: true } } },
   });
   const classes = inscription?.classes.map(c => c.classe_id) ?? [];
+  // Modules cachés (coupés ou masqués) : pas de cours, de devoirs ni d'évènements correspondants.
+  const caches = await modulesCachesEcole(etablissement_id);
 
   const [config, creneaux, devoirs, evenements] = await Promise.all([
     prisma.configNotes.findUnique({ where: { etablissement_id }, select: { jours_cours: true } }),
-    inscription && classes.length ? prisma.creneau.findMany({
+    inscription && classes.length && !caches.has('emploi_du_temps') ? prisma.creneau.findMany({
       where: { etablissement_id, annee_scolaire_id: inscription.annee_scolaire_id, classe_id: { in: classes } },
       select: {
         id: true, jour: true, heure_debut: true, heure_fin: true, salle: true,
@@ -47,12 +50,12 @@ export async function agendaEleve(etablissement_id: string, eleve_id: string, re
       },
       orderBy: [{ heure_debut: 'asc' }],
     }) : [],
-    inscription && classes.length ? prisma.devoir.findMany({
+    inscription && classes.length && !caches.has('cahier') ? prisma.devoir.findMany({
       where: { etablissement_id, annee_scolaire_id: inscription.annee_scolaire_id, classe_id: { in: classes }, pour_le: { gte: lundi, lte: dimanche } },
       select: { id: true, pour_le: true, type: true, consigne: true, matiere: { select: { nom_fr: true, nom_ar: true } } },
       orderBy: [{ pour_le: 'asc' }],
     }) : [],
-    prisma.evenementCalendrier.findMany({
+    caches.has('calendrier') ? [] : prisma.evenementCalendrier.findMany({
       where: { etablissement_id, visible_familles: true, date_debut: { lte: dimanche }, date_fin: { gte: lundi } },
       select: { id: true, titre_fr: true, type: true, description: true, date_debut: true, date_fin: true },
       orderBy: { date_debut: 'asc' },

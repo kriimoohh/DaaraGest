@@ -46,6 +46,8 @@ export interface PortailData {
     id: string; donne_le: string; pour_le: string; consigne: string; type: string;
     matiere: { nom_fr: string; nom_ar: string | null; filiere: string }
   }>
+  /** Modules coupés par la plateforme ou masqués par l'école : leurs onglets ne s'affichent pas. */
+  modules_caches?: string[]
   activites: Array<{
     id: string;
     activite: { nom_fr: string; description: string | null }
@@ -482,6 +484,8 @@ export interface AbsencesExtra { enTete: ReactNode; action: (a: PortailData['abs
 export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carnetNonLus, messages, messagesNonLus, rendezVous, rendezVousAFaire, graphiques, devoirsAction, sansPaiements }: { data: PortailData; enTete?: ReactNode; onRecu?: (paiementId: string) => void; agenda?: ReactNode; absences?: AbsencesExtra; carnet?: ReactNode; carnetNonLus?: number; messages?: ReactNode; messagesNonLus?: number; rendezVous?: ReactNode; rendezVousAFaire?: number; graphiques?: ReactNode; devoirsAction?: (d: PortailData['devoirs'][number]) => ReactNode; sansPaiements?: boolean }) {
   const { t, i18n } = useTranslation();
   const periodes = libellesPeriodes(data, i18n.language);
+  // Modules coupés par la plateforme ou masqués par l'école (le serveur vide aussi leurs données).
+  const visible = (cle: string) => !(data.modules_caches ?? []).includes(cle);
   const [tab, setTab] = useState<'agenda' | 'carnet' | 'messages' | 'rdv' | 'graphiques' | 'notes' | 'devoirs' | 'evaluations' | 'paiements' | 'absences' | 'activites' | 'infos'>(agenda ? 'agenda' : 'notes');
 
   const TABS: { key: typeof tab; label: string }[] = [
@@ -491,12 +495,12 @@ export function VueEleve({ data, enTete, onRecu, agenda, absences, carnet, carne
     ...(rendezVous ? [{ key: 'rdv' as const, label: rendezVousAFaire ? `${t('rdv_famille.onglet', 'Rendez-vous')} (${rendezVousAFaire})` : t('rdv_famille.onglet', 'Rendez-vous') }] : []),
     { key: 'notes', label: t('portail_parent.notes') },
     ...(graphiques ? [{ key: 'graphiques' as const, label: t('graphiques.onglet', 'Graphiques') }] : []),
-    { key: 'devoirs', label: t('portail_parent.devoirs') },
-    { key: 'evaluations', label: t('portail_parent.evaluations') },
+    ...(visible('cahier') ? [{ key: 'devoirs' as const, label: t('portail_parent.devoirs') }] : []),
+    ...(visible('evaluations') ? [{ key: 'evaluations' as const, label: t('portail_parent.evaluations') }] : []),
     // Espace élève (lot F) : pas d'onglet Paiements.
-    ...(sansPaiements ? [] : [{ key: 'paiements' as const, label: t('portail_parent.paiements') }]),
-    { key: 'absences', label: t('portail_parent.absences') },
-    { key: 'activites', label: t('portail_parent.activites') },
+    ...(sansPaiements || !visible('finances') ? [] : [{ key: 'paiements' as const, label: t('portail_parent.paiements') }]),
+    ...(visible('absences') ? [{ key: 'absences' as const, label: t('portail_parent.absences') }] : []),
+    ...(visible('activites') ? [{ key: 'activites' as const, label: t('portail_parent.activites') }] : []),
     { key: 'infos', label: t('portail_parent.infos') },
   ];
 

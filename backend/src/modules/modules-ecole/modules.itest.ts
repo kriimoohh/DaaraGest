@@ -6,7 +6,9 @@ import jwt from '@fastify/jwt';
 import prisma, { brancherContexteTenant } from '../../config/database';
 import { env } from '../../config/env';
 import { authMiddleware } from '../../middlewares/auth.middleware';
-import { autoriserModule, listerModulesEcole, modulesPourInterface, refuserSiModuleInactif, viderCacheModules } from './modules.service';
+import { autoriserModule, listerModulesEcole, listerModulesPourEcole, masquerModule, modulesCachesEcole, modulesPourInterface, refuserSiModuleInactif, viderCacheModules } from './modules.service';
+import { donneesEleve } from '../portail-parent/portail-parent.service';
+import { diffuser } from '../alertes/envoi';
 import { getMe } from '../auth/auth.service';
 
 // Modules par école (phase 3.1) : une route d'un module coupé par la plateforme répond 403
@@ -22,6 +24,10 @@ let app: FastifyInstance;
 async function nettoyer() {
   const ids = [A, B, P];
   await prisma.moduleEtablissement.deleteMany({ where: { etablissement_id: { in: ids } } });
+  await prisma.envoiAlerte.deleteMany({ where: { etablissement_id: { in: ids } } });
+  await prisma.notificationFamille.deleteMany({ where: { etablissement_id: { in: ids } } });
+  await prisma.paiementEleve.deleteMany({ where: { eleve: { etablissement_id: { in: ids } } } });
+  await prisma.eleve.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.auditLog.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.utilisateur.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.etablissement.deleteMany({ where: { id: { in: ids } } });
@@ -123,3 +129,56 @@ describe('console plateforme et interface', () => {
     expect((await modulesPourInterface(B)).pages_inactives).toEqual([]);
   });
 });
+
+describe('masquage par l\'école (phase 3.2)', () => {
+  it('masquer cache aussi les sous-modules, sans couper l\'API ; l\'école ne peut pas masquer un module coupé', async () => {
+    viderCacheModules();
+    await autoriserModule(A, 'absences', true, acteur);
+    await masquerModule(A, 'espace_famille', true, UA);
+    const caches = await modulesCachesEcole(A);
+    expect(caches.has('espace_famille')).toBe(true);
+    expect(caches.has('famille_carnet')).toBe(true);
+    // Affichage seulement : la route du carnet (sous-module) reste ouverte.
+    expect((await get('/api/v1/carnet/mots')).statusCode).toBe(200);
+    const ui = await modulesPourInterface(A);
+    expect(ui.modules_masques).toEqual(expect.arrayContaining(['espace_famille', 'famille_carnet']));
+    expect(ui.pages_masquees).toEqual(expect.arrayContaining(['/carnet', '/famille']));
+    expect(ui.modules_inactifs).toEqual([]);
+
+    await autoriserModule(A, 'finances', false, acteur);
+    await expect(masquerModule(A, 'finances', true, UA)).rejects.toThrow("n'est pas activé");
+    expect((await listerModulesPourEcole(A)).some(m => m.cle === 'finances')).toBe(false);
+    // Journalisé dans le journal de L'ÉCOLE.
+    expect(await prisma.auditLog.count({ where: { etablissement_id: A, entite: 'ModuleEtablissement', entite_id: 'espace_famille' } })).toBe(1);
+  });
+
+  it('les données d\'un enfant vident les sections des modules cachés et les listent', async () => {
+    const eleve = await prisma.eleve.create({ data: { etablissement_id: A, matricule: `M-${RUN}`, nom_fr: 'Ba', prenom_fr: 'Awa', sexe: 'F', date_naissance: new Date('2015-01-01') } });
+    await prisma.paiementEleve.create({ data: { eleve_id: eleve.id, type: 'mensualite', montant: 5000 } });
+    const etab = { nom_fr: 'Alpha', logo_url: null, actif: true };
+    const coupe = await donneesEleve(A, eleve, etab);
+    expect(coupe.paiements).toEqual([]);
+    expect(coupe.modules_caches).toEqual(expect.arrayContaining(['finances', 'espace_famille']));
+    await autoriserModule(A, 'finances', true, acteur);
+    const ouvert = await donneesEleve(A, eleve, etab);
+    expect(ouvert.paiements).toHaveLength(1);
+    expect(ouvert.modules_caches).not.toContain('finances');
+  });
+
+  it('aucune notification ne part si l\'espace famille ou le module de l\'alerte est caché', async () => {
+    const message = [{ telephone: '+221770001122', notification: () => ({ titre: 't', corps: 'c' }) }];
+    const o = { pauseMs: 0, push: { cle_publique: null, envoyer: null } };
+    expect((await diffuser(A, 'annonce', `cle-${RUN}`, message, o)).envoyes).toBe(0);
+    expect(await prisma.envoiAlerte.count({ where: { etablissement_id: A } })).toBe(0);
+
+    await masquerModule(A, 'espace_famille', false, UA);
+    await masquerModule(A, 'famille_annonces', true, UA);
+    expect((await diffuser(A, 'annonce', `cle-${RUN}`, message, o)).envoyes).toBe(0);
+    expect(await prisma.envoiAlerte.count({ where: { etablissement_id: A } })).toBe(0);
+
+    // Une alerte d'un autre module (carnet, visible) part bien.
+    await diffuser(A, 'carnet', `cle-${RUN}`, message, o);
+    expect(await prisma.envoiAlerte.count({ where: { etablissement_id: A, type: 'carnet' } })).toBe(1);
+  });
+});
+

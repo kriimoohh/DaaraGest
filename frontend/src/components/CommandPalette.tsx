@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
+import { pagesCachees } from '../lib/modules';
 import { api } from '../lib/api';
 import { NAV_ROUTES, type Role } from '../config/routes';
 
@@ -54,8 +55,8 @@ export function CommandPalette({ open, onClose }: Props) {
     [t],
   );
 
-  // Pages des modules coupés par la plateforme pour l'école : ni proposées, ni leurs actions.
-  const inactives = user?.pages_inactives ?? [];
+  // Pages des modules coupés par la plateforme ou masqués par l'école : ni proposées, ni leurs actions.
+  const inactives = pagesCachees(user);
   const filteredPages = pages.filter(p =>
     p.roles.includes(role as Role) && !inactives.includes(p.path) &&
     (!query || p.label.toLowerCase().includes(query.toLowerCase()))
