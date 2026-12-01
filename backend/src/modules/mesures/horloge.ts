@@ -1,7 +1,9 @@
+import os from 'node:os';
+import { monitorEventLoopDelay, type IntervalHistogram } from 'node:perf_hooks';
 import { Prisma } from '@prisma/client';
 import prisma, { horsIsolation } from '../../config/database';
 import { captureError } from '../../config/sentry';
-import { collecteur, jourUtc, type CollecteurMesures, type LigneActivite, type LigneUsage } from '../../utils/mesures';
+import { collecteur, jourUtc, type CollecteurMesures, type LigneActivite, type LignePage, type LigneUsage } from '../../utils/mesures';
 
 // Horloge des mesures : chaque minute, écrit en base ce que le collecteur a compté ; une fois par jour,
 // consolide les personnes actives de la veille et purge ce qui dépasse la durée de conservation.
@@ -70,19 +72,30 @@ async function ecrireActivite(activite: LigneActivite[]): Promise<void> {
   }
 }
 
+async function ecrirePages(pages: LignePage[]): Promise<void> {
+  for (const lot of lots(pages)) {
+    await prisma.$executeRaw`
+      INSERT INTO "UsagePage" ("etablissement_id", "jour", "profil", "page", "nb")
+      VALUES ${Prisma.join(lot.map(p => Prisma.sql`(${p.etablissement_id}, ${p.jour}::date, ${p.profil}, ${p.page}, ${p.nb})`))}
+      ON CONFLICT ("etablissement_id", "jour", "profil", "page") DO UPDATE SET "nb" = "UsagePage"."nb" + EXCLUDED."nb"`;
+  }
+}
+
 /** Écrit en base le contenu du collecteur. En cas d'échec, le lot y est remis (dans la limite du plafond). */
 export async function viderMesures(c: CollecteurMesures = collecteur): Promise<number> {
   const lot = c.vider();
-  if (lot.usage.length === 0 && lot.activite.length === 0) return 0;
+  const n = lot.usage.length + lot.activite.length + lot.pages.length;
+  if (n === 0) return 0;
   try {
     await horsIsolation(async () => {
       if (lot.usage.length) await ecrireUsage(lot.usage);
       if (lot.activite.length) await ecrireActivite(lot.activite);
+      if (lot.pages.length) await ecrirePages(lot.pages);
     });
-    return lot.usage.length + lot.activite.length;
+    return n;
   } catch (err) {
     captureError(err);
-    if (c.taille + lot.usage.length + lot.activite.length <= PLAFOND_MEMOIRE) c.restituer(lot);
+    if (c.taille + n <= PLAFOND_MEMOIRE) c.restituer(lot);
     return 0;
   }
 }
@@ -102,25 +115,99 @@ export async function consoliderActivite(jour: string): Promise<void> {
       "actifs_jour" = EXCLUDED."actifs_jour", "actifs_7j" = EXCLUDED."actifs_7j", "actifs_30j" = EXCLUDED."actifs_30j"`);
 }
 
-/** Supprime le détail horaire et les présences de plus de CONSERVATION_JOURS jours (les cumuls restent). */
+/** Supprime le détail horaire, les présences et les relevés du processus de plus de CONSERVATION_JOURS jours (les cumuls restent). */
 export async function purgerMesures(maintenant = new Date()): Promise<void> {
   const limite = jourUtc(new Date(maintenant.getTime() - CONSERVATION_JOURS * 86_400_000));
   await horsIsolation(async () => {
     await prisma.$executeRaw`DELETE FROM "UsageApi" WHERE "heure" < ${limite}::timestamp`;
     await prisma.$executeRaw`DELETE FROM "ActiviteJour" WHERE "jour" < ${limite}::date`;
+    await prisma.$executeRaw`DELETE FROM "MesureServeur" WHERE "horodatage" < ${limite}::timestamp`;
+  });
+}
+
+// ─── État du processus (toutes les 5 minutes) ───────────────────────────────
+export const PERIODE_RELEVE_MS = 5 * 60_000;
+let histogramme: IntervalHistogram | null = null;
+
+/** Écrit une ligne MesureServeur : mémoire, latence de la boucle d'évènements, requêtes et PDF de la période. */
+export async function releverServeur(c: CollecteurMesures = collecteur): Promise<void> {
+  const m = process.memoryUsage();
+  const lag = histogramme && histogramme.count > 0 ? histogramme.percentile(99) / 1e6 : 0;
+  histogramme?.reset();
+  const r = c.releverProcessus();
+  await horsIsolation(() => prisma.mesureServeur.create({
+    data: {
+      instance: os.hostname().slice(0, 64),
+      rss_mo: Math.round(m.rss / 1_048_576),
+      tas_mo: Math.round(m.heapUsed / 1_048_576),
+      lag_p99_ms: Math.round(lag * 10) / 10,
+      ...r,
+    },
+  }));
+}
+
+// ─── Tailles (une fois par jour) ───────────────────────────────────────────────
+const parEcole = (lignes: { etablissement_id: string; n: bigint | number }[]) =>
+  new Map(lignes.map(l => [l.etablissement_id, l.n]));
+
+/** Taille de chaque table et de la base, et volume de données de chaque école. Idempotent pour un jour. */
+export async function releverTailles(jour: string): Promise<void> {
+  await horsIsolation(async () => {
+    const tables = await prisma.$queryRaw<{ table_nom: string; octets: bigint }[]>`
+      SELECT c.relname AS table_nom, pg_total_relation_size(c.oid) AS octets
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind = 'r'
+      UNION ALL SELECT '(base)', pg_database_size(current_database())`;
+    await prisma.$executeRaw`
+      INSERT INTO "TailleBase" ("jour", "table_nom", "octets")
+      VALUES ${Prisma.join(tables.map(t => Prisma.sql`(${jour}::date, ${t.table_nom}, ${t.octets})`))}
+      ON CONFLICT ("jour", "table_nom") DO UPDATE SET "octets" = EXCLUDED."octets"`;
+
+    type L = { etablissement_id: string; n: bigint }[];
+    const [photos, eleves, notes, absences, notifications, messages] = await Promise.all([
+      prisma.$queryRaw<L>`SELECT etablissement_id, SUM(n)::bigint AS n FROM (
+        SELECT "etablissement_id", SUM("taille")::bigint AS n FROM "PieceJustificative" GROUP BY 1
+        UNION ALL SELECT "etablissement_id", SUM("taille")::bigint FROM "PhotoRendu" GROUP BY 1) t GROUP BY 1`,
+      prisma.$queryRaw<L>`SELECT "etablissement_id", COUNT(*) AS n FROM "Eleve" GROUP BY 1`,
+      prisma.$queryRaw<L>`SELECT e."etablissement_id", COUNT(*) AS n FROM "Note" x JOIN "Eleve" e ON e."id" = x."eleve_id" GROUP BY 1`,
+      prisma.$queryRaw<L>`SELECT "etablissement_id", COUNT(*) AS n FROM "AbsenceEleve" GROUP BY 1`,
+      prisma.$queryRaw<L>`SELECT "etablissement_id", COUNT(*) AS n FROM "NotificationFamille" GROUP BY 1`,
+      prisma.$queryRaw<L>`SELECT "etablissement_id", COUNT(*) AS n FROM "MessageFamille" GROUP BY 1`,
+    ]);
+    const ecoles = await prisma.etablissement.findMany({ where: { est_plateforme: false }, select: { id: true } });
+    if (ecoles.length === 0) return;
+    const m = { photos: parEcole(photos), eleves: parEcole(eleves), notes: parEcole(notes), absences: parEcole(absences), notifications: parEcole(notifications), messages: parEcole(messages) };
+    const nb = (t: Map<string, bigint | number>, id: string) => Number(t.get(id) ?? 0);
+    await prisma.$executeRaw`
+      INSERT INTO "TailleEcole" ("etablissement_id", "jour", "photos_octets", "nb_eleves", "nb_notes", "nb_absences", "nb_notifications", "nb_messages")
+      VALUES ${Prisma.join(ecoles.map(e => Prisma.sql`(${e.id}, ${jour}::date, ${BigInt(m.photos.get(e.id) ?? 0)},
+        ${nb(m.eleves, e.id)}, ${nb(m.notes, e.id)}, ${nb(m.absences, e.id)}, ${nb(m.notifications, e.id)}, ${nb(m.messages, e.id)})`))}
+      ON CONFLICT ("etablissement_id", "jour") DO UPDATE SET
+        "photos_octets" = EXCLUDED."photos_octets", "nb_eleves" = EXCLUDED."nb_eleves", "nb_notes" = EXCLUDED."nb_notes",
+        "nb_absences" = EXCLUDED."nb_absences", "nb_notifications" = EXCLUDED."nb_notifications", "nb_messages" = EXCLUDED."nb_messages"`;
   });
 }
 
 let derniereConsolidation = '';
+let dernierReleve = 0;
 
-/** Un tour d'horloge : vidage, puis (une fois par jour) consolidation de la veille et purge. */
+/**
+ * Un tour d'horloge : vidage ; toutes les 5 minutes, relevé du processus ; une fois par jour,
+ * consolidation de la veille, tailles et purge. Chaque étape est indépendante : l'échec de l'une
+ * (signalé à Sentry) n'empêche pas les autres.
+ */
 export async function tourMesures(maintenant = new Date()): Promise<void> {
   await viderMesures();
+  if (maintenant.getTime() - dernierReleve >= PERIODE_RELEVE_MS) {
+    dernierReleve = maintenant.getTime();
+    await releverServeur().catch(captureError);
+  }
   const aujourdhui = jourUtc(maintenant);
   if (derniereConsolidation === aujourdhui) return;
-  await consoliderActivite(jourUtc(new Date(maintenant.getTime() - 86_400_000)));
-  await purgerMesures(maintenant);
   derniereConsolidation = aujourdhui;
+  await consoliderActivite(jourUtc(new Date(maintenant.getTime() - 86_400_000))).catch(captureError);
+  await releverTailles(aujourdhui).catch(captureError);
+  await purgerMesures(maintenant).catch(captureError);
 }
 
 let minuteur: NodeJS.Timeout | null = null;
@@ -128,6 +215,9 @@ let enCours = false;
 
 export function demarrerHorlogeMesures(periodeMs = 60_000): void {
   if (minuteur) return;
+  histogramme = monitorEventLoopDelay({ resolution: 20 });
+  histogramme.enable();
+  dernierReleve = Date.now(); // premier relevé après 5 minutes pleines
   minuteur = setInterval(() => {
     if (enCours) return;
     enCours = true;
@@ -140,5 +230,7 @@ export function demarrerHorlogeMesures(periodeMs = 60_000): void {
 export async function arreterHorlogeMesures(): Promise<void> {
   if (minuteur) clearInterval(minuteur);
   minuteur = null;
+  histogramme?.disable();
+  histogramme = null;
   await viderMesures().catch(captureError);
 }

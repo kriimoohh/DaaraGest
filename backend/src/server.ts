@@ -59,6 +59,7 @@ import { espaceEleveRoutes } from './modules/espace-eleve/eleve.routes';
 import { demarrerHorloge, arreterHorloge } from './modules/alertes/horloge';
 import { demarrerHorlogeMesures, arreterHorlogeMesures } from './modules/mesures/horloge';
 import { observerRequete } from './modules/mesures/observer';
+import { mesuresRoutes } from './modules/mesures/mesures.routes';
 import { familleRoutes } from './modules/famille/famille.routes';
 
 // La validation des variables d'environnement (JWT_SECRET, QR_SECRET, etc.)
@@ -252,6 +253,7 @@ async function build() {
       await api.register(accesElevesRoutes, { prefix: '/acces-eleves' });
       await api.register(espaceEleveRoutes, { prefix: '/eleve' });
       await api.register(familleRoutes,     { prefix: '/famille' });
+      await api.register(mesuresRoutes,     { prefix: '/mesures' });
     },
     { prefix: '/api/v1' }
   );

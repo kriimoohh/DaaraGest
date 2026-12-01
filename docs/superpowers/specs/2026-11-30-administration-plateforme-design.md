@@ -64,20 +64,20 @@ Point de départ :
   - La route se protège seule : liste de pages limitée à 50 lignes, modèles validés par une expression régulière, compteurs plafonnés.
 - Conservation sans limite : le volume est faible.
 
-**`MesureServeur`** : état du processus toutes les 5 minutes. Elle n'est pas rattachée à une école et n'a donc pas de RLS.
+**`MesureServeur`** : état du processus toutes les 5 minutes, une ligne par conteneur (`instance`). Elle n'est pas rattachée à une école et n'a donc pas de RLS.
 
 - `rss_mo`, `tas_mo` ;
 - latence de la boucle d'évènements : `lag_p99_ms` (`monitorEventLoopDelay`) ;
 - requêtes de la période ;
-- `pdf_nb` et `pdf_duree_ms` : compteurs de `renderPdfHtml` ;
-- `push_ok` et `push_echec` : compteurs de `envoyerNotificationFamille` ;
-- `whatsapp_ok` et `whatsapp_echec`.
+- `pdf_nb`, `pdf_echecs` et `pdf_duree_ms` : compteurs de `renderPdfHtml`, attente dans la file comprise.
 - Conservation : 90 jours.
+
+Les notifications (y compris les alertes) ne demandent pas de compteur : chaque envoi est déjà journalisé avec son résultat dans `NotificationFamille`. Le tableau de bord les lira directement.
 
 **`TailleBase`** : relevé quotidien de la base.
 
 - Taille de chaque table (`pg_total_relation_size`) et taille totale (`pg_database_size`) ;
-- **`TailleEcole`** : octets de photos par école (somme de `octet_length(donnees)` sur `PieceJustificative` et `PhotoRendu`) et nombre de lignes des principales tables (élèves, notes, absences, messages).
+- **`TailleEcole`** : octets de photos par école (somme de `taille` sur `PieceJustificative` et `PhotoRendu`) et nombre de lignes des principales tables (élèves, notes, absences, notifications, messages des familles).
 - Conservation sans limite : une ligne par table et par jour, pour projeter la croissance.
 
 ### Collecte
@@ -106,7 +106,7 @@ Point de départ :
   - tests.
 - **PR 1.2** :
   - `MesureServeur`, `TailleBase`, `TailleEcole` ;
-  - compteurs PDF, push et WhatsApp ;
+  - compteur des PDF ;
   - `UsagePage` avec sa route et le suivi côté front.
 
 **Tests** :

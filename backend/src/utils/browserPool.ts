@@ -1,5 +1,6 @@
 import type { Browser, Page, PDFOptions } from 'puppeteer';
 import { FileAttente } from './fileAttente';
+import { collecteur } from './mesures';
 
 const LAUNCH_ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
 const MAX_CONCURRENT = 3;
@@ -108,6 +109,8 @@ export async function renderPdfHtml(
   pdfOptions: PDFOptions,
   opts: { fitToA4?: boolean } = {},
 ): Promise<Buffer> {
+  const debut = performance.now();
+  let ok = false;
   const page = await acquirePage();
   try {
     // networkidle0 : attend la fin des chargements (polices Google Fonts des documents). Les types de
@@ -116,9 +119,11 @@ export async function renderPdfHtml(
     await page.setContent(html, { waitUntil: 'networkidle0' } as unknown as Parameters<typeof page.setContent>[1]);
     if (opts.fitToA4) await page.evaluate(FIT_A4_SCRIPT);
     const pdf = await page.pdf(pdfOptions);
+    ok = true;
     return Buffer.from(pdf);
   } finally {
     releasePage(page);
+    collecteur.noterPdf(performance.now() - debut, ok); // mesures d'usage : nombre et durée des PDF
   }
 }
 

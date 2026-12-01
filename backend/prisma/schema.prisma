@@ -1956,3 +1956,54 @@ model ActiviteResume {
 
   @@id([etablissement_id, jour, profil])
 }
+
+// Pages ouvertes dans l'interface (MODÈLE de route du front, jamais l'adresse réelle), par jour.
+model UsagePage {
+  etablissement_id String
+  jour             DateTime @db.Date
+  profil           String
+  page             String
+  nb               Int      @default(0)
+
+  @@id([etablissement_id, jour, profil, page])
+  @@index([jour])
+}
+
+// État d'un processus de l'API toutes les 5 minutes (une ligne par conteneur : `instance`). Purgé à 90 jours.
+model MesureServeur {
+  id           String   @id @default(uuid())
+  horodatage   DateTime @default(now())
+  instance     String
+  rss_mo       Int
+  tas_mo       Int
+  lag_p99_ms   Float
+  requetes     Int
+  pdf_nb       Int
+  pdf_echecs   Int
+  pdf_duree_ms Int
+
+  @@index([horodatage])
+}
+
+// Taille de chaque table (et de la base : table_nom = '(base)'), relevée chaque jour. Sans limite.
+model TailleBase {
+  jour      DateTime @db.Date
+  table_nom String
+  octets    BigInt
+
+  @@id([jour, table_nom])
+}
+
+// Volume de données par école, relevé chaque jour. Sans limite.
+model TailleEcole {
+  etablissement_id String
+  jour             DateTime @db.Date
+  photos_octets    BigInt
+  nb_eleves        Int
+  nb_notes         Int
+  nb_absences      Int
+  nb_notifications Int
+  nb_messages      Int
+
+  @@id([etablissement_id, jour])
+}
