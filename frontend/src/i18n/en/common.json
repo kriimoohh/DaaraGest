@@ -2242,7 +2242,8 @@
       "Etablissement": "School",
       "CompteFamille": "Family access",
       "JustificationAbsence": "Absence justification",
-      "CompteEleve": "Student account"
+      "CompteEleve": "Student account",
+      "ModuleEtablissement": "School module"
     },
     "phrases": {
       "defaut": "performed an action: {{action}} — {{entite}}",
@@ -2538,7 +2539,9 @@
     "copie": "Copied",
     "fermer": "Close",
     "vide": "No schools yet.",
-    "err": "Operation failed"
+    "err": "Operation failed",
+    "act_module_active": "turned on the module",
+    "act_module_coupe": "turned off the module"
   },
   "aide": {
     "titre": "Help"
@@ -3508,6 +3511,99 @@
       "pointeur": "Attendance officers",
       "famille": "Families",
       "eleve": "Students"
+    }
+  },
+  "modules": {
+    "menu": "Modules",
+    "titre": "Modules — {{nom}}",
+    "aide": "Turning a module off hides its pages for this school and the API refuses it. Data is kept: turning it back on restores it.",
+    "socle_titre": "Always on",
+    "socle_liste": "students, classes, subjects, marks, report cards, school years, settings, users, staff.",
+    "couper": "Turn off",
+    "couper_titre": "Turn off “{{nom}}”?",
+    "couper_message": "The pages of “{{nom}}” disappear for {{ecole}} and access is refused, sub-modules included. Data is kept.",
+    "ok_active": "“{{nom}}” turned on",
+    "ok_coupe": "“{{nom}}” turned off",
+    "inactif_parent": "inactive: “{{nom}}” is off",
+    "inactif_dependance": "inactive: requires {{liste}}",
+    "inactif_titre": "Feature not enabled",
+    "inactif_message": "This feature is not enabled for your school. Contact the DaaraGest team to enable it.",
+    "finances": {
+      "nom": "Finance",
+      "description": "Student and staff payments, fees, receipts."
+    },
+    "absences": {
+      "nom": "Student absences",
+      "description": "Recording absences and late arrivals."
+    },
+    "pointage": {
+      "nom": "Staff check-in",
+      "description": "Arrivals and departures by QR code."
+    },
+    "conges": {
+      "nom": "Leave requests",
+      "description": "Staff absence requests."
+    },
+    "emploi_du_temps": {
+      "nom": "Timetable",
+      "description": "Schedules and class changes."
+    },
+    "calendrier": {
+      "nom": "Calendar"
+    },
+    "cahier": {
+      "nom": "Lesson log",
+      "description": "Lessons, homework and approvals."
+    },
+    "evaluations": {
+      "nom": "Assessments"
+    },
+    "activites": {
+      "nom": "Activities"
+    },
+    "bibliotheque": {
+      "nom": "Library"
+    },
+    "documents": {
+      "nom": "Documents"
+    },
+    "rapports": {
+      "nom": "Reports"
+    },
+    "messagerie": {
+      "nom": "Internal messaging",
+      "description": "Messages between staff members."
+    },
+    "espace_famille": {
+      "nom": "Family space",
+      "description": "Parent access, sign-in sheets, alerts."
+    },
+    "famille_carnet": {
+      "nom": "Correspondence book"
+    },
+    "famille_annonces": {
+      "nom": "Family announcements"
+    },
+    "famille_messagerie": {
+      "nom": "Family messaging"
+    },
+    "famille_rendez_vous": {
+      "nom": "Appointments"
+    },
+    "famille_justifications": {
+      "nom": "Online absence justifications"
+    },
+    "devoirs_photo": {
+      "nom": "Homework submitted as photos",
+      "description": "By families and students."
+    },
+    "graphiques": {
+      "nom": "Mark charts",
+      "description": "In the family and student spaces."
+    },
+    "espace_eleve": {
+      "nom": "Student space",
+      "description": "Students' access to their marks and homework."
     }
   }
 }

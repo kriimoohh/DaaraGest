@@ -54,13 +54,16 @@ export function CommandPalette({ open, onClose }: Props) {
     [t],
   );
 
+  // Pages des modules coupés par la plateforme pour l'école : ni proposées, ni leurs actions.
+  const inactives = user?.pages_inactives ?? [];
   const filteredPages = pages.filter(p =>
-    p.roles.includes(role as Role) &&
+    p.roles.includes(role as Role) && !inactives.includes(p.path) &&
     (!query || p.label.toLowerCase().includes(query.toLowerCase()))
   );
 
   const filteredActions = actions.filter(a =>
-    !query || a.label.toLowerCase().includes(query.toLowerCase())
+    !inactives.includes(a.path.split('?')[0]) &&
+    (!query || a.label.toLowerCase().includes(query.toLowerCase()))
   );
 
   const searchEleves = useCallback(async (q: string) => {

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useAuthStore } from '../store/authStore';
 
 export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
@@ -73,7 +74,9 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
 
   if (!response.ok) {
     // On préserve le payload complet (utile pour les 409 qui transportent l'impact).
-    const err = new ApiError(data.error ?? 'Erreur réseau', response.status, data);
+    // Module coupé par la plateforme pour l'école : message traduit (le serveur l'écrit en français).
+    const message = data.code === 'MODULE_INACTIF' ? i18n.t('modules.inactif_message') : data.error;
+    const err = new ApiError(message ?? 'Erreur réseau', response.status, data);
     throw err;
   }
 

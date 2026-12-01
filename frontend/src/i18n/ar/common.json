@@ -2242,7 +2242,8 @@
       "Etablissement": "مؤسسة",
       "CompteFamille": "دخول الأسرة",
       "JustificationAbsence": "تبرير غياب",
-      "CompteEleve": "حساب التلميذ"
+      "CompteEleve": "حساب التلميذ",
+      "ModuleEtablissement": "وحدة مدرسة"
     },
     "phrases": {
       "defaut": "قام بإجراء : {{action}} — {{entite}}",
@@ -2538,7 +2539,9 @@
     "copie": "تم النسخ",
     "fermer": "إغلاق",
     "vide": "لا توجد أي مؤسسة.",
-    "err": "تعذّرت العملية"
+    "err": "تعذّرت العملية",
+    "act_module_active": "فعّل الوحدة",
+    "act_module_coupe": "أوقف الوحدة"
   },
   "aide": {
     "titre": "مساعدة"
@@ -3508,6 +3511,99 @@
       "pointeur": "مسجلو الحضور",
       "famille": "الأسر",
       "eleve": "التلاميذ"
+    }
+  },
+  "modules": {
+    "menu": "الوحدات",
+    "titre": "الوحدات — {{nom}}",
+    "aide": "إيقاف وحدة يُخفي صفحاتها لهذه المدرسة وترفضها الواجهة البرمجية. البيانات محفوظة: إعادة تفعيلها تُعيدها.",
+    "socle_titre": "مفعّلة دائمًا",
+    "socle_liste": "التلاميذ، الأقسام، المواد، النقاط، كشوف النقاط، السنوات الدراسية، الإعدادات، المستخدمون، الموظفون.",
+    "couper": "إيقاف",
+    "couper_titre": "إيقاف « {{nom}} »؟",
+    "couper_message": "تختفي صفحات « {{nom}} » لـ {{ecole}} ويُرفض الولوج إليها، بما فيها الوحدات الفرعية. البيانات محفوظة.",
+    "ok_active": "تم تفعيل « {{nom}} »",
+    "ok_coupe": "تم إيقاف « {{nom}} »",
+    "inactif_parent": "غير نشطة: « {{nom}} » موقوفة",
+    "inactif_dependance": "غير نشطة: تتطلب {{liste}}",
+    "inactif_titre": "وظيفة غير مفعّلة",
+    "inactif_message": "هذه الوظيفة غير مفعّلة لمدرستكم. اتصلوا بفريق DaaraGest لتفعيلها.",
+    "finances": {
+      "nom": "المالية",
+      "description": "مدفوعات التلاميذ والموظفين، التعريفات، الوصولات."
+    },
+    "absences": {
+      "nom": "غيابات التلاميذ",
+      "description": "تسجيل الغيابات والتأخرات."
+    },
+    "pointage": {
+      "nom": "تسجيل حضور الموظفين",
+      "description": "الدخول والخروج برمز QR."
+    },
+    "conges": {
+      "nom": "العطل والرخص",
+      "description": "طلبات غياب الموظفين."
+    },
+    "emploi_du_temps": {
+      "nom": "جدول الحصص",
+      "description": "الجداول الزمنية وتغييرات الحصص."
+    },
+    "calendrier": {
+      "nom": "التقويم"
+    },
+    "cahier": {
+      "nom": "دفتر النصوص",
+      "description": "الحصص والواجبات والتأشيرات."
+    },
+    "evaluations": {
+      "nom": "التقييمات"
+    },
+    "activites": {
+      "nom": "الأنشطة"
+    },
+    "bibliotheque": {
+      "nom": "المكتبة"
+    },
+    "documents": {
+      "nom": "الوثائق"
+    },
+    "rapports": {
+      "nom": "التقارير"
+    },
+    "messagerie": {
+      "nom": "المراسلة الداخلية",
+      "description": "الرسائل بين الموظفين."
+    },
+    "espace_famille": {
+      "nom": "فضاء الأسرة",
+      "description": "ولوج الأولياء، بطاقات الدخول، التنبيهات."
+    },
+    "famille_carnet": {
+      "nom": "دفتر المراسلة"
+    },
+    "famille_annonces": {
+      "nom": "الإعلانات للأسر"
+    },
+    "famille_messagerie": {
+      "nom": "المراسلة مع الأسر"
+    },
+    "famille_rendez_vous": {
+      "nom": "المواعيد"
+    },
+    "famille_justifications": {
+      "nom": "تبرير الغياب عبر الإنترنت"
+    },
+    "devoirs_photo": {
+      "nom": "الواجبات المسلَّمة بالصور",
+      "description": "من طرف الأسر والتلاميذ."
+    },
+    "graphiques": {
+      "nom": "رسوم النقاط البيانية",
+      "description": "في فضاءي الأسرة والتلميذ."
+    },
+    "espace_eleve": {
+      "nom": "فضاء التلميذ",
+      "description": "ولوج التلاميذ إلى نقاطهم وواجباتهم."
     }
   }
 }

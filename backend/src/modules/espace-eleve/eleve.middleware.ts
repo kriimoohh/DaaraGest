@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { definirTenant } from '../../config/database';
 import { etatSessionEleve } from './espace-eleve.service';
+import { refuserSiModuleInactif } from '../modules-ecole/modules.service';
 
 export const COOKIE_ACCES_ELEVE = 'daaragest_eleve';
 export const COOKIE_REFRESH_ELEVE = 'daaragest_eleve_refresh';
@@ -35,5 +36,7 @@ export function eleveMiddleware(permettreMdpProvisoire = false) {
     if (etat.doit_changer && !permettreMdpProvisoire) return reply.status(403).send({ error: 'Choisissez d\'abord votre mot de passe.', code: 'MDP_A_CHANGER' });
     definirTenant(parsed.data.etab);
     request.eleveConnecte = parsed.data;
+    // Espace élève ou module partagé coupé pour cette école : 403 MODULE_INACTIF.
+    if (await refuserSiModuleInactif(request, reply, parsed.data.etab)) return reply;
   };
 }

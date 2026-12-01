@@ -21,6 +21,10 @@ export interface AuthUser {
   super_admin?: boolean;
   /** Compte de la console plateforme (rattaché à aucune école). */
   compte_plateforme?: boolean;
+  /** Modules coupés par la plateforme pour l'école (catalogue : backend/src/config/modules.ts). */
+  modules_inactifs?: string[];
+  /** Pages du front à masquer (menu) et à remplacer par un message (accès direct). */
+  pages_inactives?: string[];
 }
 
 interface AuthState {

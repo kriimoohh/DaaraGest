@@ -7,6 +7,7 @@ import { creerEtablissementSchema, modifierEtablissementSchema } from './platefo
 import { listerEtablissements, creerEtablissement, modifierEtablissement, listerAdmins, reinitialiserAdmin, journalPlateforme } from './plateforme.service';
 import { horsIsolation } from '../../config/database';
 import { z } from 'zod';
+import { listerModulesEcole, autoriserModule } from '../modules-ecole/modules.service';
 import { apercu, fonctionnalites, performance, capacite, ficheEcole, PERIODES, CATEGORIES, type Periode } from './mesures.service';
 
 // Période (jours) et catégorie de profil des tableaux de bord de mesures.
@@ -62,6 +63,23 @@ export async function plateformeRoutes(fastify: FastifyInstance) {
   fastify.get('/journal', garde, async (request: FastifyRequest, reply: FastifyReply) => {
     const { etablissement_id } = request.user as JwtPayload;
     return reply.send(await horsIsolation(() => journalPlateforme(etablissement_id)));
+  });
+
+  // ─── Modules par école (phase 3) ───────────────────────────────────────────
+  fastify.get('/etablissements/:id/modules', garde, async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      return reply.send(await horsIsolation(() => listerModulesEcole((request.params as { id: string }).id)));
+    } catch (err) { return envoyer(reply, err); }
+  });
+
+  fastify.put('/etablissements/:id/modules/:module', garde, async (request: FastifyRequest, reply: FastifyReply) => {
+    const corps = z.object({ autorise: z.boolean() }).safeParse(request.body);
+    if (!corps.success) return reply.status(400).send({ error: 'Corps invalide' });
+    const { id: etab, module } = request.params as { id: string; module: string };
+    const { id, etablissement_id } = request.user as JwtPayload;
+    try {
+      return reply.send(await horsIsolation(() => autoriserModule(etab, module, corps.data.autorise, { id, etablissement_id })));
+    } catch (err) { return envoyer(reply, err); }
   });
 
   // ─── Mesures d'usage (tableau de bord) ─────────────────────────────────────

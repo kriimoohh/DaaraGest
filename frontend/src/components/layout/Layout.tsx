@@ -137,7 +137,8 @@ export function Layout() {
       <div className="main">
         <Topbar onMenuClick={toggleMobileSidebar} />
         <main className="content">
-          <Outlet />
+          {/* Page d'un module coupé par la plateforme (lien direct, favori) : message au lieu de la page. */}
+          {(user?.pages_inactives ?? []).includes(location.pathname) ? <ModuleInactif /> : <Outlet />}
         </main>
       </div>
       <ToastContainer />
@@ -146,3 +147,12 @@ export function Layout() {
   );
 }
 
+function ModuleInactif() {
+  const { t } = useTranslation();
+  return (
+    <div className="card card-pad" role="status" style={{ maxWidth: 560, margin: '48px auto', textAlign: 'center' }}>
+      <h2 style={{ fontSize: 18, margin: '0 0 8px' }}>{t('modules.inactif_titre')}</h2>
+      <p style={{ margin: 0, color: 'var(--ink-3)' }}>{t('modules.inactif_message')}</p>
+    </div>
+  );
+}

@@ -154,20 +154,19 @@ PR 2.1 : routes de lecture et vue d'ensemble. PR 2.2 : fonctionnalités, perform
 
 ## Phase 3 — Modules et accès par école
 
-- **Catalogue** (`config/modules.ts`, dans le code) : clé, libellés fr, ar et en, préfixes d'API, pages du front, dépendances, et le drapeau `socle` (non désactivable).
-  - **Socle** : élèves, classes, matières, notes, bulletins, années scolaires, paramètres, utilisateurs, personnel.
-  - **Optionnels** :
-    - finances ; absences et pointage ; emploi du temps ; calendrier ; cahier de texte ; évaluations ; progression ;
-    - activités ; bibliothèque ; documents ; rapports ; messagerie interne ; alertes WhatsApp ;
-    - espace famille, avec ses sous-modules : carnet, annonces, messagerie famille, rendez-vous, justifications, devoirs en photo, graphiques ;
-    - espace élève.
-  - **Dépendances** : par exemple, les devoirs en photo exigent le cahier de texte et l'espace famille.
+- **Catalogue** (`backend/src/config/modules.ts`, dans le code) : clé, préfixes de modèles de route de l'API, pages du front, parent, dépendances. Ce qui n'est rattaché à aucun module est le **socle**, toujours actif. Les libellés fr, ar et en sont côté front (`modules.<clé>.nom`), et un test vérifie qu'il n'en manque aucun et que chaque préfixe correspond à une route déclarée.
+  - **Socle** : élèves, classes, matières, notes, bulletins, années scolaires, paramètres, utilisateurs, personnel (et tout ce qui n'est pas listé ci-dessous).
+  - **Optionnels** : finances ; absences ; pointage ; congés ; emploi du temps (avec les changements de cours) ; calendrier ; cahier de texte ; évaluations ; activités ; bibliothèque ; documents ; rapports ; messagerie interne ; espace élève.
+  - **Espace famille** (avec les alertes et les accès des familles) et ses sous-modules : carnet, annonces, messagerie avec les familles, rendez-vous, justifications d'absence.
+  - **Partagés** par les espaces famille et élève : devoirs rendus en photo (dépend du cahier de texte), graphiques de notes.
+  - **Règle de rattachement** : le préfixe le plus précis l'emporte (`/famille/enfants/:eleve_id/carnet` → carnet, pas espace famille), avec une frontière de segment (`/messagerie` ne couvre pas `/messagerie-familles`).
+  - **Actif** = autorisé par la plateforme, parent actif et dépendances actives.
 - **`ModuleEtablissement`** (`etablissement_id`, `module`, `autorise`, `masque`, `options` JSON) :
   - **absence de ligne = autorisé et visible**, donc rien ne change pour les écoles existantes ;
   - `autorise` est réglé par la plateforme, `masque` par l'administrateur de l'école ;
   - `options` est le futur emplacement des quotas et de l'offre.
 - **Garde serveur** :
-  - un hook `preHandler` associe le préfixe de la route à son module ;
+  - les middlewares d'authentification (personnel, famille, élève), une fois l'école connue, associent le modèle de route à son module ;
   - il répond `403 { code: 'MODULE_INACTIF' }` si le module n'est pas autorisé pour l'école ;
   - les droits sont gardés en cache 60 s et vidés à chaque modification ;
   - un module **masqué** par l'école reste accessible à l'API : c'est un choix d'affichage, pas de sécurité.
@@ -181,7 +180,7 @@ PR 2.1 : routes de lecture et vue d'ensemble. PR 2.2 : fonctionnalités, perform
   
   Chaque réglage fait l'objet d'une décision au moment de son ajout.
 
-PR 3.1 : catalogue, table, garde serveur, console plateforme. PR 3.2 : masquage par l'école, menu et espaces famille et élève. PR 3.3 : premiers réglages d'accès.
+PR 3.1 : catalogue, table, garde serveur, console plateforme, menu / pages / tableau de bord / palette du personnel, alertes programmées. PR 3.2 : masquage par l'école, onglets des pages et espaces famille et élève (sections des données comprises). PR 3.3 : premiers réglages d'accès.
 
 ---
 

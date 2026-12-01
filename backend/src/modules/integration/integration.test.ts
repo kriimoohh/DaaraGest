@@ -28,6 +28,8 @@ vi.mock('../../config/database', () => ({
         { id: 'r2', libelle_fr: 'professeur' },
       ]),
     },
+    // Modules par école : aucun module coupé (comportement réel : modules.itest.ts).
+    moduleEtablissement: { findMany: vi.fn().mockResolvedValue([]) },
   },
   // Contexte établissement (RLS) : sans effet ici, la base est simulée (comportement réel : rls.itest.ts).
   definirTenant: vi.fn(),
