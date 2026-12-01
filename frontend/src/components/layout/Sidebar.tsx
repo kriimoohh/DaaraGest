@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
+import { pagesCachees } from '../../lib/modules';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useState, useEffect } from 'react';
@@ -195,8 +196,8 @@ export function Sidebar() {
         {sections.map((section) => {
           const visible = section.items.filter(item =>
             (plateforme || ('superAdmin' in item && item.superAdmin ? !!user?.super_admin : item.roles.includes(role)))
-            // Modules coupés par la plateforme pour l'école : entrée masquée.
-            && !(user?.pages_inactives ?? []).includes(item.path));
+            // Modules coupés par la plateforme ou masqués par l'école : entrée masquée.
+            && !pagesCachees(user).includes(item.path));
           if (visible.length === 0) return null;
           const estActif = (path: string) =>
             path === '/' || path === '/plateforme' ? location.pathname === path : location.pathname === path || location.pathname.startsWith(path + '/');

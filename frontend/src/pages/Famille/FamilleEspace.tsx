@@ -207,6 +207,7 @@ export function FamilleEspacePage() {
     </div>
   );
 
+  const visible = (cle: string) => !(donnees?.modules_caches ?? []).includes(cle);
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', padding: '16px 16px 32px' }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
@@ -279,13 +280,14 @@ export function FamilleEspacePage() {
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{t('portail_parent.chargement')}</div>
         )}
 
+        {/* Sous-modules coupés ou masqués pour l'école (donnees.modules_caches) : onglet non passé. */}
         {donnees && enfant && <VueEleve key={enfant.id} data={donnees} enTete={enTete} onRecu={ouvrirRecu} agenda={<AgendaFamille eleveId={enfant.id} onDeconnecte={versConnexion} />}
-          absences={{ enTete: justif.enTete, action: justif.actionAbsence }}
-          carnet={<CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} />} carnetNonLus={carnetNonLus}
-          messages={<MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} />} messagesNonLus={messagesNonLus}
-          rendezVous={<RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} />} rendezVousAFaire={rdvAFaire}
-          graphiques={<GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} />}
-          devoirsAction={rendus.action} />}
+          absences={visible('famille_justifications') ? { enTete: justif.enTete, action: justif.actionAbsence } : undefined}
+          carnet={visible('famille_carnet') ? <CarnetFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setCarnetNonLus} /> : undefined} carnetNonLus={carnetNonLus}
+          messages={visible('famille_messagerie') ? <MessagesFamille eleveId={enfant.id} onDeconnecte={versConnexion} onNonLus={setMessagesNonLus} /> : undefined} messagesNonLus={messagesNonLus}
+          rendezVous={visible('famille_rendez_vous') ? <RendezVousFamille eleveId={enfant.id} onDeconnecte={versConnexion} onAFaire={setRdvAFaire} /> : undefined} rendezVousAFaire={rdvAFaire}
+          graphiques={visible('graphiques') ? <GraphiquesFamille eleveId={enfant.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} /> : undefined}
+          devoirsAction={visible('devoirs_photo') ? rendus.action : undefined} />}
         {justif.modale}
         {rendus.modale}
       </div>

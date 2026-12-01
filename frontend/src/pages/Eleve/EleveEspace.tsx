@@ -71,10 +71,11 @@ export function EleveEspacePage() {
           <div style={{ textAlign: 'center', color: 'var(--ink-3)', padding: 40 }}>{erreur ?? t('portail_parent.chargement')}</div>
         ) : (
           <>
+            {/* Modules coupés ou masqués pour l'école (donnees.modules_caches) : onglet non passé. */}
             <VueEleve data={donnees} enTete={enTete(false)} sansPaiements
               agenda={<AgendaFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} client={clientEleve} />}
-              graphiques={<GraphiquesFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} client={clientEleve} />}
-              devoirsAction={rendus.action} />
+              graphiques={(donnees.modules_caches ?? []).includes('graphiques') ? undefined : <GraphiquesFamille eleveId={donnees.eleve.id} onDeconnecte={versConnexion} periodeLabels={libellesPeriodes(donnees, i18n.language)} client={clientEleve} />}
+              devoirsAction={(donnees.modules_caches ?? []).includes('devoirs_photo') ? undefined : rendus.action} />
             {rendus.modale}
           </>
         )}

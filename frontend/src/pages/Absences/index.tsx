@@ -15,6 +15,7 @@ import { toast } from '../../store/toastStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
 import { useAuthStore } from '../../store/authStore';
 import { Justifications } from './Justifications';
+import { useModuleVisible } from '../../lib/modules';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -489,7 +490,9 @@ export function AbsencesPage() {
   const [tab, setTab] = useState<'saisie' | 'historique' | 'stats' | 'justifications'>('saisie');
   // Justifications envoyées par les familles : vie scolaire (groupe SCOLARITE), pas les professeurs.
   const role = useAuthStore(st => st.user?.role);
-  const voitJustifications = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'].includes(role ?? '');
+  const justificationsActives = useModuleVisible('famille_justifications');
+  const voitJustifications = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'].includes(role ?? '')
+    && justificationsActives;
   const [aTraiter, setATraiter] = useState<number | null>(null);
   useEffect(() => {
     if (!voitJustifications) return;

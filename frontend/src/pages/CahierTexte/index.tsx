@@ -12,6 +12,7 @@ import { useAuthStore } from '../../store/authStore';
 import { nomClasse, nomMatiere } from '../../lib/noms';
 import { RapportCahier } from './RapportCahier';
 import { RendusDevoirs } from './RendusDevoirs';
+import { useModuleVisible } from '../../lib/modules';
 
 interface Classe  { id: string; nom_fr: string; nom_ar?: string | null; filiere: string; }
 interface RefMat  { id: string; nom_fr: string; nom_ar: string | null; }
@@ -66,7 +67,9 @@ export function CahierTextePage() {
 
   const [onglet, setOnglet] = useState<'journee' | 'consultation' | 'rapport' | 'rendus'>('journee');
   const [rendusAVoir, setRendusAVoir] = useState(0);
-  const voitRendus = ['admin', 'directeur', 'conseiller pédagogique', 'professeur'].includes(role);
+  const rendusActifs = useModuleVisible('devoirs_photo');
+  const voitRendus = ['admin', 'directeur', 'conseiller pédagogique', 'professeur'].includes(role)
+    && rendusActifs;
   useEffect(() => {
     if (!voitRendus) return;
     api.get<{ count: number }>('/api/v1/rendus-devoirs/a-voir').then(r => setRendusAVoir(r.count)).catch(() => undefined);

@@ -10,6 +10,7 @@ import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { MessagerieFamilles } from './MessagerieFamilles';
+import { useModuleVisible } from '../../lib/modules';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -239,7 +240,8 @@ export function MessageriePage() {
   const { t } = useTranslation();
   const api = useApi();
   const role = useAuthStore(s => s.user?.role ?? '');
-  const avecFamilles = ROLES_FAMILLES.includes(role);
+  const messagerieFamillesActive = useModuleVisible('famille_messagerie');
+  const avecFamilles = ROLES_FAMILLES.includes(role) && messagerieFamillesActive;
   const [onglet, setOnglet] = useState<'equipe' | 'familles'>('equipe');
   const [nonLuesFamilles, setNonLuesFamilles] = useState(0);
 

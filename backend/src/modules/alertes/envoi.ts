@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../config/database';
 import { ConfigPush, configPushDepuisEnv, envoyerNotificationFamille } from '../notifications-famille/push';
 import { Contenu, LangueAlerte } from './textes';
+import { modulesCachesEcole } from '../modules-ecole/modules.service';
 
 // Socle commun des alertes : réglages de l'école, destinataires (numéros des fiches parents),
 // coupures décidées par les parents, journal anti-doublon, envoi en notification de l'appli.
@@ -132,6 +133,13 @@ export interface OptionsDiffusion {
   pauseMs?: number;   // débit : 10 notifications par seconde au plus pour une école
 }
 
+// Module dont dépend chaque type d'alerte (en plus de l'espace famille). notes et bulletin : socle.
+export const MODULE_DE_TYPE: Partial<Record<TypeAlerte, string>> = {
+  absences: 'absences', paiement: 'finances', rappel: 'finances', justification: 'famille_justifications',
+  carnet: 'famille_carnet', annonce: 'famille_annonces', message: 'famille_messagerie', rdv: 'famille_rendez_vous',
+  cours: 'emploi_du_temps', devoir: 'cahier',
+};
+
 // Envoie une alerte à chaque numéro : coupures du parent respectées, puis journal (l'insertion
 // échoue si la même alerte est déjà partie → rien n'est envoyé), puis notification de l'appli.
 export async function diffuser(
@@ -139,6 +147,10 @@ export async function diffuser(
 ): Promise<Bilan> {
   const bilan = bilanVide();
   if (messages.length === 0) return bilan;
+  // Espace famille, ou module de l'alerte, coupé par la plateforme ou masqué par l'école : rien ne part.
+  const caches = await modulesCachesEcole(etablissement_id);
+  const module = MODULE_DE_TYPE[type];
+  if (caches.has('espace_famille') || (module && caches.has(module))) return bilan;
   const tels = messages.map(m => m.telephone);
   const [coupes, langues] = await Promise.all([coupures(etablissement_id, tels), languesDesNumeros(etablissement_id, tels)]);
   const cfg = o.push ?? configPushDepuisEnv();

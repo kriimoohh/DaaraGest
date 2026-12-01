@@ -12,6 +12,7 @@ import { api } from '../../lib/api';
 import { toast } from '../../store/toastStore';
 import i18nInstance from '../../i18n';
 import { applyDocumentLang, currentLang, type AppLang } from '../ui/LanguageSelect';
+import { etatPage } from '../../lib/modules';
 
 function MustChangePasswordModal() {
   const { t } = useTranslation();
@@ -137,8 +138,9 @@ export function Layout() {
       <div className="main">
         <Topbar onMenuClick={toggleMobileSidebar} />
         <main className="content">
-          {/* Page d'un module coupé par la plateforme (lien direct, favori) : message au lieu de la page. */}
-          {(user?.pages_inactives ?? []).includes(location.pathname) ? <ModuleInactif /> : <Outlet />}
+          {/* Page d'un module coupé par la plateforme ou masqué par l'école (lien direct, favori) :
+              message au lieu de la page. */}
+          {etatPage(user, location.pathname) === 'visible' ? <Outlet /> : <ModuleInactif masque={etatPage(user, location.pathname) === 'masquee'} />}
         </main>
       </div>
       <ToastContainer />
@@ -147,12 +149,12 @@ export function Layout() {
   );
 }
 
-function ModuleInactif() {
+function ModuleInactif({ masque }: { masque: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="card card-pad" role="status" style={{ maxWidth: 560, margin: '48px auto', textAlign: 'center' }}>
-      <h2 style={{ fontSize: 18, margin: '0 0 8px' }}>{t('modules.inactif_titre')}</h2>
-      <p style={{ margin: 0, color: 'var(--ink-3)' }}>{t('modules.inactif_message')}</p>
+      <h2 style={{ fontSize: 18, margin: '0 0 8px' }}>{t(masque ? 'modules.masque_titre' : 'modules.inactif_titre')}</h2>
+      <p style={{ margin: 0, color: 'var(--ink-3)' }}>{t(masque ? 'modules.masque_message' : 'modules.inactif_message')}</p>
     </div>
   );
 }

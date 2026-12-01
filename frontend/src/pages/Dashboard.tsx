@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
 import { useAnneeCourante } from '../store/anneeStore';
 import { useApi } from '../hooks/useApi';
+import { pagesCachees } from '../lib/modules';
 
 // Ce que chaque rôle voit sur le tableau de bord — source unique (évite les
 // `if (role === …)` éparpillés). Aligné sur les permissions API : les endpoints
@@ -102,9 +103,9 @@ export function Dashboard() {
     return fmtNum(n);
   };
 
-  const caps = dashboardCaps(user?.role, user?.modules_inactifs);
+  const caps = dashboardCaps(user?.role, [...(user?.modules_inactifs ?? []), ...(user?.modules_masques ?? [])]);
   // Sans les pages des modules coupés par la plateforme.
-  const raccourcis = (RACCOURCIS[user?.role ?? ''] ?? []).filter(r => !(user?.pages_inactives ?? []).includes(r.to));
+  const raccourcis = (RACCOURCIS[user?.role ?? ''] ?? []).filter(r => !pagesCachees(user).includes(r.to));
 
   const [stats, setStats]               = useState<Stats>({ nb_eleves: 0, nb_personnel: 0, nb_classes: 0 });
   const [statsMois, setStatsMois]       = useState<StatsMois | null>(null);

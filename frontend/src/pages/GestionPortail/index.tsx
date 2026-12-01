@@ -15,6 +15,7 @@ import { ReglagesFamille } from './ReglagesFamille';
 import { EspaceEleve } from './EspaceEleve';
 import { AlertesFamille } from './AlertesFamille';
 import { useAuthStore } from '../../store/authStore';
+import { useModuleVisible } from '../../lib/modules';
 
 interface TokenLien {
   id: string;
@@ -46,7 +47,10 @@ export function GestionPortailPage() {
   const [recherche, setRecherche] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<TokenLien | null>(null);
-  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'notifications' | 'alertes' | 'eleves' | 'reglages'>('comptes');
+  // Onglets de l'espace famille et de l'espace élève : chacun suit son module (coupé ou masqué → caché).
+  const avecFamille = useModuleVisible('espace_famille');
+  const avecEleve = useModuleVisible('espace_eleve');
+  const [onglet, setOnglet] = useState<'liens' | 'comptes' | 'injoignables' | 'notifications' | 'alertes' | 'eleves' | 'reglages'>(avecFamille ? 'comptes' : 'eleves');
   const [nbInjoignables, setNbInjoignables] = useState<number | null>(null);
   // Alertes aux familles : administrateur et gestionnaire (les rappels de paiement relèvent de la gestion).
   const voitAlertes = useAuthStore(st => st.user?.role === 'admin' || st.user?.role === 'gestionnaire');
@@ -109,15 +113,17 @@ export function GestionPortailPage() {
           value={onglet}
           onChange={v => setOnglet(v as typeof onglet)}
           options={[
-            { value: 'comptes', label: t('acces_familles.onglet_comptes', 'Comptes famille') },
-            { value: 'liens', label: t('acces_familles.onglet_liens', 'Liens par enfant') },
-            { value: 'injoignables', label: nbInjoignables === null
-              ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
-              : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
-            { value: 'notifications', label: t('acces_familles.onglet_notifications', 'Notifications envoyées') },
-            ...(voitAlertes ? [{ value: 'alertes', label: t('acces_familles.onglet_alertes', 'Alertes') }] : []),
-            { value: 'eleves', label: t('espace_eleve.onglet', 'Espace élève') },
-            { value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') },
+            ...(avecFamille ? [
+              { value: 'comptes', label: t('acces_familles.onglet_comptes', 'Comptes famille') },
+              { value: 'liens', label: t('acces_familles.onglet_liens', 'Liens par enfant') },
+              { value: 'injoignables', label: nbInjoignables === null
+                ? t('acces_familles.onglet_injoignables', 'Familles injoignables')
+                : `${t('acces_familles.onglet_injoignables', 'Familles injoignables')} (${nbInjoignables})` },
+              { value: 'notifications', label: t('acces_familles.onglet_notifications', 'Notifications envoyées') },
+              ...(voitAlertes ? [{ value: 'alertes', label: t('acces_familles.onglet_alertes', 'Alertes') }] : []),
+            ] : []),
+            ...(avecEleve ? [{ value: 'eleves', label: t('espace_eleve.onglet', 'Espace élève') }] : []),
+            ...(avecFamille ? [{ value: 'reglages', label: t('acces_familles.onglet_reglages', 'Réglages') }] : []),
           ]}
         />
       </div>

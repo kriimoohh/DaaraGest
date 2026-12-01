@@ -3604,6 +3604,13 @@
     "espace_eleve": {
       "nom": "Student space",
       "description": "Students' access to their marks and homework."
-    }
+    },
+    "masque_titre": "Feature hidden",
+    "masque_message": "Your school has hidden this feature. An administrator can show it again in Settings → Modules.",
+    "ok_affiche": "“{{nom}}” shown",
+    "ok_masque": "“{{nom}}” hidden",
+    "parent_masque": "hidden with its parent module",
+    "ecole_titre": "School modules",
+    "ecole_aide": "Hide what your school does not use: the menu, tabs, family and student spaces and related notifications disappear. Nothing is deleted: showing it again restores everything."
   }
 }
