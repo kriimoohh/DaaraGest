@@ -16,6 +16,7 @@ import { EspaceEleve } from './EspaceEleve';
 import { AlertesFamille } from './AlertesFamille';
 import { useAuthStore } from '../../store/authStore';
 import { useModuleVisible } from '../../lib/modules';
+import { OngletsFamilles } from '../../components/layout/OngletsFamilles';
 
 interface TokenLien {
   id: string;
@@ -100,8 +101,9 @@ export function GestionPortailPage() {
 
   return (
     <>
+      <OngletsFamilles />
       <PageHeader
-        eyebrow={t('nav.securite', 'Sécurité')}
+        eyebrow={t('nav.groupe_familles')}
         title={t('acces_familles.titre', 'Accès des familles')}
         subtitle={t('acces_familles.sous_titre_v2', 'Comptes de l’espace famille, fiches de connexion, alertes, familles sans numéro utilisable et notifications envoyées.')}
       />

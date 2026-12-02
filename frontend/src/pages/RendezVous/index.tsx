@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Segmented } from '../../components/ui/Segmented';
+import { OngletsFamilles } from '../../components/layout/OngletsFamilles';
 
 type Statut = 'demande' | 'confirme' | 'refuse' | 'annule' | 'honore';
 interface Rdv {
@@ -57,7 +58,8 @@ export function RendezVousPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.rendez_vous', 'Rendez-vous')}
+      <OngletsFamilles />
+      <PageHeader eyebrow={t('nav.groupe_familles')} title={t('nav.rendez_vous', 'Rendez-vous')}
         subtitle={role === 'professeur' ? t('rdv.aide_prof', 'Les rendez-vous demandés avec vous, et vos convocations.') : t('rdv.aide', 'Les demandes des parents à traiter, les rendez-vous à venir et l’historique.')}
         action={<Button onClick={() => setConvoquer(true)} icon={<span style={{ fontWeight: 700 }}>+</span>}>{t('rdv.convoquer', 'Convoquer un parent')}</Button>} />
       <div style={{ marginBottom: 12 }}>

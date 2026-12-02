@@ -69,7 +69,14 @@
     "annonces": "إعلانات للأسر",
     "rendez_vous": "المواعيد",
     "plateforme_usage": "الاستخدام",
-    "plateforme_serveur": "الخادم"
+    "plateforme_serveur": "الخادم",
+    "groupe_scolarite": "الشؤون المدرسية",
+    "groupe_familles": "الأسر والتواصل",
+    "groupe_personnel": "الموظفون",
+    "groupe_gestion": "التسيير",
+    "groupe_configuration": "الإعدادات",
+    "groupe_raccourcis": "اختصارات",
+    "familles": "الأسر"
   },
   "theme": {
     "light": "الوضع الفاتح",

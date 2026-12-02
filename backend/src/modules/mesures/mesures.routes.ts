@@ -1,4 +1,7 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
+import prisma from '../../config/database';
+import { authMiddleware } from '../../middlewares/auth.middleware';
+import type { JwtPayload } from '../../utils/jwt';
 import { z } from 'zod';
 import { jwtPayloadSchema } from '../../utils/jwt';
 import { collecteur, normaliserPage, PAGES_MAX, NB_PAGE_MAX } from '../../utils/mesures';
@@ -51,4 +54,21 @@ export async function mesuresRoutes(fastify: FastifyInstance) {
     }
     return reply.status(204).send();
   });
+
+  // Raccourcis du menu (phase 4) : pages les plus ouvertes par le RÔLE de l'utilisateur dans SON école
+  // sur 30 jours (UsagePage, agrégé : jamais par personne). Rien tant que l'usage est trop faible.
+  fastify.get('/raccourcis', { preHandler: [authMiddleware] }, async (request) => {
+    const { etablissement_id, role } = request.user as JwtPayload;
+    const lignes = await prisma.$queryRaw<{ page: string; nb: number }[]>`
+      SELECT "page", SUM("nb")::int AS nb FROM "UsagePage"
+      WHERE "etablissement_id" = ${etablissement_id} AND "profil" = ${role}
+        AND "jour" > CURRENT_DATE - 30 AND "page" NOT IN ('/', '/dashboard', '/login')
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 12`;
+    const total = lignes.reduce((a, l) => a + l.nb, 0);
+    return { pages: total >= SEUIL_RACCOURCIS ? lignes.map(l => l.page) : [] };
+  });
 }
+
+/** Ouvertures cumulées (rôle × école, 30 jours) en dessous desquelles on ne propose pas de raccourcis. */
+export const SEUIL_RACCOURCIS = 30;
+

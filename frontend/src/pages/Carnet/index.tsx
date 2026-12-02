@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Segmented } from '../../components/ui/Segmented';
 import { Select } from '../../components/ui/Select';
+import { OngletsFamilles } from '../../components/layout/OngletsFamilles';
 
 interface Mot {
   id: string; objet: string; origine: 'ecole' | 'famille'; signature_requise: boolean; non_lu_ecole: boolean; dernier_message_le: string;
@@ -62,7 +63,8 @@ export function CarnetPage() {
 
   return (
     <>
-      <PageHeader eyebrow={t('nav.groupe_vie_scolaire', 'Vie scolaire')} title={t('carnet.titre', 'Carnet de correspondance')}
+      <OngletsFamilles />
+      <PageHeader eyebrow={t('nav.groupe_familles')} title={t('carnet.titre', 'Carnet de correspondance')}
         subtitle={t('carnet.sous_titre', 'Échanges avec les familles au sujet d’un élève. Les parents lisent, répondent et signent dans l’espace famille.')}
         action={<Button onClick={() => setNouveau(true)}>{t('carnet.nouveau', 'Nouveau mot')}</Button>} />
 

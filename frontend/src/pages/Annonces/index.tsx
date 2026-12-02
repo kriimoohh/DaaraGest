@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { OngletsFamilles } from '../../components/layout/OngletsFamilles';
 
 interface Sondage { question: string; choix: string[]; multiple: boolean }
 interface Annonce {
@@ -51,7 +52,8 @@ export function AnnoncesPage() {
 
   return (
     <>
-      <PageHeader eyebrow={t('nav.groupe_communication', 'Communication')} title={t('annonces.titre', 'Annonces aux familles')}
+      <OngletsFamilles />
+      <PageHeader eyebrow={t('nav.groupe_familles')} title={t('annonces.titre', 'Annonces aux familles')}
         subtitle={estProf ? t('annonces.sous_titre_prof', 'Publiez une annonce (et un sondage) pour les familles de vos classes.') : t('annonces.sous_titre', 'Publiez une annonce (et un sondage) pour toute l’école, un niveau ou une classe. Les parents la reçoivent en notification.')}
         action={<Button onClick={() => setForm(true)}>{t('annonces.nouvelle', 'Nouvelle annonce')}</Button>} />
 

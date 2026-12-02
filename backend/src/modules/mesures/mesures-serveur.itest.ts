@@ -9,6 +9,8 @@ import { collecteur, jourUtc } from '../../utils/mesures';
 import { observerRequete } from './observer';
 import { mesuresRoutes } from './mesures.routes';
 import { viderMesures, releverServeur, releverTailles } from './horloge';
+import { SEUIL_RACCOURCIS } from './mesures.routes';
+import { brancherContexteTenant } from '../../config/database';
 
 // Mesures (phase 1.2) : pages envoyées par le front (identification par jeton, modèles seulement),
 // relevé du processus, tailles de la base et volume par école.
@@ -23,6 +25,7 @@ async function nettoyer() {
   await prisma.usageApi.deleteMany({ where: { route: '/api/v1/mesures/pages' } });
   await prisma.tailleEcole.deleteMany({ where: { etablissement_id: A } });
   await prisma.eleve.deleteMany({ where: { etablissement_id: A } });
+  await prisma.utilisateur.deleteMany({ where: { etablissement_id: A } });
   await prisma.etablissement.deleteMany({ where: { id: A } });
 }
 
@@ -31,6 +34,7 @@ beforeAll(async () => {
   await prisma.etablissement.create({ data: { id: A, nom_fr: 'École mesures', code: `MS${RUN.slice(0, 4)}` } });
   await prisma.eleve.create({ data: { etablissement_id: A, matricule: `MS-${RUN}`, nom_fr: 'Test', prenom_fr: 'Élève', sexe: 'M', date_naissance: new Date('2015-01-01') } });
   app = Fastify();
+  brancherContexteTenant(app);
   await app.register(cookie);
   await app.register(jwt, { secret: env.JWT_SECRET, cookie: { cookieName: 'daaragest_token', signed: false } });
   app.addHook('onResponse', (req, reply, done) => { observerRequete(req, reply); done(); });
@@ -120,3 +124,23 @@ describe('relevés du serveur et de la base', () => {
     await prisma.tailleBase.deleteMany({ where: { jour } });
   });
 });
+
+describe('raccourcis du menu', () => {
+  it('pages les plus ouvertes par le rôle dans l\'école, seulement au-delà du seuil d\'usage', async () => {
+    const role = await prisma.role.upsert({ where: { libelle_fr: 'professeur' }, update: {}, create: { libelle_fr: 'professeur' } });
+    const uid = `msv-prof-${RUN}`;
+    await prisma.utilisateur.create({ data: { id: uid, etablissement_id: A, role_id: role.id, nom_fr: 'P', identifiant: `p-${RUN}`, mot_de_passe: 'x' } });
+    const jeton = app.jwt.sign({ id: uid, role: 'professeur', etablissement_id: A, langue: 'fr', theme: 'light', doit_changer_mdp: false, tv: 0 });
+    const lire = async () => (await app.inject({ url: '/api/v1/mesures/raccourcis', cookies: { daaragest_token: jeton } })).json().pages;
+
+    const jour = new Date(); jour.setUTCHours(0, 0, 0, 0);
+    const ligne = (page: string, nb: number, profil = 'professeur') => ({ etablissement_id: A, jour, profil, page, nb });
+    await prisma.usagePage.createMany({ data: [ligne('/notes', 10), ligne('/cahier-texte', 5)] });
+    expect(await lire()).toEqual([]); // 15 < seuil
+
+    await prisma.usagePage.createMany({ data: [ligne('/absences', SEUIL_RACCOURCIS), ligne('/dashboard', 500), ligne('/finances', 900, 'admin')] });
+    expect(await lire()).toEqual(['/absences', '/notes', '/cahier-texte']); // ni le tableau de bord, ni l'usage d'un autre rôle
+    expect((await app.inject({ url: '/api/v1/mesures/raccourcis' })).statusCode).toBe(401);
+  });
+});
+

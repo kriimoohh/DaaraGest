@@ -8,6 +8,7 @@ import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/ui/ProtectedRoute';
 import { ConfirmHost } from './components/ui/ConfirmHost';
 import './i18n';
+import { FamillesAccueil } from './components/layout/OngletsFamilles';
 
 // Quand un nouveau déploiement renomme les chunks, l'ancien index-*.js
 // gardé en cache fait un dynamic import vers un fichier disparu → 404.
@@ -214,6 +215,8 @@ export default function App() {
             <Route path="/plateforme/ecoles" element={<PlateformePage />} />
             <Route path="/plateforme/journal" element={<PlateformePage />} />
             <Route path="/plateforme/usage" element={<PlateformePage />} />
+            {/* Espace « Familles » du menu : ouvre le premier onglet visible (Annonces, Carnet…). */}
+            <Route path="/familles" element={<FamillesAccueil />} />
             <Route path="/plateforme/serveur" element={<PlateformePage />} />
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
