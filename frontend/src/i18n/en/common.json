@@ -49,7 +49,14 @@
     "annonces": "Announcements to families",
     "rendez_vous": "Meetings",
     "plateforme_usage": "Usage",
-    "plateforme_serveur": "Server"
+    "plateforme_serveur": "Server",
+    "groupe_scolarite": "School life",
+    "groupe_familles": "Families & communication",
+    "groupe_personnel": "Staff",
+    "groupe_gestion": "Management",
+    "groupe_configuration": "Configuration",
+    "groupe_raccourcis": "Shortcuts",
+    "familles": "Families"
   },
   "common": {
     "actif": "Active",

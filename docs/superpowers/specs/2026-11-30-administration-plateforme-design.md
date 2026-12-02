@@ -184,16 +184,11 @@ PR 3.1 : catalogue, table, garde serveur, console plateforme, menu / pages / tab
 
 ---
 
-## Phase 4 — Réorganiser l'expérience (après 2 à 3 semaines de mesures)
+## Phase 4 — Réorganiser l'expérience
 
-- **Menu par domaines** :
-  - Pilotage ;
-  - Scolarité ;
-  - Pédagogie ;
-  - Communication (messagerie, annonces, carnet et rendez-vous en onglets) ;
-  - Personnel ;
-  - Finances ;
-  - Configuration (années, matières, domaines, mentions, modèles).
-- **Menu filtré** par rôle et par modules actifs. Les pages les plus utilisées du profil, d'après `UsagePage`, sont mises en avant.
-- **Démarrage guidé** d'une nouvelle école : année, classes, élèves, professeurs, fiches famille.
-- Le regroupement exact sera décidé **avec les chiffres** et présenté avant d'être construit.
+Arbitrage de l'utilisateur (2026-12-02) : construire tout de suite le regroupement par domaines avec l'espace « Familles », sans attendre les 2 à 3 semaines de mesures ; les raccourcis s'appuient sur les mesures et s'enrichissent seuls.
+
+- **Menu par domaines** (`frontend/src/components/layout/Sidebar.tsx`) : Tableau de bord ; Raccourcis ; Scolarité (élèves, classes, absences, emploi du temps, calendrier) ; Pédagogie (notes, évaluations, cahier de texte, bulletins, progression, activités) ; Familles & communication (Familles, Messagerie) ; Personnel (personnel, pointage, congés) ; Gestion (finances, bibliothèque, documents, rapports) ; Configuration, repliée par défaut (années, matières, domaines, utilisateurs, audit, paramètres). « Accueil » (page publique du site) est retiré.
+- **Espace Familles** (`lib/famillesHub.ts`) : une entrée unique ouvre le premier onglet visible ; Annonces, Carnet, Rendez-vous et Accès des familles gardent leurs adresses (liens et notifications existants) et partagent une barre d'onglets. Visible si au moins un onglet l'est (rôle + modules).
+- **Raccourcis** : `GET /api/v1/mesures/raccourcis` renvoie les pages les plus ouvertes par le rôle de l'utilisateur dans son école sur 30 jours (UsagePage, agrégé), seulement au-delà de 30 ouvertures cumulées ; le menu en garde 4, accessibles au rôle et non cachées.
+- **Démarrage guidé** d'une nouvelle école : à faire (année, classes, élèves, professeurs, fiches famille).

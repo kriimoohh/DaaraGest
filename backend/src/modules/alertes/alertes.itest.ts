@@ -210,6 +210,9 @@ describe('paiements', () => {
   it('paiement reçu : un message par paiement à chaque parent, en lot aussi ; désactivé → rien', async () => {
     const p = await creerPaiementEleve(A, { eleve_id: ids.awa, type: 'mensualite', montant: 7500, mois: 11, annee: 2026 }, staffId);
     expect(await attendre(async () => (await prisma.envoiAlerte.count({ where: { cle: `paiement:${p.id}` } })) === 2)).toBe(true);
+    // L'envoi est en tâche de fond : la 2e notification suit de peu le 2e enregistrement d'envoi
+    // (instable en CI si on lit tout de suite) → attendre les notifications elles-mêmes.
+    expect(await attendre(async () => (await prisma.notificationFamille.count({ where: { etablissement_id: A, type: 'paiements' } })) === 2)).toBe(true);
     // Sans clés VAPID (test) : mode journal, tracé dans l'historique.
     const notifs = await prisma.notificationFamille.findMany({ where: { etablissement_id: A, type: 'paiements' } });
     expect(notifs.map(n => [n.statut, n.titre])).toEqual([['journal', 'École Alertes · Paiement reçu'], ['journal', 'École Alertes · Paiement reçu']]);

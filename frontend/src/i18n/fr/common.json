@@ -69,7 +69,14 @@
     "annonces": "Annonces aux familles",
     "rendez_vous": "Rendez-vous",
     "plateforme_usage": "Usage",
-    "plateforme_serveur": "Serveur"
+    "plateforme_serveur": "Serveur",
+    "groupe_scolarite": "Scolarité",
+    "groupe_familles": "Familles & communication",
+    "groupe_personnel": "Personnel",
+    "groupe_gestion": "Gestion",
+    "groupe_configuration": "Configuration",
+    "groupe_raccourcis": "Raccourcis",
+    "familles": "Familles"
   },
   "theme": {
     "light": "Mode clair",

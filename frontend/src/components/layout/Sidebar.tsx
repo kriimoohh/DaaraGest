@@ -1,80 +1,89 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { pagesCachees } from '../../lib/modules';
+import { CHEMINS_FAMILLES, ONGLETS_FAMILLES, ongletsFamilles } from '../../lib/famillesHub';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 
+const TOUS = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur', 'pointeur'];
+const DIRECTION = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'];
+
+// Menu des écoles, par domaine (phase 4 de l'administration plateforme, arbitrage du 2026-12-02).
+// « Familles » réunit Annonces, Carnet, Rendez-vous et Accès des familles (onglets communs, adresses
+// inchangées : lib/famillesHub.ts). La Configuration est repliée par défaut.
 const NAV_SECTIONS = [
   {
     groupKey: 'groupe_accueil',
     items: [
-      { key: 'accueil', path: '/', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur', 'pointeur'] },
+      { key: 'dashboard', path: '/dashboard', roles: TOUS },
     ],
   },
   {
-    groupKey: 'groupe_principal',
+    groupKey: 'groupe_scolarite',
     items: [
-      { key: 'dashboard',   path: '/dashboard',       roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur', 'pointeur'] },
-      { key: 'eleves',      path: '/eleves',           roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'] },
-      { key: 'personnel',   path: '/personnel',        roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'classes',     path: '/classes',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
+      { key: 'eleves',          path: '/eleves',          roles: [...DIRECTION, 'agent de scolarité'] },
+      { key: 'classes',         path: '/classes',         roles: [...DIRECTION, 'professeur'] },
+      { key: 'absences',        path: '/absences',        roles: TOUS },
+      { key: 'emploi_du_temps', path: '/emploi-du-temps', roles: TOUS },
+      { key: 'calendrier',      path: '/calendrier',      roles: TOUS },
     ],
   },
   {
     groupKey: 'groupe_pedagogie',
     items: [
-      { key: 'notes',             path: '/notes',              roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'evaluations',       path: '/evaluations',        roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'cahier_texte',      path: '/cahier-texte',       roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'bulletins',         path: '/bulletins',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'progression',       path: '/progression',        roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'activites',         path: '/activites',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'emploi_du_temps',   path: '/emploi-du-temps',    roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur', 'agent de scolarité', 'pointeur'] },
+      { key: 'notes',        path: '/notes',        roles: [...DIRECTION, 'professeur'] },
+      { key: 'evaluations',  path: '/evaluations',  roles: [...DIRECTION, 'professeur'] },
+      { key: 'cahier_texte', path: '/cahier-texte', roles: [...DIRECTION, 'professeur'] },
+      { key: 'bulletins',    path: '/bulletins',    roles: [...DIRECTION, 'professeur'] },
+      { key: 'progression',  path: '/progression',  roles: DIRECTION },
+      { key: 'activites',    path: '/activites',    roles: [...DIRECTION, 'professeur'] },
     ],
   },
   {
-    groupKey: 'groupe_vie_scolaire',
+    groupKey: 'groupe_familles',
     items: [
-      { key: 'absences',     path: '/absences',     roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur', 'pointeur'] },
-      { key: 'pointage',     path: '/pointage',     roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'pointeur'] },
-      { key: 'demandes_absence_personnel', path: '/demandes-absence-personnel', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'bibliotheque', path: '/bibliotheque', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'] },
+      // Visible si au moins un onglet de l'espace Familles l'est (rôle + modules) : voir estVisible.
+      { key: 'familles',   path: '/familles',   roles: [...DIRECTION, 'agent de scolarité', 'professeur'] },
+      { key: 'messagerie', path: '/messagerie', roles: TOUS },
     ],
   },
   {
-    groupKey: 'groupe_communication',
+    groupKey: 'groupe_personnel',
     items: [
-      { key: 'calendrier',  path: '/calendrier',  roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur', 'agent de scolarité', 'pointeur'] },
-      { key: 'messagerie',  path: '/messagerie',  roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur', 'agent de scolarité', 'pointeur'] },
-      { key: 'annonces',    path: '/annonces',    roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'] },
-      { key: 'carnet',      path: '/carnet',      roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité'] },
-      { key: 'rendez_vous', path: '/rendez-vous', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'agent de scolarité', 'professeur'] },
+      { key: 'personnel', path: '/personnel', roles: DIRECTION },
+      { key: 'pointage',  path: '/pointage',  roles: [...DIRECTION, 'pointeur'] },
+      { key: 'demandes_absence_personnel', path: '/demandes-absence-personnel', roles: DIRECTION },
     ],
   },
   {
-    groupKey: 'groupe_referentiels',
+    groupKey: 'groupe_gestion',
     items: [
-      { key: 'annees_scolaires',  path: '/annees-scolaires',  roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'matieres',          path: '/matieres',           roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'domaines',          path: '/domaines',           roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-    ],
-  },
-  {
-    groupKey: 'groupe_administration',
-    items: [
-      { key: 'documents',    path: '/documents',    roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'rapports',     path: '/rapports',     roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
       { key: 'finances',     path: '/finances',     roles: ['admin', 'gestionnaire', 'agent de scolarité'] },
-      { key: 'liens_portail', path: '/liens-portail', roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'] },
-      { key: 'audit',        path: '/audit',        roles: ['admin', 'gestionnaire'] },
-      { key: 'utilisateurs', path: '/utilisateurs', roles: ['admin'] },
-      { key: 'parametres',   path: '/parametres',   roles: ['admin'] },
+      { key: 'bibliotheque', path: '/bibliotheque', roles: [...DIRECTION, 'agent de scolarité'] },
+      { key: 'documents',    path: '/documents',    roles: DIRECTION },
+      { key: 'rapports',     path: '/rapports',     roles: DIRECTION },
+    ],
+  },
+  {
+    groupKey: 'groupe_configuration',
+    items: [
+      { key: 'annees_scolaires', path: '/annees-scolaires', roles: DIRECTION },
+      { key: 'matieres',         path: '/matieres',         roles: DIRECTION },
+      { key: 'domaines',         path: '/domaines',         roles: DIRECTION },
+      { key: 'utilisateurs',     path: '/utilisateurs',     roles: ['admin'] },
+      { key: 'audit',            path: '/audit',            roles: ['admin', 'gestionnaire'] },
+      { key: 'parametres',       path: '/parametres',       roles: ['admin'] },
       // Visible des seuls super-admins plateforme (drapeau du compte, pas un rôle).
-      { key: 'plateforme',   path: '/plateforme',   roles: [] as string[], superAdmin: true },
+      { key: 'plateforme',       path: '/plateforme',       roles: [] as string[], superAdmin: true },
     ],
   },
 ];
+
+// Groupes repliés tant que l'utilisateur ne les a pas ouverts (pages rares).
+const REPLIES_PAR_DEFAUT = new Set(['groupe_configuration']);
+// Nombre de raccourcis automatiques (pages les plus ouvertes par le rôle dans l'école).
+const NB_RACCOURCIS = 4;
 
 // Menu du compte de la PLATEFORME (console) : remplace celui des écoles.
 const NAV_SECTIONS_PLATEFORME = [
@@ -91,6 +100,7 @@ const NAV_SECTIONS_PLATEFORME = [
 ];
 
 const NAV_ICONS: Record<string, string> = {
+  familles:         'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
   annonces:         'M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z',
   rendez_vous:      'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
   carnet:           'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
@@ -154,14 +164,44 @@ export function Sidebar() {
 
   const toggleSection = (groupKey: string) => {
     setCollapsed(prev => {
-      const next = { ...prev, [groupKey]: !prev[groupKey] };
+      const next = { ...prev, [groupKey]: !(prev[groupKey] ?? REPLIES_PAR_DEFAUT.has(groupKey)) };
       try { localStorage.setItem(COLLAPSE_STORAGE_KEY, JSON.stringify(next)); } catch { /* stockage plein/privé */ }
       return next;
     });
   };
 
   const plateforme = !!user?.compte_plateforme;
-  const sections = plateforme ? NAV_SECTIONS_PLATEFORME : NAV_SECTIONS;
+  const cachees = pagesCachees(user);
+  // Raccourcis : pages les plus ouvertes par le rôle dans l'école (mesures agrégées, 30 jours).
+  const [raccourcisBruts, setRaccourcisBruts] = useState<string[]>([]);
+  useEffect(() => {
+    if (plateforme) return;
+    api.get<{ pages: string[] }>('/api/v1/mesures/raccourcis').then(r => setRaccourcisBruts(r.pages)).catch(() => undefined);
+  }, [plateforme]);
+
+  type Item = { key: string; path: string; roles: string[]; superAdmin?: boolean };
+  // Entrée visible : rôle (ou drapeau super-admin), module ni coupé ni masqué ; « Familles » si au moins
+  // un de ses onglets l'est.
+  const estVisible = (item: Item) =>
+    plateforme
+    || (item.key === 'familles' ? ongletsFamilles(user).length > 0
+      : ('superAdmin' in item && item.superAdmin ? !!user?.super_admin : item.roles.includes(role)) && !cachees.includes(item.path));
+  const estActif = (path: string) =>
+    path === '/familles' ? CHEMINS_FAMILLES.includes(location.pathname)
+      : path === '/' || path === '/plateforme' ? location.pathname === path
+        : location.pathname === path || location.pathname.startsWith(path + '/');
+
+  const toutesEntrees: Item[] = [...NAV_SECTIONS.flatMap(sec => sec.items as Item[]), ...ONGLETS_FAMILLES.map(o => ({ key: o.cle, path: o.chemin, roles: o.roles }))];
+  const raccourcis = raccourcisBruts
+    .map(p => toutesEntrees.find(i => i.path === p && i.key !== 'familles'))
+    .filter((i): i is Item => !!i && !i.superAdmin && i.roles.includes(role) && !cachees.includes(i.path))
+    .filter((i, n, tous) => tous.findIndex(x => x.path === i.path) === n)
+    .slice(0, NB_RACCOURCIS);
+  const sections = plateforme ? NAV_SECTIONS_PLATEFORME : [
+    NAV_SECTIONS[0],
+    ...(raccourcis.length ? [{ groupKey: 'groupe_raccourcis', items: raccourcis, raccourci: true }] : []),
+    ...NAV_SECTIONS.slice(1),
+  ];
 
   useEffect(() => {
     if (plateforme) return; // pas de compteurs d'école pour la console
@@ -194,17 +234,15 @@ export function Sidebar() {
       {/* Navigation */}
       <nav className="sb-nav">
         {sections.map((section) => {
-          const visible = section.items.filter(item =>
-            (plateforme || ('superAdmin' in item && item.superAdmin ? !!user?.super_admin : item.roles.includes(role)))
-            // Modules coupés par la plateforme ou masqués par l'école : entrée masquée.
-            && !pagesCachees(user).includes(item.path));
+          const raccourci = 'raccourci' in section && section.raccourci;
+          const visible = (section.items as Item[]).filter(estVisible);
           if (visible.length === 0) return null;
-          const estActif = (path: string) =>
-            path === '/' || path === '/plateforme' ? location.pathname === path : location.pathname === path || location.pathname.startsWith(path + '/');
           // La section contenant la page courante reste toujours dépliée : on ne
-          // « perd » jamais visuellement l'endroit où l'on se trouve.
-          const contientActif = visible.some(item => estActif(item.path));
-          const estRepliee = !!collapsed[section.groupKey] && !contientActif;
+          // « perd » jamais visuellement l'endroit où l'on se trouve. (Les raccourcis ne comptent
+          // pas : la page reste signalée dans son groupe.)
+          const contientActif = !raccourci && visible.some(item => estActif(item.path));
+          const replie = collapsed[section.groupKey] ?? REPLIES_PAR_DEFAUT.has(section.groupKey);
+          const estRepliee = replie && !contientActif;
           // Le groupe Accueil n'a qu'une entrée homonyme : pas d'en-tête au-dessus.
           const sansEntete = section.groupKey === 'groupe_accueil';
           return (
@@ -224,10 +262,11 @@ export function Sidebar() {
               )}
               <div className="sb-items">
                 {visible.map(item => {
-                  const isActive = estActif(item.path);
+                  // Un raccourci n'est jamais surligné : la page l'est dans son groupe.
+                  const isActive = !raccourci && estActif(item.path);
                   return (
                     <NavLink
-                      key={item.key}
+                      key={`${section.groupKey}-${item.key}`}
                       to={item.path}
                       // Fonction : sinon NavLink ajoute lui-même « active » par préfixe (/plateforme
                       // restait surligné sur /plateforme/usage, /ecoles, /journal) ; seul estActif décide.
@@ -237,7 +276,7 @@ export function Sidebar() {
                         <NavIcon path={NAV_ICONS[item.key]} size={16} />
                       )}
                       <span className="sb-item-label">{t(`nav.${item.key}`)}</span>
-                      {counts[item.key] !== undefined && (
+                      {counts[item.key] !== undefined && !raccourci && (
                         <span className="badge-num">{counts[item.key]}</span>
                       )}
                     </NavLink>
