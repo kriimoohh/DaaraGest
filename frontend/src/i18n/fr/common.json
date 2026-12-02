@@ -3619,5 +3619,21 @@
     "parent_masque": "masqué avec son module parent",
     "ecole_titre": "Modules de l'école",
     "ecole_aide": "Masquez ce que votre école n'utilise pas : le menu, les onglets, les espaces famille et élève et les notifications correspondantes disparaissent. Rien n'est effacé : réafficher retrouve tout."
+  },
+  "demarrage": {
+    "titre": "Démarrage de votre école",
+    "progression": "{{faits}} / {{total}} étapes",
+    "masquer": "Masquer",
+    "y_aller": "Y aller",
+    "fait": "fait",
+    "a_faire": "à faire",
+    "etape": {
+      "annee": "Créer l'année scolaire et l'activer",
+      "classes": "Créer les classes",
+      "programme": "Saisir les matières de chaque classe",
+      "eleves": "Inscrire les élèves",
+      "professeurs": "Affecter les professeurs à leurs classes et matières",
+      "fiches_famille": "Imprimer et remettre les fiches de connexion des familles"
+    }
   }
 }
