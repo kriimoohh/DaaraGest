@@ -3619,5 +3619,21 @@
     "parent_masque": "hidden with its parent module",
     "ecole_titre": "School modules",
     "ecole_aide": "Hide what your school does not use: the menu, tabs, family and student spaces and related notifications disappear. Nothing is deleted: showing it again restores everything."
+  },
+  "demarrage": {
+    "titre": "Getting your school started",
+    "progression": "{{faits}} / {{total}} steps",
+    "masquer": "Hide",
+    "y_aller": "Go",
+    "fait": "done",
+    "a_faire": "to do",
+    "etape": {
+      "annee": "Create and activate the school year",
+      "classes": "Create the classes",
+      "programme": "Enter each class's subjects",
+      "eleves": "Enrol the students",
+      "professeurs": "Assign teachers to their classes and subjects",
+      "fiches_famille": "Print and hand out the family sign-in sheets"
+    }
   }
 }

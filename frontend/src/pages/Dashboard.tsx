@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { useAnneeCourante } from '../store/anneeStore';
 import { useApi } from '../hooks/useApi';
 import { pagesCachees } from '../lib/modules';
+import { DemarrageGuide } from './DemarrageGuide';
 
 // Ce que chaque rôle voit sur le tableau de bord — source unique (évite les
 // `if (role === …)` éparpillés). Aligné sur les permissions API : les endpoints
@@ -179,6 +180,9 @@ export function Dashboard() {
           </p>
         </div>
       </div>
+
+      {/* Démarrage guidé d'une nouvelle école : direction seulement (route DIRECTION). */}
+      {caps.analytics && <DemarrageGuide />}
 
       {/* Stat cards — la carte finances n'apparaît que pour les rôles autorisés */}
       <div className={`${caps.finances ? 'grid-4' : 'grid-3'} mb-4`}>
