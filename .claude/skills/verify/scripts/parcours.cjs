@@ -19,10 +19,8 @@ const VARIANTES = [
 // Défauts déjà connus : affichés en fin de parcours, sans le faire échouer. Retirer la ligne quand c'est corrigé ;
 // n'en ajouter une qu'après avoir compris la cause.
 const CONNUS = [
-  [/HTTP 403 GET \/api\/v1\/parametres(\/notes)?$/, "réglages réservés à l'admin mais demandés par tous : les autres rôles gardent les valeurs par défaut (note sur 20, 3 périodes)"],
-  [/\/finances : HTTP 403 GET \/api\/v1\/classes$/, "l'agent de scolarité ne peut pas lire les classes : filtre par classe vide dans Finances"],
+  [/HTTP 403 GET \/api\/v1\/parametres$/, "le tableau de bord et les classes demandent le nom de l'école par une route réservée à l'admin : il manque aux autres rôles"],
   [/\/scanner : HTTP 401 GET \/api\/v1\/pointage\/scans-jour$/, 'la borne sans session demande la liste des scans, réservée aux comptes connectés'],
-  [/^public-mobile \/ : défilement horizontal/, "accueil : la barre du haut dépasse de l'écran, bouton « Se connecter » coupé"],
 ];
 const problemes = [], connus = new Map(); let pages = 0;
 const noter = (ou, quoi) => { const c = CONNUS.find(([m]) => m.test(`${ou} : ${quoi}`)); if (c) { connus.set(c[1], (connus.get(c[1]) ?? 0) + 1); return; } problemes.push(`${ou} : ${quoi}`); console.log(`    ✗ ${ou} : ${quoi}`); };
@@ -94,7 +92,6 @@ async function connecter(o, identifiant, mdp) {
       for (const [id, mdp, liste] of [['directeur', 'Directeur123!', DIRECTION], ['caissier', 'Caissier123!', ['/finances']]]) {
         const o = await ouvrir(nav, v.taille); await connecter(o, id, mdp);
         if (!await o.page.waitForURL('**/dashboard', { timeout: 15000 }).then(() => true, () => false)) { noter(v.nom, `connexion de ${id} impossible`); await o.ctx.close(); continue; }
-        // Laisser finir /auth/me : l'interrompre déconnecte l'utilisateur (Layout.tsx), défaut connu.
         await o.page.waitForLoadState('networkidle');
         const r = await o.page.evaluate(([api, corps]) => fetch(api + '/api/v1/auth/profil', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).then(x => x.status), [API, { langue: v.langue, theme: v.theme }]);
         if (r !== 200) noter(v.nom, `réglage langue/thème : HTTP ${r}`);
