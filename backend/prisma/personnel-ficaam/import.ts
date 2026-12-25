@@ -4,7 +4,7 @@
  * Source : prisma/data/personnel-ficaam.csv (32 lignes déjà nettoyées/mappées).
  *          Données personnelles : fichier NON versionné (.gitignore), à déposer
  *          localement avant de rejouer l'import.
- * Cible  : l'établissement unique en base (DATABASE_URL=<url prod> pour la prod).
+ * Cible  : la plus ancienne école en base (DATABASE_URL=<url prod> pour la prod).
  *
  * Crée, pour chaque ligne, un Utilisateur (rôle de login « professeur ») + un
  * Personnel 1-1. La *fonction* (ENSEIGNANT / AGENT_ENTRETIEN) n'est qu'un attribut
@@ -16,9 +16,11 @@
  *  - les fiches soft-deletées (actif=false, identifiant suffixé `_deleted_…`) sont
  *    ignorées → un personnel supprimé puis re-listé est recréé en fiche neuve.
  *
- * Mot de passe commun temporaire + must_change_password=true (changement imposé à
- * la 1re connexion). Les identifiants générés sont exportés dans
- * `_credentials_ficaam.csv` (NON commité) à remettre à chaque agent.
+ * Mot de passe temporaire ALÉATOIRE, différent pour chaque compte, +
+ * must_change_password=true (changement imposé à la 1re connexion). Les identifiants
+ * sont exportés au fil de l'eau dans `_credentials_ficaam_<horodatage>.csv` (NON commité,
+ * lisible par son seul propriétaire) : remettre à chaque agent SA ligne, puis supprimer
+ * le fichier. Les mots de passe ne sont jamais affichés dans la console.
  *
  *   tsx prisma/personnel-ficaam/import.ts             # dry-run
  *   DATABASE_URL=<url prod> tsx prisma/personnel-ficaam/import.ts --apply
@@ -26,17 +28,16 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { parseFile } from 'fast-csv';
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { genererMatricule } from '../../src/utils/matricule';
+import { genererMotDePasseTemporaire } from '../../src/utils/passwordPolicy';
 
 const prisma = new PrismaClient();
 const APPLY = process.argv.includes('--apply');
 const CSV = join(__dirname, '..', 'data', 'personnel-ficaam.csv');
-const CREDENTIALS_OUT = join(__dirname, '_credentials_ficaam.csv');
-
-/** Mot de passe initial commun — respecte la policy (maj/min/chiffre/spécial/≥8). */
-const MOT_DE_PASSE_INITIAL = 'Ficaam2026!';
+// Un fichier par exécution : un second passage n'écrase pas les mots de passe du premier.
+const CREDENTIALS_OUT = join(__dirname, `_credentials_ficaam_${new Date().toISOString().replace(/[:.]/g, '-')}.csv`);
 
 interface Row {
   nom_fr: string; prenom_fr: string; sexe: string; fonction: string;
@@ -67,7 +68,12 @@ function loadCsv(): Promise<Row[]> {
 async function main() {
   console.log(`\n━━━ Import Personnel FICAAM ${APPLY ? '' : '(DRY-RUN — relancer avec --apply pour écrire)'} ━━━`);
 
-  const etab = await prisma.etablissement.findFirst({ select: { id: true, code: true, nom_fr: true } });
+  // Jamais l'établissement technique PLATEFORME : la plus ancienne vraie école, comme seed-prod.cjs.
+  const etab = await prisma.etablissement.findFirst({
+    where: { est_plateforme: false },
+    orderBy: { created_at: 'asc' },
+    select: { id: true, code: true, nom_fr: true },
+  });
   if (!etab) throw new Error('Aucun établissement en base.');
 
   const roleProf = await prisma.role.findFirst({ where: { libelle_fr: 'professeur' }, select: { id: true } });
@@ -89,8 +95,6 @@ async function main() {
       .map(u => u.identifiant),
   );
 
-  const hash = APPLY ? await bcrypt.hash(MOT_DE_PASSE_INITIAL, 10) : '';
-  const credentials: { nom: string; prenom: string; identifiant: string; matricule: string }[] = [];
   let crees = 0, skipped = 0;
 
   for (const r of rows) {
@@ -108,11 +112,17 @@ async function main() {
     tousIdents.add(identifiant);
 
     const matricule = APPLY ? await genererMatricule(etab.id, 'P') : `CAAM-P-26-(auto)`;
-    credentials.push({ nom: r.nom_fr, prenom: r.prenom_fr, identifiant, matricule });
 
     console.log(`  ✅ CRÉER ${r.prenom_fr} ${r.nom_fr} · ${r.fonction} · id=${identifiant} · mat=${matricule}`);
 
     if (APPLY) {
+      const motDePasse = genererMotDePasseTemporaire();
+      const hash = await bcrypt.hash(motDePasse, 10);
+      // Écrit AVANT la création : si l'import s'arrête en route, aucun compte créé n'a un mot de passe perdu.
+      if (crees === 0) {
+        writeFileSync(CREDENTIALS_OUT, 'nom,prenom,identifiant,matricule,mot_de_passe_initial\n', { mode: 0o600, flag: 'wx' });
+      }
+      appendFileSync(CREDENTIALS_OUT, `${r.nom_fr},${r.prenom_fr},${identifiant},${matricule},${motDePasse}\n`);
       const u = await prisma.utilisateur.create({
         data: {
           etablissement_id: etab.id,
@@ -142,12 +152,8 @@ async function main() {
 
   console.log(`\nRésumé : ${crees} ${APPLY ? 'créés' : 'à créer'} · ${skipped} skippés (déjà actifs)`);
 
-  if (APPLY && credentials.length) {
-    const csv = ['nom,prenom,identifiant,matricule,mot_de_passe_initial']
-      .concat(credentials.map(c => `${c.nom},${c.prenom},${c.identifiant},${c.matricule},${MOT_DE_PASSE_INITIAL}`))
-      .join('\n');
-    writeFileSync(CREDENTIALS_OUT, csv + '\n');
-    console.log(`🔑 Identifiants exportés → ${CREDENTIALS_OUT} (mot de passe commun : ${MOT_DE_PASSE_INITIAL})`);
+  if (APPLY && crees) {
+    console.log(`🔑 Identifiants exportés → ${CREDENTIALS_OUT} (un mot de passe par compte ; à supprimer après remise)`);
   } else if (!APPLY) {
     console.log(`(dry-run : aucune écriture · l'export des identifiants se fait avec --apply)`);
   }

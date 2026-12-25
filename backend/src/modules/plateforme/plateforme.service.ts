@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/database';
 import { logAction } from '../../utils/audit';
 import { viderCacheSessions, revoquerSessions } from '../../utils/sessions';
-import { assertMotDePasseValide } from '../../utils/passwordPolicy';
+import { genererMotDePasseTemporaire } from '../../utils/passwordPolicy';
 import { ConflictError, NotFoundError, ValidationError } from '../../utils/errors';
 import { ROLES } from '../../config/roles';
 import { CreerEtablissementInput, ModifierEtablissementInput } from './plateforme.schema';
@@ -33,13 +32,6 @@ type Referentiel = {
 // Lu au moment de l'appel (le fichier vit dans prisma/, hors du code compilé ; présent dans l'image Docker).
 const lireReferentiel = (): Referentiel =>
   JSON.parse(readFileSync(join(process.cwd(), 'prisma/data/lgm-matieres.json'), 'utf8'));
-
-/** Mot de passe temporaire conforme à la politique ; à changer à la première connexion. */
-export function genererMotDePasseTemporaire(): string {
-  const mdp = randomBytes(12).toString('base64').replace(/[/+=]/g, '').slice(0, 12) + 'A1a!';
-  assertMotDePasseValide(mdp);
-  return mdp;
-}
 
 /** Écoles de la plateforme (hors établissement technique) avec leurs indicateurs. */
 export async function listerEtablissements() {
