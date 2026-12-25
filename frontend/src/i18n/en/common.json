@@ -59,6 +59,7 @@
     "familles": "Families"
   },
   "common": {
+    "erreur_reseau": "Cannot reach the server. Check your network and try again.",
     "actif": "Active",
     "inactif": "Inactive",
     "aucun_resultat": "No results",

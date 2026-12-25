@@ -2151,6 +2151,7 @@
     "param_HEURE_RETARD": "Heure d'arrivée"
   },
   "common": {
+    "erreur_reseau": "Connexion au serveur impossible. Vérifiez votre réseau et réessayez.",
     "actif": "Actif",
     "inactif": "Inactif",
     "aucun_resultat": "Aucun résultat",

@@ -1,4 +1,4 @@
-import { API_BASE } from '../../lib/api';
+import { API_BASE, creerRenouvellement } from '../../lib/api';
 import { NonConnecteError, type ClientEspace } from '../Famille/api';
 
 // Client HTTP de l'espace élève (lot F) : cookies envoyés uniquement à /api/v1/eleve, renouvellement
@@ -6,12 +6,7 @@ import { NonConnecteError, type ClientEspace } from '../Famille/api';
 
 export class MotDePasseAChangerError extends Error {}
 
-let renouvellement: Promise<boolean> | null = null;
-function renouveler(): Promise<boolean> {
-  renouvellement ??= fetch(`${API_BASE}/api/v1/eleve/renouveler`, { method: 'POST', credentials: 'include' })
-    .then(r => r.ok).catch(() => false).finally(() => { renouvellement = null; });
-  return renouvellement;
-}
+const renouveler = creerRenouvellement('/api/v1/eleve/renouveler');
 
 export async function appelEleve<T>(chemin: string, init: RequestInit = {}, dejaRenouvele = false): Promise<T> {
   const headers: Record<string, string> = init.body != null ? { 'Content-Type': 'application/json' } : {};

@@ -2151,6 +2151,7 @@
     "param_HEURE_RETARD": "وقت الدخول"
   },
   "common": {
+    "erreur_reseau": "تعذّر الاتصال بالخادم. تحقق من الشبكة وأعد المحاولة.",
     "actif": "نشط",
     "inactif": "غير نشط",
     "aucun_resultat": "لا توجد نتائج",
