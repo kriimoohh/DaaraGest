@@ -1868,7 +1868,7 @@ export function ParametresPage() {
               {/* Langue */}
               <div>
                 <div className="field-label" style={{ marginBottom: 10 }}>{t('parametre.langue_interface')}</div>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {(['fr', 'ar', 'en'] as const).map(l => (
                     <button
                       key={l}
@@ -1895,7 +1895,7 @@ export function ParametresPage() {
               {/* Thème */}
               <div>
                 <div className="field-label" style={{ marginBottom: 10 }}>{t('parametre.theme_interface')}</div>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {(['light', 'dark'] as const).map(th => (
                     <button
                       key={th}

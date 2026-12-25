@@ -406,7 +406,7 @@ export function Dashboard() {
                   return (
                     <div key={i} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                       <div style={{ flex: 1, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                        <div className={`bar${isLast ? ' active' : ''}`} style={{ height: Math.max(h, 4) + '%' }} title={fmtNum(m.total) + ' FCFA'} />
+                        <div className={`bar${isLast ? ' active' : ''}`} style={{ flex: 'none', height: Math.max(h, 4) + '%' }} title={fmtNum(m.total) + ' FCFA'} />
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 500 }}>{m.label}</div>
                       <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: isLast ? 'var(--terra-ink)' : 'var(--ink-2)' }}>{fmtCompact(m.total)}</div>
