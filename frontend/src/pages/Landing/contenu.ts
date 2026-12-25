@@ -10,7 +10,7 @@ export interface Contenu {
   connexion: string; tableau: string; demo: string; decouvrir: string;
   hero: { titre: string; texte: string; altBulletin: string; altFamille: string };
   problemes: { titre: string; texte: string; lignes: { avant: string; apres: string }[] };
-  benefices: { titre: string; rangs: { titre: string; texte: string; points: string[]; alt: string }[]; aussi: string; modules: string[] };
+  benefices: { titre: string; rangs: { titre: string; texte: string; points: string[]; alt: string }[]; aussi: string; modules: string };
   etapes: { titre: string; liste: { titre: string; texte: string }[] };
   faq: { titre: string; liste: { q: string; r: string }[] };
   cta: { titre: string; texte: string };
@@ -44,8 +44,8 @@ export const CONTENU: Record<Langue, Contenu> = {
         { titre: 'Des familles informées', texte: 'Le parent se connecte avec son numéro de téléphone et retrouve tous ses enfants inscrits dans l\'école.', points: ['Absences, notes et devoirs', 'Bulletins à télécharger', 'Messages et rendez-vous avec l\'école'], alt: 'Résultats d\'un élève dans l\'espace famille' },
         { titre: 'Une journée d\'école suivie', texte: 'L\'appel se fait par classe et le personnel pointe avec un QR code.', points: ['Présences des élèves et du personnel', 'Justificatifs envoyés par les parents', 'Taux de présence du jour'], alt: 'Tableau de bord de la direction' },
       ],
-      aussi: 'Aussi dans DaaraGest',
-      modules: ['Emploi du temps', 'Cahier de texte', 'Évaluations', 'Certificats et attestations', 'Cartes scolaires', 'Bibliothèque', 'Activités', 'Calendrier', 'Messagerie interne', 'Rapports'],
+      aussi: 'DaaraGest gère aussi',
+      modules: 'l\'emploi du temps, le cahier de texte, les évaluations, les certificats, les cartes scolaires, la bibliothèque, les activités, le calendrier, la messagerie interne et les rapports.',
     },
     etapes: {
       titre: 'Comment ça marche',
@@ -93,8 +93,8 @@ export const CONTENU: Record<Langue, Contenu> = {
         { titre: 'أسر على اطّلاع', texte: 'يدخل ولي الأمر برقم هاتفه فيجد جميع أبنائه المسجلين في المدرسة.', points: ['الغيابات والدرجات والواجبات', 'كشوف النتائج للتنزيل', 'رسائل ومواعيد مع المدرسة'], alt: 'نتائج تلميذ في فضاء الأسرة' },
         { titre: 'متابعة اليوم الدراسي', texte: 'يُسجَّل الحضور حسب القسم، ويثبت الموظفون حضورهم برمز QR.', points: ['حضور التلاميذ والموظفين', 'مبررات يرسلها الأولياء', 'نسبة الحضور اليومية'], alt: 'لوحة تحكم الإدارة' },
       ],
-      aussi: 'وفي دارا جيست أيضًا',
-      modules: ['جدول الحصص', 'دفتر النصوص', 'التقييمات', 'الشهادات والإفادات', 'البطاقات المدرسية', 'المكتبة', 'الأنشطة', 'التقويم', 'المراسلة الداخلية', 'التقارير'],
+      aussi: 'ويدير دارا جيست أيضًا',
+      modules: 'جدول الحصص ودفتر النصوص والتقييمات والشهادات والبطاقات المدرسية والمكتبة والأنشطة والتقويم والمراسلة الداخلية والتقارير.',
     },
     etapes: {
       titre: 'كيف يعمل',
@@ -142,8 +142,8 @@ export const CONTENU: Record<Langue, Contenu> = {
         { titre: 'Informed families', texte: 'Parents log in with their phone number and find all their children enrolled at the school.', points: ['Attendance, grades and homework', 'Report cards to download', 'Messages and appointments with the school'], alt: 'A student\'s results in the family space' },
         { titre: 'Every school day on record', texte: 'Attendance is taken by class, and staff check in with a QR code.', points: ['Student and staff attendance', 'Absence notes sent by parents', 'Daily attendance rate'], alt: 'Management dashboard' },
       ],
-      aussi: 'Also in DaaraGest',
-      modules: ['Timetable', 'Lesson log', 'Assessments', 'Certificates', 'Student cards', 'Library', 'Activities', 'Calendar', 'Internal messaging', 'Reports'],
+      aussi: 'DaaraGest also handles',
+      modules: 'timetables, lesson logs, assessments, certificates, student cards, the library, activities, the calendar, internal messaging and reports.',
     },
     etapes: {
       titre: 'How it works',

@@ -109,10 +109,7 @@ export function LandingPage() {
                 <div className={`ld-vue${i === 1 ? ' ld-vue-tel' : ''}`}>{vues[i]}</div>
               </article>
             ))}
-            <div className="ld-aussi">
-              <strong>{c.benefices.aussi}</strong>
-              <ul>{c.benefices.modules.map(m => <li key={m}>{m}</li>)}</ul>
-            </div>
+            <p className="ld-aussi"><span>{c.benefices.aussi}</span> {c.benefices.modules}</p>
           </div>
         </section>
 
