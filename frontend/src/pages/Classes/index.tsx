@@ -18,10 +18,9 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/ui/Pagination';
 import { FiliereBadge } from '../../components/ui/FiliereBadge';
 import { Segmented } from '../../components/ui/Segmented';
-import { useNbPeriodes } from '../../store/noteScaleStore';
+import { motPeriodeCourt, useNbPeriodes } from '../../store/noteScaleStore';
 
 // Préfixe court d'une période selon le découpage (2=semestres → S, 6=bimestres → B, sinon T).
-const motPeriodeCourt = (nb: number) => (nb === 2 ? 'S' : nb === 6 ? 'B' : 'T');
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 

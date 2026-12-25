@@ -1,3 +1,4 @@
+import { usePeriodes } from '../../store/noteScaleStore';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -50,6 +51,7 @@ const EMPTY_FORM = { titre: '', type: 'DS', date: '', coefficient: '1', note_max
 
 export function EvaluationsPage() {
   const { t, i18n } = useTranslation();
+  const periodes = usePeriodes();
   const locale = i18n.language === 'ar' ? 'ar-SN' : 'fr-FR';
   const api    = useApi();
   const role   = useAuthStore(s => s.user?.role ?? '');
@@ -208,10 +210,9 @@ export function EvaluationsPage() {
     } catch (err) { toast.error((err as Error).message); }
   };
 
-  const nbPeriodes = 3;
   const periodeOptions = [
     { value: '', label: t('evaluation.periode_toutes') },
-    ...Array.from({ length: nbPeriodes }, (_, i) => ({ value: String(i + 1), label: t('evaluation.periode_n', { n: i + 1 }) })),
+    ...periodes,
   ];
 
   // ── Vue saisie des notes ────────────────────────────────────────────────────
@@ -450,7 +451,7 @@ export function EvaluationsPage() {
               label={t('evaluation.periode_label')}
               value={form.periode}
               onChange={e => setForm(f => ({ ...f, periode: e.target.value }))}
-              options={Array.from({ length: nbPeriodes }, (_, i) => ({ value: String(i + 1), label: t('evaluation.periode_n', { n: i + 1 }) }))}
+              options={periodes}
             />
           </div>
           {!KNOWN_TYPES.includes(form.type) && (

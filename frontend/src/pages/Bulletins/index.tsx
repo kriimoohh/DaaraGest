@@ -9,7 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
-import { useNoteMax } from '../../store/noteScaleStore';
+import { motPeriodeCourt, useNbPeriodes, useNoteMax, usePeriodes } from '../../store/noteScaleStore';
 import { useAnneeScolaire } from '../../store/anneeStore';
 import { toast } from '../../store/toastStore';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
@@ -160,6 +160,7 @@ export function BulletinsPage() {
   const { t } = useTranslation();
   const api = useApi();
   const noteMax = useNoteMax();
+  const periodes = usePeriodes();
   const { actives: filieresActives } = useFilieres();
   // Types de bulletin construits depuis les filières actives de l'établissement :
   // une entrée trimestre + une annuelle par filière. Le combiné (Phase 3-2) fusionne
@@ -346,7 +347,7 @@ export function BulletinsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const suffix = b.periode === 0 ? 'Annuel' : `T${b.periode}`;
+      const suffix = b.periode === 0 ? 'Annuel' : `${motPeriodeCourt(periodes.length)}${b.periode}`;
       a.download = `bulletin-${b.eleve.matricule}-${suffix}-${b.filiere}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
@@ -398,7 +399,7 @@ export function BulletinsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `bulletins-classe-${isAnnuel ? 'Annuel' : `T${periode}`}-${filiereFetch}.pdf`;
+      a.download = `bulletins-classe-${isAnnuel ? 'Annuel' : `${motPeriodeCourt(periodes.length)}${periode}`}-${filiereFetch}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success(t('bulletin.ok_pdf_classe', { count: bulletins.length }));
@@ -473,9 +474,7 @@ export function BulletinsPage() {
             <Select label={t('note.periode')}
               value={periode} onChange={(e) => { setPeriode(e.target.value); setBulletins([]); }}
               options={[
-                { value: '1', label: t('common.trimestre_1') },
-                { value: '2', label: t('common.trimestre_2') },
-                { value: '3', label: t('common.trimestre_3') },
+                ...periodes,
               ]}
             />
           )}
@@ -577,7 +576,7 @@ export function BulletinsPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {filiereChip(b.filiere, b.filieres_combine)}
                     <span style={{ fontSize: 12, color: 'var(--ink-4)' }}>
-                      {b.periode === 0 ? t('common.annuel') : t(`common.trimestre_${b.periode}`)}
+                      {b.periode === 0 ? t('common.annuel') : (periodes[b.periode - 1]?.label ?? `P${b.periode}`)}
                     </span>
                   </div>
 
@@ -647,7 +646,7 @@ export function BulletinsPage() {
                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-3)' }}>{b.eleve.matricule}</td>
                     <td>{filiereChip(b.filiere, b.filieres_combine)}</td>
                     <td style={{ color: 'var(--ink-3)', fontSize: 12 }}>
-                      {b.periode === 0 ? 'Annuel' : `T${b.periode}`}
+                      {b.periode === 0 ? t('common.annuel') : `${motPeriodeCourt(periodes.length)}${b.periode}`}
                     </td>
                     <td>
                       <Badge
@@ -696,7 +695,7 @@ export function BulletinsPage() {
       <Modal
         isOpen={!!apercu}
         onClose={fermerApercu}
-        title={apercu ? `${apercu.bulletin.eleve.prenom_fr} ${apercu.bulletin.eleve.nom_fr} — ${apercu.bulletin.periode === 0 ? t('bulletin.annuel') : `T${apercu.bulletin.periode}`} (${apercu.bulletin.filiere})` : ''}
+        title={apercu ? `${apercu.bulletin.eleve.prenom_fr} ${apercu.bulletin.eleve.nom_fr} — ${apercu.bulletin.periode === 0 ? t('bulletin.annuel') : (periodes[apercu.bulletin.periode - 1]?.label ?? '')} (${apercu.bulletin.filiere})` : ''}
         size="xl"
       >
         {apercu && (
@@ -839,6 +838,7 @@ function noteColor(valeur: number | string | null, noteMax: number | string): st
 
 function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; filiere: string; isAnnuel: boolean; base: number }) {
   const { t } = useTranslation();
+  const nbPeriodes = useNbPeriodes();
   if (notes.length === 0) return null;
 
   if (!isAnnuel) {
@@ -893,8 +893,9 @@ function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; f
     }
     matMap.get(n.matiere.nom_fr)!.vals[n.periode] = n.valeur !== null ? Number(n.valeur) : null;
   }
+  const numeros = Array.from({ length: nbPeriodes }, (_, i) => i + 1);
   const rows = Array.from(matMap.values()).map(m => {
-    const vs = [1, 2, 3].map(p => m.vals[p] ?? null);
+    const vs = numeros.map(p => m.vals[p] ?? null);
     const nums = vs.filter((v): v is number => v !== null);
     const moy = nums.length > 0 ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length * 100) / 100 : null;
     return { ...m, vs, moy };
@@ -917,7 +918,7 @@ function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; f
       <thead>
         <tr>
           <th style={{ textAlign: 'start' }}>{t('bulletin.col_matiere_filiere', { filiere })}</th>
-          {['T1', 'T2', 'T3'].map(tk => (
+          {numeros.map(p => `${motPeriodeCourt(nbPeriodes)}${p}`).map(tk => (
             <th key={tk} style={{ textAlign: 'center', width: 56 }}>{tk}</th>
           ))}
           <th style={{ textAlign: 'center', width: 64 }}>{t('bulletin.col_moy')}</th>
@@ -941,7 +942,7 @@ function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; f
         ))}
         <tr style={{ borderTop: '2px solid var(--rule)', fontWeight: 600 }}>
           <td style={{ color: 'var(--ink-2)' }}>{t('bulletin.moyennes')}</td>
-          {[1, 2, 3].map(p => (
+          {numeros.map(p => (
             <td key={p} style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink-2)' }}>{fmtMoy(moyPonderee(r => r.vals[p] ?? null))}</td>
           ))}
           <td style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink)' }}>{fmtMoy(moyPonderee(r => r.moy))}</td>
@@ -964,6 +965,7 @@ function BulletinDetailContent({
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'ar' ? 'ar-SN' : 'fr-FR';
   const noteMax = useNoteMax();
+  const periodes = usePeriodes();
   const { user } = useAuthStore();
   const { actives: filieresActives } = useFilieres();
   const [obsFr, setObsFr] = useState(detail.observation_fr ?? '');
@@ -1034,7 +1036,7 @@ function BulletinDetailContent({
         <div style={{ textAlign: 'end' }}>
           <RangMedal rang={detail.rang} />
           <div style={{ fontSize: 12, color: 'var(--ink-4)', marginTop: 4 }}>
-            {isAnnuel ? t('bulletin.bulletin_annuel') : t('bulletin.trimestre_n', { n: detail.periode })}
+            {isAnnuel ? t('bulletin.bulletin_annuel') : (periodes[detail.periode - 1]?.label ?? '')}
           </div>
         </div>
       </div>
