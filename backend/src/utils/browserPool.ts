@@ -1,6 +1,7 @@
 import type { Browser, Page, PDFOptions } from 'puppeteer';
 import { FileAttente } from './fileAttente';
 import { collecteur } from './mesures';
+import { ressourcePdfAutorisee } from './ressourcePdf';
 
 const LAUNCH_ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
 const MAX_CONCURRENT = 3;
@@ -113,6 +114,15 @@ export async function renderPdfHtml(
   let ok = false;
   const page = await acquirePage();
   try {
+    // Les modèles sont modifiables par les écoles : aucun script du document ne s'exécute, et il ne charge
+    // que les ressources prévues. page.evaluate (FIT_A4_SCRIPT) n'est pas concerné.
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (r) => {
+      void ressourcePdfAutorisee(r.url(), r.resourceType())
+        .then(oui => (oui ? r.continue() : r.abort('blockedbyclient')))
+        .catch(() => undefined); // page déjà fermée
+    });
     // networkidle0 : attend la fin des chargements (polices Google Fonts des documents). Les types de
     // puppeteer ≥ 24.43.1 le retirent de setContent, mais il reste honoré à l'exécution (vérifié : la page
     // attend une requête de 2 s) — d'où le cast. À revérifier à chaque montée de version de puppeteer.
