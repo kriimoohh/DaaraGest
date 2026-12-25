@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 export const PASSWORD_MIN_LENGTH = 8;
 
 export interface PasswordValidation {
@@ -20,4 +22,11 @@ export function assertMotDePasseValide(mdp: string): void {
   if (!valide) {
     throw new Error(`Mot de passe insuffisant : ${raisons.join(', ')}`);
   }
+}
+
+/** Mot de passe temporaire conforme à la politique ; à changer à la première connexion. */
+export function genererMotDePasseTemporaire(): string {
+  const mdp = randomBytes(12).toString('base64').replace(/[/+=]/g, '').slice(0, 12) + 'A1a!';
+  assertMotDePasseValide(mdp);
+  return mdp;
 }
