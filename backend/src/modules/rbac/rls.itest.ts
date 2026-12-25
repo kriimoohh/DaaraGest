@@ -54,18 +54,20 @@ describe('RLS — couverture du schéma', () => {
 describe('RLS — requêtes isolées dans le contexte d\'un établissement', () => {
   // Tables que SEUL le code protège (docs/PLAN-RLS-TABLES-FILLES.md). Une table ajoutée sans politique
   // fait échouer ce test : lui en donner une, ou l'inscrire ici en connaissance de cause.
-  const SANS_POLITIQUE = [
-    'ClasseMatiere', 'ClasseMatierePeriode', 'ConversationParticipant', 'EvaluationActivite', 'HeureTravail',
-    'InscriptionActivite', 'InscriptionClasse', 'MessageConversation', 'MesureServeur', 'NoteEvaluation',
-    'PersonnelCarte', 'PersonnelMatiereClasse', 'Pointage', 'PresenceActivite', 'PresencePersonnel', 'Role',
-    'SeanceActivite', 'TailleBase',
-  ];
+  const SANS_POLITIQUE = ['MesureServeur', 'Role', 'TailleBase']; // globales : voir les droits ci-dessous
   it('la liste des tables sans politique est connue', async () => {
     const lignes = await prisma.$queryRaw<{ t: string }[]>`
       SELECT c.relname::text AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> '_prisma_migrations'
         AND NOT (c.relrowsecurity AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid))`;
     expect(lignes.map(l => l.t).sort()).toEqual([...SANS_POLITIQUE].sort());
+  });
+
+  it('tables globales : rôles en lecture seule, mesures du serveur inaccessibles', async () => {
+    expect(await dans(A, () => prisma.role.count())).toBeGreaterThanOrEqual(0);
+    await expect(dans(A, () => prisma.role.create({ data: { libelle_fr: `rls-${RUN}` } }))).rejects.toThrow(/permission denied/);
+    await expect(dans(A, () => prisma.mesureServeur.count())).rejects.toThrow(/permission denied/);
+    await expect(dans(A, () => prisma.tailleBase.count())).rejects.toThrow(/permission denied/);
   });
 
   it('une lecture SANS filtre d\'établissement ne voit que son école', async () => {
