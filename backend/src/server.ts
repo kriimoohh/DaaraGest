@@ -3,12 +3,12 @@ import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
-import crypto from 'crypto';
 import prisma, { brancherContexteTenant } from './config/database';
 import { env, isProd } from './config/env';
 import { initSentry } from './config/sentry';
 import { isOriginBlocked } from './utils/csrf';
 import { gestionnaireErreurs } from './utils/errorHandler';
+import { cleQuota } from './utils/quota';
 import { checkBrowser } from './utils/browserPool';
 import { authRoutes } from './modules/auth/auth.routes';
 import { anneeScolaireRoutes } from './modules/annees-scolaires/annees-scolaires.routes';
@@ -132,23 +132,13 @@ async function build() {
   // par IP : tout l'établissement passe par une unique IP publique (NAT), donc
   // une clé par IP ferait partager un seul quota à tout le personnel (et le
   // polling des notifications l'épuisait à lui seul → cascade de 500). Les
-  // routes publiques (login, portail parent) n'ont pas de cookie → repli sur
+  // routes publiques (login, portail parent) n'ont pas de jeton signé → repli sur
   // l'IP, ce qui préserve la protection anti-brute-force par IP de ces routes.
   await fastify.register(rateLimit, {
     global: true,
     max: 1000,
     timeWindow: '15 minutes',
-    keyGenerator: (req) => {
-      // Session du personnel OU de l'espace famille : les parents partagent souvent une même IP
-      // (opérateur mobile, wifi de l'école), le quota doit être par session.
-      const token =
-        req.cookies?.daaragest_token ||
-        req.cookies?.daaragest_famille ||
-        (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
-      return token
-        ? `u:${crypto.createHash('sha256').update(token).digest('hex').slice(0, 16)}`
-        : `ip:${req.ip}`;
-    },
+    keyGenerator: cleQuota,
     // Le plugin fait `throw errorResponseBuilder(...)` : on renvoie une vraie
     // Error porteuse du statusCode (429, ou 403 si banni) pour que le
     // gestionnaire d'erreurs global réponde 429 — et non 500 (cas où l'objet
