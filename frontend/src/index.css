@@ -658,6 +658,7 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .input, .select {
+  max-width: 100%;
   height: 40px;
   padding: 0 12px;
   border-radius: var(--r-md);
@@ -938,11 +939,11 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .mb-3 { margin-bottom: 12px; }
 .mb-4 { margin-bottom: 16px; }
 
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1100px) {
-  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: 1fr; }
 }
 
@@ -960,12 +961,23 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   .sb-user { justify-content: center; padding: 8px 0; }
   .sb-section { padding-inline: 0; }
   .badge-num { display: none !important; }
-  .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
-  .grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .filter-row .grow { display: none; }
   .page-head { flex-wrap: wrap; }
 }
 
+/* Tablette et petit portable : la barre du haut garde ses commandes à l'écran.
+   Le titre de la page est juste dessous et l'avatar suffit à identifier le compte. */
+@media (max-width: 1100px) {
+  .topbar { padding-inline: 16px; }
+  .crumbs, .tb-user-name { display: none; }
+  .tb-search { width: 170px; min-width: 0; flex-shrink: 1; }
+  /* Paramètres : logo au-dessus du formulaire, à côté du menu des rubriques. */
+  .params-page .params-page { grid-template-columns: minmax(0, 1fr) !important; }
+  .params-page .card { overflow-x: auto; }
+  .params-page .btn { white-space: normal; }
+}
 @media (max-width: 640px) {
   :root { --sidebar-w: 0px; --topbar-h: 52px; }
   .app { grid-template-columns: 1fr !important; }
@@ -995,15 +1007,15 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   /* L'aide contextuelle est un « nice to have » : sur un topbar déjà tendu à
      390px, on la masque plutôt que de sacrifier un élément essentiel (langue,
      thème, notifications, profil). */
-  .tb-help-btn { display: none; }
+  .tb-help-btn { display: none !important; }
   /* La topbar ne tient pas à 390px avec tout son contenu : on masque le fil
      d'Ariane (le titre de page est juste dessous) et le nom d'utilisateur
      (l'avatar suffit), et on compacte les deux sélecteurs. !important requis :
      ils portent des styles inline. */
   .crumbs { display: none; }
   .tb-user-name { display: none; }
-  .tb-annee { width: 104px !important; min-width: 0 !important; padding-inline: 8px 22px !important; }
-  .tb-lang { max-width: 86px; padding-inline: 8px 22px !important; }
+  .tb-annee { width: 118px !important; min-width: 0 !important; padding: 0 6px !important; }
+  .tb-lang { max-width: none; width: 92px !important; padding: 0 6px !important; }
   /* flex-shrink:0 par défaut → la rangée déborderait au lieu de se replier. */
   .page-actions { flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; min-width: 0; width: 100%; }
   .page-actions > div { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0; }
@@ -1023,7 +1035,7 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   /* Grilles à 2 colonnes (ou plus) codées en style inline avec un ratio propre
      à l'écran (ex. 220px 1fr, 1.2fr 1fr) : on préserve ce ratio jusqu'à 640px,
      puis on empile en 1 colonne plutôt que de laisser les colonnes s'écraser. */
-  .grid-stack { grid-template-columns: 1fr !important; }
+  .grid-stack { grid-template-columns: minmax(0, 1fr) !important; }
 
   /* Calendrier : grille à 7 colonnes fixes (dim.-sam.) — on ne l'effondre pas
      (elle perdrait son sens), on la fait défiler horizontalement à largeur
@@ -1050,6 +1062,21 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .sb-backdrop { position: fixed; }
 
 .tb-burger { display: none; }
+/* Messagerie d'équipe sur téléphone : la liste, puis la conversation en pleine largeur. */
+.msg-retour { display: none; }
+@media (max-width: 640px) {
+  .msg-liste { width: 100% !important; border-inline-end: 0 !important; }
+  .msg-detail, .msg-cadre.ouverte .msg-liste { display: none !important; }
+  .msg-cadre.ouverte .msg-detail { display: flex !important; }
+  .msg-retour { display: inline-flex; margin-bottom: 10px; }
+}
+
+/* Très petits téléphones (320 px). */
+@media (max-width: 360px) {
+  .topbar { padding-inline: 8px; gap: 5px; }
+  .tb-annee { width: 98px !important; font-size: 12px !important; }
+  .tb-lang { width: 80px !important; font-size: 12px !important; padding: 0 4px !important; }
+}
 @media (max-width: 640px) {
   .tb-burger {
     display: inline-flex; align-items: center; justify-content: center;

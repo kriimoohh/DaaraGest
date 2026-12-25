@@ -1154,7 +1154,7 @@ export function ParametresPage() {
     <>
       <PageHeader eyebrow={t('parametre.eyebrow')} title={t('parametre.titre')} />
 
-      <div className="grid-stack" style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 24, alignItems: 'start' }}>
+      <div className="grid-stack params-page" style={{ display: 'grid', gridTemplateColumns: '220px minmax(0, 1fr)', gap: 24, alignItems: 'start' }}>
         {/* Sidebar navigation */}
         <div className="card" style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 2 }}>
           {([
@@ -1204,7 +1204,7 @@ export function ParametresPage() {
             <Button onClick={saveEtab} loading={saving === 'etab'}>{t('actions.enregistrer')}</Button>
           </div>
           <div className="card-pad">
-            <div className="grid-stack" style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 24, alignItems: 'start' }}>
+            <div className="grid-stack params-page" style={{ display: 'grid', gridTemplateColumns: '200px minmax(0, 1fr)', gap: 24, alignItems: 'start' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <LogoUploader
                   value={etab.logo_url ?? undefined}
@@ -1868,7 +1868,7 @@ export function ParametresPage() {
               {/* Langue */}
               <div>
                 <div className="field-label" style={{ marginBottom: 10 }}>{t('parametre.langue_interface')}</div>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {(['fr', 'ar', 'en'] as const).map(l => (
                     <button
                       key={l}
@@ -1895,7 +1895,7 @@ export function ParametresPage() {
               {/* Thème */}
               <div>
                 <div className="field-label" style={{ marginBottom: 10 }}>{t('parametre.theme_interface')}</div>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {(['light', 'dark'] as const).map(th => (
                     <button
                       key={th}

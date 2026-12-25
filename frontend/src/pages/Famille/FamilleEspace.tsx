@@ -188,7 +188,7 @@ export function FamilleEspacePage() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         {profil.etablissement?.logo_url
           ? <img src={profil.etablissement.logo_url} alt="" style={{ width: 44, height: 44, borderRadius: 'var(--r-lg)', objectFit: 'contain' }} />
-          : <div style={{ width: 44, height: 44, borderRadius: 'var(--r-lg)', background: 'var(--terra)' }} aria-hidden />}
+          : <div style={{ width: 44, height: 44, borderRadius: 'var(--r-lg)', background: 'var(--terra-soft)', color: 'var(--terra-ink)', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 20 }} aria-hidden>{profil.etablissement?.nom_fr?.charAt(0)}</div>}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="font-display" style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>{profil.etablissement?.nom_fr}</div>
           <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>{t('famille.titre_connexion', 'Espace famille')}</div>

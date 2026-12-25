@@ -265,7 +265,7 @@ export function CahierTextePage() {
   }
 
   const pill = (actif: boolean): React.CSSProperties => ({
-    padding: '6px 16px', fontSize: 13, border: 'none', cursor: 'pointer',
+    flexShrink: 0, whiteSpace: 'nowrap', padding: '6px 16px', fontSize: 13, border: 'none', cursor: 'pointer',
     background: actif ? 'var(--ink)' : 'transparent',
     color: actif ? 'var(--paper)' : 'var(--ink-3)', fontWeight: actif ? 600 : 400,
   });
@@ -274,7 +274,7 @@ export function CahierTextePage() {
     <>
       <PageHeader eyebrow={t('cahier.eyebrow')} title={t('cahier.titre')} />
 
-      <div style={{ display: 'flex', marginBottom: 16, border: '1px solid var(--rule)', borderRadius: 'var(--r-md)', overflow: 'hidden', width: 'fit-content' }}>
+      <div style={{ display: 'flex', marginBottom: 16, border: '1px solid var(--rule)', borderRadius: 'var(--r-md)', overflowX: 'auto', width: 'fit-content', maxWidth: '100%' }}>
         <button style={pill(onglet === 'journee')} onClick={() => setOnglet('journee')}>{t('cahier.ma_journee')}</button>
         <button style={pill(onglet === 'consultation')} onClick={() => setOnglet('consultation')}>{t('cahier.consultation')}</button>
         <button style={pill(onglet === 'rapport')} onClick={() => setOnglet('rapport')}>{t('cahier.rapport')}</button>

@@ -18,6 +18,7 @@ const acteur  = `pp-acteur-${RUN}`;
 async function nettoyer() {
   await prisma.auditLog.deleteMany({ where: { etablissement_id: etabId } });
   await prisma.portailParentToken.deleteMany({ where: { etablissement_id: etabId } });
+  await prisma.absenceEleve.deleteMany({ where: { etablissement_id: etabId } });
   await prisma.devoir.deleteMany({ where: { etablissement_id: etabId } });
   await prisma.inscriptionClasse.deleteMany({ where: { classe: { etablissement_id: etabId } } });
   await prisma.inscription.deleteMany({ where: { eleve: { etablissement_id: etabId } } });
@@ -124,8 +125,16 @@ describe('Portail parent — devoirs (cahier de texte)', () => {
       ],
     });
 
+    // L'appel enregistre tout le monde : seuls les absences et les retards concernent la famille.
+    await prisma.absenceEleve.createMany({
+      data: ['present', 'absent', 'retard', 'dispense'].map((statut, i) => ({
+        etablissement_id: etabId, annee_scolaire_id: anneeId, classe_id: classeId, eleve_id: eleveId, statut, date: new Date(Date.UTC(2026, 0, 5 + i)),
+      })),
+    });
+
     const rec = await genererToken(etabId, eleveId, acteur);
     const data = await getPortailData(rec.token);
+    expect(data.absences.map(a => a.statut)).toEqual(['retard', 'absent']);
     expect(data.devoirs).toHaveLength(1);
     expect(data.devoirs[0].consigne).toContain('Conjuguer');
     expect(data.devoirs[0].matiere.nom_fr).toBe('Grammaire');

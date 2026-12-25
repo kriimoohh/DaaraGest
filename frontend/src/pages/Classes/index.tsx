@@ -904,7 +904,7 @@ export function ClassesPage() {
             onChange={(e) => setAnneeFilter(e.target.value)}
           />
         </div>
-        <div className="row" style={{ marginInlineStart: 'auto' }}>
+        <div className="row" style={{ marginInlineStart: 'auto', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12, color: 'var(--ink-4)', fontWeight: 500, whiteSpace: 'nowrap' }}>{t('classe.toutes_les_classes')}</span>
           <Button
             size="sm"
