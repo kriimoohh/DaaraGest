@@ -5,6 +5,7 @@ import {
 } from './activites.schema';
 import { DEFAULT_NOTE_MAX } from '../../utils/notes';
 import { NotFoundError } from '../../utils/errors';
+import { assertAnneeDeLEcole, assertElevesDeLEcole } from '../../utils/appartenance';
 
 // ─── Activités ───────────────────────────────────────────────────────────────
 
@@ -73,6 +74,8 @@ export async function listerInscriptions(activite_id: string, etablissement_id: 
 export async function inscrireEleve(activite_id: string, etablissement_id: string, data: InscriptionActiviteInput) {
   const activite = await prisma.activite.findFirst({ where: { id: activite_id, etablissement_id } });
   if (!activite) throw new NotFoundError('Activité introuvable');
+  await assertElevesDeLEcole(etablissement_id, [data.eleve_id]);
+  await assertAnneeDeLEcole(etablissement_id, data.annee_scolaire_id);
 
   if (activite.capacite_max) {
     const count = await prisma.inscriptionActivite.count({
@@ -139,6 +142,9 @@ export async function listerPresences(seance_id: string, activite_id: string, et
   const activite = await prisma.activite.findFirst({ where: { id: activite_id, etablissement_id } });
   if (!activite) throw new NotFoundError('Activité introuvable');
 
+  const seance = await prisma.seanceActivite.findFirst({ where: { id: seance_id, activite_id } });
+  if (!seance) throw new NotFoundError('Séance introuvable');
+
   return prisma.presenceActivite.findMany({
     where: { seance_id },
     include: {
@@ -159,6 +165,7 @@ export async function bulkUpsertPresences(
 
   const seance = await prisma.seanceActivite.findFirst({ where: { id: seance_id, activite_id } });
   if (!seance) throw new NotFoundError('Séance introuvable');
+  await assertElevesDeLEcole(etablissement_id, presences.map(p => p.eleve_id));
 
   return prisma.$transaction(async (tx) => {
     const saved = [];

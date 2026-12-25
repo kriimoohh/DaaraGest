@@ -3,6 +3,7 @@ import { assertProfPeutModifierNotes } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { EvaluationInput, NoteEvaluationItem } from './evaluations.schema';
 import { NotFoundError } from '../../utils/errors';
+import { assertAnneeDeLEcole, assertElevesDeLEcole } from '../../utils/appartenance';
 
 export async function listerEvaluations(
   etablissement_id: string,
@@ -36,6 +37,7 @@ export async function creerEvaluation(etablissement_id: string, data: Evaluation
 
   const matiere = await prisma.matiere.findFirst({ where: { id: data.matiere_id, etablissement_id } });
   if (!matiere) throw new NotFoundError('Matière introuvable');
+  await assertAnneeDeLEcole(etablissement_id, data.annee_scolaire_id);
 
   if (role) {
     await assertProfPeutModifierNotes(role, created_by, data.classe_id, [data.matiere_id]);
@@ -111,6 +113,7 @@ export async function bulkUpsertNotesEvaluation(
 ) {
   const evaluation = await prisma.evaluation.findFirst({ where: { id: evaluation_id, etablissement_id } });
   if (!evaluation) throw new NotFoundError('Évaluation introuvable');
+  await assertElevesDeLEcole(etablissement_id, notes.map(n => n.eleve_id));
 
   if (role && acteurId) {
     await assertProfPeutModifierNotes(role, acteurId, evaluation.classe_id, [evaluation.matiere_id]);

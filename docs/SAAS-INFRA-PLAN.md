@@ -17,7 +17,7 @@ Le socle multi-tenant existe déjà à ~80 %. Ce n'est **pas une réécriture**,
 | Résolution du tenant | `etablissement_id` **dans le JWT** → `request.user.etablissement_id` → passé aux services | ✅ Prêt |
 | Hardcoding mono-tenant | **0** `etablissement-default` dans `src/` (uniquement seed/tests) | ✅ Prêt |
 | Scoping des requêtes | `where: { id, etablissement_id }` à chaque requête, **doublé par la RLS** pour toute requête authentifiée ; tests d'intégration (documents, notes, scans, RLS) | ✅ Deux barrières |
-| Isolation centralisée | **RLS PostgreSQL** sur les 33 tables portant l'établissement + enveloppe Prisma `$extends` (contexte AsyncLocalStorage) ; tables filles sans `etablissement_id` hors RLS | ✅ Fait (défense en profondeur) |
+| Isolation centralisée | **RLS PostgreSQL** sur les 66 tables portant l'établissement + enveloppe Prisma `$extends` (contexte AsyncLocalStorage) ; 26 tables sans `etablissement_id` hors RLS ([plan](PLAN-RLS-TABLES-FILLES.md)) | ✅ Fait (défense en profondeur) |
 | Onboarding / création d'établissement | Page **Plateforme** (super-admin) : création avec données de départ, suspension/réactivation ; identifiants uniques par école + connexion par code école | ✅ Premier niveau (pas de libre-service) |
 | Facturation / abonnements / quotas | Inexistant ; suspension manuelle d'une école depuis la console en cas d'impayé | ❌ À faire |
 | Paiement en ligne des parents | Inexistant (paiements saisis au guichet, reçu PDF) ; piste : lien Wave/OM de l'école puis agrégateur (PayDunya…) avec les clés de **chaque école** — l'argent ne transite pas par la plateforme | ❌ À faire |
