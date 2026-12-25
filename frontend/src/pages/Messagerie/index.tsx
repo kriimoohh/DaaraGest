@@ -355,10 +355,10 @@ function MessagerieEquipe() {
         api={api}
       />
 
-      <div style={{ display: 'flex', height: 'calc(100vh - 160px)', gap: 0, background: 'var(--card)', border: '1px solid var(--rule)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
+      <div className={`msg-cadre${selected || loadingDetail ? ' ouverte' : ''}`} style={{ display: 'flex', height: 'calc(100vh - 160px)', gap: 0, background: 'var(--card)', border: '1px solid var(--rule)', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}>
 
         {/* ── Left panel: Conversations ── */}
-        <div style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', borderInlineEnd: '1px solid var(--rule)' }}>
+        <div className="msg-liste" style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', borderInlineEnd: '1px solid var(--rule)' }}>
           {/* Header */}
           <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--rule)' }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', marginBottom: 10 }}>{t('messagerie.conversations')}</h3>
@@ -424,7 +424,7 @@ function MessagerieEquipe() {
         </div>
 
         {/* ── Right panel: Messages ── */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <div className="msg-detail" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {loadingDetail ? (
             <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'var(--ink-4)' }}>
               Chargement…
@@ -442,6 +442,7 @@ function MessagerieEquipe() {
             <>
               {/* Conversation header */}
               <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--rule)', flexShrink: 0 }}>
+                <button type="button" className="btn btn-secondary msg-retour" onClick={() => setSelected(null)}>{t('messages_famille.retour')}</button>
                 <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>{selected.sujet}</h3>
                 <div style={{ fontSize: 12, color: 'var(--ink-4)' }}>
                   <span style={{ fontWeight: 500 }}>{t('messagerie.participants')} </span>

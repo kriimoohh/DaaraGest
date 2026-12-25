@@ -1062,6 +1062,15 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .sb-backdrop { position: fixed; }
 
 .tb-burger { display: none; }
+/* Messagerie d'équipe sur téléphone : la liste, puis la conversation en pleine largeur. */
+.msg-retour { display: none; }
+@media (max-width: 640px) {
+  .msg-liste { width: 100% !important; border-inline-end: 0 !important; }
+  .msg-detail, .msg-cadre.ouverte .msg-liste { display: none !important; }
+  .msg-cadre.ouverte .msg-detail { display: flex !important; }
+  .msg-retour { display: inline-flex; margin-bottom: 10px; }
+}
+
 /* Très petits téléphones (320 px). */
 @media (max-width: 360px) {
   .topbar { padding-inline: 8px; gap: 5px; }
