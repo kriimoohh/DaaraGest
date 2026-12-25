@@ -9,7 +9,9 @@ const gestion        = requireRole(...ROLE_GROUPS.GESTION);
 const adminSeulement = requireRole(...ROLE_GROUPS.ADMIN_ONLY);
 
 export async function classeRoutes(fastify: FastifyInstance) {
-  fastify.get('/',                              { preHandler: [authMiddleware, lecture] }, listerHandler);
+  // Liste ouverte à tous : l'agent de scolarité et le pointeur choisissent une classe dans les absences,
+  // les finances et l'emploi du temps. Un professeur ne voit que les siennes.
+  fastify.get('/',                              { preHandler: [authMiddleware, requireRole(...ROLE_GROUPS.TOUS)] }, listerHandler);
   fastify.post('/',                             { preHandler: [authMiddleware, gestion] }, creerHandler);
   fastify.post('/reconduire',                   { preHandler: [authMiddleware, gestion] }, reconduireHandler);
   fastify.get('/pdf-toutes-classes',            { preHandler: [authMiddleware, lecture] }, pdfToutesClassesHandler);
