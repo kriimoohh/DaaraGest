@@ -52,6 +52,22 @@ describe('RLS — couverture du schéma', () => {
 });
 
 describe('RLS — requêtes isolées dans le contexte d\'un établissement', () => {
+  // Tables que SEUL le code protège (docs/PLAN-RLS-TABLES-FILLES.md). Une table ajoutée sans politique
+  // fait échouer ce test : lui en donner une, ou l'inscrire ici en connaissance de cause.
+  const SANS_POLITIQUE = [
+    'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode', 'ConversationParticipant', 'EvaluationActivite', 'HeureTravail',
+    'Inscription', 'InscriptionActivite', 'InscriptionClasse', 'MessageConversation', 'MesureServeur', 'Note', 'NoteEvaluation',
+    'PaiementEleve', 'PaiementPersonnel', 'Parent', 'Personnel', 'PersonnelCarte', 'PersonnelMatiereClasse', 'Pointage',
+    'PresenceActivite', 'PresencePersonnel', 'RefreshToken', 'Role', 'SeanceActivite', 'TailleBase',
+  ];
+  it('la liste des tables sans politique est connue', async () => {
+    const lignes = await prisma.$queryRaw<{ t: string }[]>`
+      SELECT c.relname::text AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> '_prisma_migrations'
+        AND NOT (c.relrowsecurity AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid))`;
+    expect(lignes.map(l => l.t).sort()).toEqual([...SANS_POLITIQUE].sort());
+  });
+
   it('une lecture SANS filtre d\'établissement ne voit que son école', async () => {
     expect(ids(await dans(A, () => prisma.niveau.findMany(tous)))).toEqual([nA]);
     expect(ids(await dans(B, () => prisma.niveau.findMany(tous)))).toEqual([nB]);

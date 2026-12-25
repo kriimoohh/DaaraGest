@@ -10,6 +10,7 @@ import { genererMatricule } from '../../utils/matricule';
 import { syncInscriptionClasse, selectLiensClasse, selectLiensClasseObjet, classeIdParFiliere, classeParFiliere } from '../../utils/inscriptionClasse';
 import { codeFiliere, selectFiliereRef } from '../../utils/filiere';
 import { filtreEleve, type Portee } from '../../utils/portee';
+import { assertAnneeDeLEcole, assertClassesDeLEcole } from '../../utils/appartenance';
 const VALID_SORT_FIELDS = ['nom_fr', 'prenom_fr', 'matricule', 'sexe', 'date_naissance'];
 
 // Recherche « Diop Awa », « Awa Diop » ou « awa CAAM-E » : chaque mot doit se trouver dans le nom,
@@ -347,6 +348,8 @@ export async function inscrireEleve(id: string, etablissement_id: string, data: 
   if (data.classe_fr_id) parCode.set('FR', data.classe_fr_id);
   if (data.classe_ar_id) parCode.set('AR', data.classe_ar_id);
   for (const c of data.classes ?? []) parCode.set(c.filiere_code, c.classe_id);
+  await assertAnneeDeLEcole(etablissement_id, data.annee_scolaire_id);
+  await assertClassesDeLEcole(etablissement_id, [...parCode.values()]);
 
   const inscription = await prisma.inscription.create({
     data: {
@@ -470,6 +473,8 @@ export async function bulkInscrireEleves(ids: string[], etablissement_id: string
   if (data.classe_fr_id) parCode.set('FR', data.classe_fr_id);
   if (data.classe_ar_id) parCode.set('AR', data.classe_ar_id);
   for (const c of data.classes ?? []) parCode.set(c.filiere_code, c.classe_id);
+  await assertAnneeDeLEcole(etablissement_id, data.annee_scolaire_id);
+  await assertClassesDeLEcole(etablissement_id, [...parCode.values()]);
 
   const result = await prisma.inscription.createMany({
     data: validIds.map(eleve_id => ({

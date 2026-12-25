@@ -3,6 +3,7 @@ import { logAction } from '../../utils/audit';
 import { PaiementEleveInput, BulkPaiementEleveInput, UpdatePaiementEleveInput, PaiementPersonnelInput } from './finances.schema';
 import { NotFoundError } from '../../utils/errors';
 import { declencherPaiementsRecus } from '../alertes/alertes-paiements';
+import { assertInscriptionDeLEcole } from '../../utils/appartenance';
 
 async function genererRecu(): Promise<string> {
   const now = new Date();
@@ -292,6 +293,7 @@ export async function genererPdfReliquats(etablissement_id: string, f: ReliquatE
 export async function creerPaiementEleve(etablissement_id: string, data: PaiementEleveInput, acteurId: string) {
   const eleve = await prisma.eleve.findFirst({ where: { id: data.eleve_id, etablissement_id } });
   if (!eleve) throw new NotFoundError('Élève introuvable');
+  await assertInscriptionDeLEcole(etablissement_id, data.inscription_id);
 
   const paiement = await prisma.paiementEleve.create({
     data: {
@@ -318,6 +320,7 @@ export async function bulkCreerPaiementEleve(etablissement_id: string, data: Bul
     select: { id: true },
   });
   if (eleves.length === 0) throw new Error('Aucun élève valide trouvé');
+  await assertInscriptionDeLEcole(etablissement_id, data.inscription_id);
 
   // Les numéros de reçu sont générés via une séquence PostgreSQL non transactionnelle
   // (les séquences ne rollback pas), donc on les génère avant la transaction.
