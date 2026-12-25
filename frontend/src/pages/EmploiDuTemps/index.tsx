@@ -165,8 +165,8 @@ export function EmploiDuTempsPage() {
       /* année courante gérée par le store global */
     }).catch(() => {});
 
-    api.get<{ config_notes?: { jours_cours?: string[] } }>('/api/v1/parametres').then(r => {
-      const jours = r?.config_notes?.jours_cours;
+    api.get<{ jours_cours?: string[] }>('/api/v1/parametres/notes/politique').then(r => {
+      const jours = r?.jours_cours;
       if (Array.isArray(jours) && jours.length > 0) setJoursActifs(jours);
     }).catch(() => {});
   }, []);

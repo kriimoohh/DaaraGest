@@ -1,3 +1,4 @@
+import { usePeriodes } from '../../store/noteScaleStore';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDate } from '../../lib/dates';
@@ -502,6 +503,7 @@ function TemplateEditor({ type, templates, onSaved }: {
 
 export function DocumentsPage() {
   const { t } = useTranslation();
+  const periodes = usePeriodes();
   const api = useApi();
   const { currentId: anneeCouranteId } = useAnneeCourante();
   const [tab, setTab] = useState<'generer' | 'historique' | 'modeles'>('generer');
@@ -767,9 +769,7 @@ export function DocumentsPage() {
                           onChange={e => setExtraParams(p => ({ ...p, periode: e.target.value }))}
                         >
                           <option value="">{t('document.periode_annuel')}</option>
-                          <option value="1">{t('common.trimestre_1')}</option>
-                          <option value="2">{t('common.trimestre_2')}</option>
-                          <option value="3">{t('common.trimestre_3')}</option>
+                          {periodes.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
                         </select>
                       </div>
                     )}

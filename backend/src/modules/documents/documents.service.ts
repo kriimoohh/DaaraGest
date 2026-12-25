@@ -1,3 +1,4 @@
+import { periodeNomFr } from '../bulletins/bulletin.template';
 import crypto from 'crypto';
 import QRCode from 'qrcode';
 import prisma from '../../config/database';
@@ -945,13 +946,13 @@ async function buildA4DocumentHtml(
           include: { matiere: true },
           orderBy: [{ periode: 'asc' }, { matiere: { nom_fr: 'asc' } }],
         });
-        const cfgNotes = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { note_max: true } });
+        const cfgNotes = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { note_max: true, nb_periodes: true } });
         const baseNote = Number(cfgNotes?.note_max ?? DEFAULT_NOTE_MAX);
 
         // Barème + coeff EFFECTIFS par (matière, période), en combinant les classes
         // FR et AR de l'élève (filière selon la matière) — pour afficher chaque note
         // sur son barème et pondérer correctement la moyenne de période.
-        const periodes = [1, 2, 3];
+        const periodes = Array.from({ length: cfgNotes?.nb_periodes ?? 3 }, (_, i) => i + 1);
         const baremes = new Map<string, { coeff: number; note_max: number; evaluee: boolean }>();
         for (const [cid, fil] of [
           [classeIdParFiliere(inscription.classes, 'FR'), 'FR'] as const,
@@ -1088,9 +1089,10 @@ async function buildA4DocumentHtml(
       vars.ANNEE_SCOLAIRE = vars.ANNEE_SCOLAIRE || tbl.anneeLabel;
       vars.EFFECTIF = String(tbl.effectif);
       vars.TITULAIRE = tbl.titulaire;
+      const cfgPeriodes = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { nb_periodes: true, noms_periodes: true } });
       vars.PERIODE_LABEL = !periode
         ? 'Annuel (toutes périodes)'
-        : `${periode}${periode === 1 ? 'er' : 'ème'} Trimestre`;
+        : periodeNomFr(periode, cfgPeriodes?.nb_periodes ?? 3, (cfgPeriodes?.noms_periodes as { fr?: string[] } | null)?.fr);
     }
   }
 

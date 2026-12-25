@@ -17,7 +17,7 @@ export const rapportPresencesPersonnelSchema = z.object({
 export const rapportResultatsClasseSchema = z.object({
   classe_id:         z.string().min(1),
   annee_scolaire_id: z.string().uuid(),
-  periode:           z.coerce.number().int().min(0).max(3).optional(),
+  periode:           z.coerce.number().int().min(0).max(6).optional(),
   format:            z.enum(['csv', 'pdf']).default('pdf'),
 });
 
@@ -32,7 +32,7 @@ export const rapportBilanFinancierSchema = z.object({
 const baseClasseSchema = z.object({
   classe_id:         z.string().min(1),
   annee_scolaire_id: z.string().uuid(),
-  periode:           z.coerce.number().int().min(1).max(3).optional(),
+  periode:           z.coerce.number().int().min(1).max(6).optional(),
 });
 
 export const rapportGrilleIefSchema         = baseClasseSchema;

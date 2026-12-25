@@ -5,6 +5,7 @@ import { renderPdfHtml as _renderPdfHtmlReal } from '../../utils/browserPool';
 import { calculerMoyennesClasse, getBaremesClasseCohorte, filieresActivesCodes, resolveMentions, echelleNiveau } from '../bulletins/bulletins.service';
 import { DEFAULT_NOTE_MAX, mentionPour, classer, contexteAffichage } from '../../utils/notes';
 import { codeFiliere, selectFiliereRef } from '../../utils/filiere';
+import { periodeNomFr } from '../bulletins/bulletin.template';
 import { NotFoundError, ValidationError } from '../../utils/errors';
 
 // Mode aperçu : on intercepte renderPdfHtml pour capturer le HTML sans
@@ -584,7 +585,7 @@ export async function rapportGrilleIef(
   const [sG, sF, sT] = [garcons, filles, inscriptions].map(sectionI);
 
   const domCodes = domainesGrille(classeRaw.filiere_ref?.code, programme.domCodes, ['LANGUE_COMMUNICATION', 'MATHEMATIQUES', 'ESVS', 'EPSA']);
-  const periodeLabel = periode && periode > 0 ? `${periode}ème Trimestre` : 'Annuel';
+  const periodeLabel = periode && periode > 0 ? periodeNomFr(periode, nbPeriodes) : 'Annuel';
 
   function domRow(label: string, fn: (s: Inscrip[], c: string) => { nbre: number; taux: number }, key: 'nbre' | 'taux', suffix = '') {
     return `<tr><td class="lbl">${esc(label)}</td>${domCodes.map(dc => {
@@ -771,7 +772,7 @@ export async function rapportGrillePerformance(
   const presentsF  = filles.filter(i => presentIds.has(i.eleve_id)).length;
   const presentsT  = presentsG + presentsF;
 
-  const periodeLabel = periode && periode > 0 ? `${periode}ème Trimestre` : 'Annuel';
+  const periodeLabel = periode && periode > 0 ? periodeNomFr(periode, nbPeriodes) : 'Annuel';
   const titreGrille  = isCI_CP ? 'CI-CP' : groupeGrille === 'CE1_CE2' ? 'CE1-CE2' : groupeGrille === 'CM1_CM2' ? 'CM1-CM2' : classeRaw.nom_fr;
 
   // Bandes de seuil : basse / milieu / haute
@@ -994,7 +995,7 @@ export async function rapportPerformanceDomaine(
   const moyClasse   = allMoys.length ? allMoys.reduce((s, v) => s + v, 0) / allMoys.length : 0;
   const nbAvecMoy   = allMoys.filter(v => v >= moyClasse).length;
   const ecartTypeV  = stdDev(allMoys);
-  const periodeLabel = periode && periode > 0 ? `${periode}ème Trimestre` : 'Annuel';
+  const periodeLabel = periode && periode > 0 ? periodeNomFr(periode, nbPeriodes) : 'Annuel';
 
   const fmt  = (v: number | null) => v === null ? '—' : v.toFixed(2);
 
@@ -1185,7 +1186,7 @@ export async function rapportReleveNotes(
     };
   });
 
-  const periodeLabel = periode && periode > 0 ? `${periode}ème Trimestre` : 'Annuel';
+  const periodeLabel = periode && periode > 0 ? periodeNomFr(periode, nbPeriodes) : 'Annuel';
   const fmtVal = (v: number | null) => v === null ? '' : v.toFixed(2);
 
   const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
@@ -1276,7 +1277,8 @@ export async function rapportPropositionsFin(
   ]);
   if (!classeRaw) throw new NotFoundError('Classe introuvable');
 
-  const cfg = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { note_max: true } });
+  const cfg = await prisma.configNotes.findUnique({ where: { etablissement_id }, select: { note_max: true, nb_periodes: true } });
+  const periodes = Array.from({ length: cfg?.nb_periodes ?? 3 }, (_, i) => i + 1);
   const baseNote = Number(cfg?.note_max ?? DEFAULT_NOTE_MAX);
 
   const [inscriptions, titulaireNom] = await Promise.all([
@@ -1301,7 +1303,7 @@ export async function rapportPropositionsFin(
   // « sur 20 »). Tout est désormais ramené à l'échelle de l'établissement.
   const filiereClasse = codeFiliere(classeRaw) as 'FR' | 'AR' | 'EN';
   const moyParPeriode = new Map<number, Map<string, number>>();
-  for (const p of [1, 2, 3]) {
+  for (const p of periodes) {
     moyParPeriode.set(p, await calculerMoyennesClasse(etablissement_id, classe_id, annee_scolaire_id, [p], [filiereClasse]));
   }
   // Rendu sur l'échelle du niveau, comme le bulletin (le calcul reste canonique).
@@ -1317,16 +1319,14 @@ export async function rapportPropositionsFin(
   };
 
   const rows = inscriptions.map(i => {
-    const t1  = getMoy(i.eleve_id, 1);
-    const t2  = getMoy(i.eleve_id, 2);
-    const t3  = getMoy(i.eleve_id, 3);
-    const nonNull = [t1, t2, t3].filter((v): v is number => v !== null);
+    const moys = periodes.map(p => getMoy(i.eleve_id, p));
+    const nonNull = moys.filter((v): v is number => v !== null);
     const ann = nonNull.length ? nonNull.reduce((s, v) => s + v, 0) / nonNull.length : null;
     // La décision n'apparaît que si elle a été VALIDÉE en conseil de classe
     // (module Progression). Sinon la case reste vide (à statuer pendant le conseil).
     const prog = progIdx.get(i.eleve_id);
     const decision = prog?.validee ? (DECISION_LABELS[prog.decision] ?? prog.decision) : '';
-    return { eleve: i.eleve, t1, t2, t3, ann, decision };
+    return { eleve: i.eleve, moys, ann, decision };
   });
 
   const fmt = (v: number | null) => v === null ? '—' : v.toFixed(2);
@@ -1361,9 +1361,7 @@ th{background:#d0d0d0;font-weight:bold;}
       <th class="lbl">PRÉNOM(S)</th>
       <th class="lbl">NOM</th>
       <th>ÂGE</th>
-      <th>MOY. T1</th>
-      <th>MOY. T2</th>
-      <th>MOY. T3</th>
+      ${periodes.map(p => `<th>MOY. ${periodes.length === 2 ? 'S' : periodes.length === 6 ? 'B' : 'T'}${p}</th>`).join('')}
       <th>SITUATION<br>ANNUELLE</th>
       <th>CLASSE(S)<br>REDOUBLÉE(S)</th>
       <th>DÉCISION DU C.M.</th>
@@ -1375,9 +1373,7 @@ th{background:#d0d0d0;font-weight:bold;}
       <td class="lbl">${esc(r.eleve.prenom_fr)}</td>
       <td class="lbl">${esc(r.eleve.nom_fr)}</td>
       <td>${age(r.eleve.date_naissance)} ans</td>
-      <td>${fmt(r.t1)}</td>
-      <td>${fmt(r.t2)}</td>
-      <td>${fmt(r.t3)}</td>
+      ${r.moys.map(m => `<td>${fmt(m)}</td>`).join('')}
       <td><strong>${fmt(r.ann)}</strong></td>
       <td></td>
       <td>${esc(r.decision)}</td>

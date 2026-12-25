@@ -1,3 +1,4 @@
+import { usePeriodes } from '../../store/noteScaleStore';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { monthName } from '../../lib/dates';
@@ -131,6 +132,7 @@ const GROUPES = ['presences', 'academique', 'grilles_ief', 'fin_annee', 'finance
 
 export function RapportsPage() {
   const { t } = useTranslation();
+  const periodes = usePeriodes();
   const api = useApi();
   const role = useAuthStore(s => s.user?.role ?? '');
   const [selected, setSelected] = useState<TypeRapport>('presences-eleves');
@@ -354,9 +356,7 @@ export function RapportsPage() {
                 onChange={e => setPeriode(e.target.value)}
                 options={[
                   { value: '', label: `${t('common.annuel')}${annuelOnly ? '' : ` (${t('common.tous')})`}` },
-                  { value: '1', label: t('common.trimestre_1') },
-                  { value: '2', label: t('common.trimestre_2') },
-                  { value: '3', label: t('common.trimestre_3') },
+                  ...periodes,
                 ]}
               />
             )}

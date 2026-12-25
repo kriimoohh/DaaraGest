@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { usePeriodes } from '../../store/noteScaleStore';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
@@ -167,9 +168,7 @@ export function ModeMatiere({
   };
 
   const periodeOptions = [
-    { value: '1', label: t('common.trimestre_1') },
-    { value: '2', label: t('common.trimestre_2') },
-    { value: '3', label: t('common.trimestre_3') },
+    ...usePeriodes(),
   ];
 
   return (
