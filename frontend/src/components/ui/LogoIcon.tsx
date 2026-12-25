@@ -20,7 +20,7 @@ export function LogoIcon({ size = 36, className = '' }: Props) {
         x="50"
         y="66"
         textAnchor="middle"
-        fontFamily="Fraunces, Georgia, serif"
+        fontFamily="'Bricolage Grotesque', system-ui, sans-serif"
         fontWeight="700"
         fontSize="46"
         fill="#FFFFFF"

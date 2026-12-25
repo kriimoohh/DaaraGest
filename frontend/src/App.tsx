@@ -2,7 +2,7 @@ import { lazy, Suspense, ComponentType, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { demarrerSuiviPages, noterPage } from './lib/mesurePages';
 import { Login } from './pages/Login';
-import { LandingPage } from './pages/LandingPage';
+import { LandingPage } from './pages/Landing';
 import { Dashboard } from './pages/Dashboard';
 import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/ui/ProtectedRoute';

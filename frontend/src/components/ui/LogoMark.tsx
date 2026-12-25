@@ -41,7 +41,7 @@ export function LogoMark({ size = 64, className = '', variant = 'terra' }: Props
         x="28"
         y="22"
         textAnchor="middle"
-        fontFamily="Fraunces, Georgia, serif"
+        fontFamily="'Bricolage Grotesque', system-ui, sans-serif"
         fontWeight="700"
         fontSize="13"
         fill={colors.detail}

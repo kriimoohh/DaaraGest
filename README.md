@@ -34,7 +34,7 @@ Application web de gestion scolaire multi-filières, conçue pour tout établiss
 | Module | Description |
 |--------|-------------|
 | **Multi-établissement** | Plusieurs écoles sur un même déploiement : connexion par **code école**, isolation des données par le code **et** par la base (RLS PostgreSQL), **console de plateforme** séparée (vue d'ensemble, écoles à surveiller, création, modification, suspension, réinitialisation des admins, journal) |
-| **Landing page** | Page d'accueil publique présentant la plateforme, ses modules et les guides par rôle, avec basculement thème |
+| **Landing page** | Page d'accueil publique (FR/AR/EN, clair/sombre) : problèmes et réponses, avantages, étapes, questions fréquentes. Lien de contact à renseigner dans `frontend/src/pages/Landing/contenu.ts` (`CONTACT_DEMO`) |
 | **Élèves** | Inscription (N filières via `InscriptionClasse`), fiche complète, matricule auto par établissement `CODE-E-YY-NNN` (ex. `CAAM-E-26-001`), transfert de classe en cours d'année, import CSV en masse, export Excel, opérations bulk (inscrire / désactiver / **supprimer définitivement**, admin), QR carte élève |
 | **Personnel** | Comptes liés à un utilisateur, **fonctions configurables** (table `Fonction`), contrats CDD/CDI/stagiaire, état civil et qualifications, affectations matière×classe, QR carte professeur |
 | **Filières** | Entité `Filiere` configurable par établissement : FR / AR / EN + combinaisons, N par établissement, langue & sens d'écriture (LTR/RTL), couleur propre |
@@ -345,7 +345,7 @@ Dark mode : fond `#1B1812`, surface `#231F18`, encre `#F1ECE0`, accent
 
 | Famille                | Usage                                   |
 |------------------------|-----------------------------------------|
-| **Fraunces** 500–700   | Titres, chiffres clés (KPI), display    |
+| **Bricolage Grotesque** 500–700 | Titres, chiffres clés (KPI), display    |
 | **Instrument Sans** 400–700 | Interface, paragraphes, formulaires |
 | **JetBrains Mono** 400–500  | Matricules, n° reçus, dates ISO     |
 | **Noto Naskh Arabic** 400–700 | Contenus arabe (RTL)              |
@@ -353,7 +353,7 @@ Dark mode : fond `#1B1812`, surface `#231F18`, encre `#F1ECE0`, accent
 ### Logo
 
 - **Monogramme** : disque terracotta `#B85433` + lettres « Dg » en
-  Fraunces 700 blanc (`<LogoIcon />`) — usages : favicon, sidebar, avatars.
+  Bricolage Grotesque 700 blanc (`<LogoIcon />`) — usages : favicon, sidebar, avatars.
 - **Mark complet** : planchette `lawh` (forme arquée + trois lignes
   d'écriture + monogramme « Dg ») (`<LogoMark />`) — usages : page de
   connexion, en-tête bulletin PDF, page 404, splash mobile.
