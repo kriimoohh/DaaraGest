@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Header';
 import { ToastContainer } from '../ui/Toast';
@@ -80,8 +80,7 @@ function MustChangePasswordModal() {
 }
 
 export function Layout() {
-  const { isAuthenticated, user, login, logout } = useAuthStore();
-  const navigate = useNavigate();
+  const { isAuthenticated, user, login } = useAuthStore();
   const location = useLocation();
   useTheme();
 
@@ -102,10 +101,9 @@ export function Layout() {
         // modal reste affiché (sans cela, ce rafraîchissement l'effaçait juste après la connexion).
         if (freshUser) login({ ...freshUser, must_change_password: freshUser.must_change_password ?? false });
       })
-      .catch(() => {
-        logout();
-        navigate('/login', { replace: true });
-      });
+      // Session finie : lib/api a déjà déconnecté, la redirection ci-dessous suit. Toute autre erreur
+      // (réseau coupé, serveur en panne) laisse la personne sur sa page.
+      .catch(() => undefined);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

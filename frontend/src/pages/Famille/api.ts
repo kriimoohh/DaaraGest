@@ -1,19 +1,11 @@
-import { API_BASE } from '../../lib/api';
+import { API_BASE, creerRenouvellement } from '../../lib/api';
 
 // Client HTTP de l'espace famille : cookies de session famille (envoyés uniquement à /api/v1/famille),
 // un renouvellement automatique sur 401, puis échec « non connecté ».
 
 export class NonConnecteError extends Error {}
 
-let renouvellement: Promise<boolean> | null = null;
-
-function renouveler(): Promise<boolean> {
-  renouvellement ??= fetch(`${API_BASE}/api/v1/famille/renouveler`, { method: 'POST', credentials: 'include' })
-    .then(r => r.ok)
-    .catch(() => false)
-    .finally(() => { renouvellement = null; });
-  return renouvellement;
-}
+const renouveler = creerRenouvellement('/api/v1/famille/renouveler');
 
 export async function appelFamille<T>(chemin: string, init: RequestInit = {}, dejaRenouvele = false): Promise<T> {
   const headers: Record<string, string> = init.body != null ? { 'Content-Type': 'application/json' } : {};
