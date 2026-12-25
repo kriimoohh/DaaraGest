@@ -1003,7 +1003,7 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   .crumbs { display: none; }
   .tb-user-name { display: none; }
   .tb-annee { width: 104px !important; min-width: 0 !important; padding-inline: 8px 22px !important; }
-  .tb-lang { max-width: 86px; padding-inline: 8px 22px !important; }
+  .tb-lang { max-width: 96px; padding-inline: 8px 20px !important; }
   /* flex-shrink:0 par défaut → la rangée déborderait au lieu de se replier. */
   .page-actions { flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; min-width: 0; width: 100%; }
   .page-actions > div { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0; }

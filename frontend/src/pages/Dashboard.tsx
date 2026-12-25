@@ -404,7 +404,7 @@ export function Dashboard() {
                   const h = maxMensuel > 0 ? (m.total / maxMensuel) * 100 : 0;
                   const isLast = i === statsMensuels.length - 1;
                   return (
-                    <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                    <div key={i} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                       <div style={{ flex: 1, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                         <div className={`bar${isLast ? ' active' : ''}`} style={{ height: Math.max(h, 4) + '%' }} title={fmtNum(m.total) + ' FCFA'} />
                       </div>

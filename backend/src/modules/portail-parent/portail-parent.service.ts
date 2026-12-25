@@ -197,9 +197,9 @@ export async function donneesEleve(etablissement_id: string, eleve: EleveDonnees
     take: 24,
   });
 
-  // Get absences
+  // Absences et retards : l'appel enregistre aussi les présents, qui n'ont rien à faire dans cette liste.
   const absences = inscription ? await prisma.absenceEleve.findMany({
-    where: { eleve_id: eleve.id, annee_scolaire_id: inscription.annee_scolaire_id },
+    where: { eleve_id: eleve.id, annee_scolaire_id: inscription.annee_scolaire_id, statut: { in: ['absent', 'retard'] } },
     include: { classe: { select: { nom_fr: true } } },
     orderBy: { date: 'desc' },
   }) : [];

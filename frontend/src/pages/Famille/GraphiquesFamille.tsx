@@ -111,7 +111,7 @@ function BarresPeriodes({ points, echelle, libelle, t }: { points: Point[]; eche
   const H = 150, larg = 300, pas = larg / points.length, barre = Math.min(26, pas / 3.2), haut = 18;
   const y = (v: number) => haut + H - (v / echelle) * H;
   return (
-    <svg viewBox={`0 0 ${larg} ${H + haut + 28}`} width="100%" role="img" aria-label={t('graphiques.generale', 'Moyenne générale par période')} style={{ maxWidth: 520, display: 'block' }}>
+    <svg viewBox={`0 0 ${larg} ${H + haut + 28}`} width="100%" role="img" aria-label={t('graphiques.generale', 'Moyenne générale par période')} style={{ maxWidth: 520, display: 'block', direction: 'ltr' }}>
       {[0, 0.5, 1].map(k => (
         <g key={k}>
           <line x1={0} x2={larg} y1={y(echelle * k)} y2={y(echelle * k)} stroke="var(--rule)" strokeWidth={1} />
@@ -189,7 +189,7 @@ function Evolution({ points, echelle, libelle, t }: { points: Point[]; echelle: 
     [t('graphiques.enfant', 'Votre enfant'), ELEVE, p => p.eleve],
   ];
   return (
-    <svg viewBox={`0 0 ${larg} ${H + haut + 26}`} width="100%" role="img" aria-label={t('graphiques.evolution', 'Évolution')} style={{ maxWidth: 460, display: 'block' }}>
+    <svg viewBox={`0 0 ${larg} ${H + haut + 26}`} width="100%" role="img" aria-label={t('graphiques.evolution', 'Évolution')} style={{ maxWidth: 460, display: 'block', direction: 'ltr' }}>
       {[0, 0.5, 1].map(k => (
         <g key={k}>
           <line x1={28} x2={larg - 8} y1={y(echelle * k)} y2={y(echelle * k)} stroke="var(--rule)" strokeWidth={1} />
