@@ -379,7 +379,7 @@ function MessagerieEquipe() {
               const isActive = selected?.id === conv.id;
               const otherParticipants = conv.participants.filter(p => p.id !== userId);
               const participantsLabel = otherParticipants.length > 0
-                ? otherParticipants.map(p => p.prenom_fr).join(', ')
+                ? otherParticipants.map(p => p.prenom_fr || p.nom_fr).join(', ')
                 : t('messagerie.vous');
               return (
                 <button key={conv.id} onClick={() => openConversation(conv)}

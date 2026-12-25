@@ -83,8 +83,11 @@ export async function getConversation(id: string, etablissement_id: string, util
   return {
     ...conversation,
     participants: conversation.participants.map(p => ({
-      ...p,
-      utilisateur: { ...p.utilisateur, role: p.utilisateur.role.libelle_fr },
+      // Même forme que dans la liste : c'est celle que lit la page.
+      id: p.utilisateur.id,
+      nom_fr: p.utilisateur.nom_fr,
+      prenom_fr: p.utilisateur.prenom_fr,
+      role: p.utilisateur.role.libelle_fr,
     })),
   };
 }
