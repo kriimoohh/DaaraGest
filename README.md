@@ -244,7 +244,7 @@ DaaraGest/
 Deux barrières indépendantes :
 
 1. **Filtres applicatifs** : chaque requête authentifiée extrait `etablissement_id` du JWT et les services filtrent par cet identifiant (`where: { id, etablissement_id }`). Les accès par identifiant à des ressources d'un autre établissement répondent « introuvable ».
-2. **Row-Level Security PostgreSQL** (défense en profondeur) : les 65 tables portant `etablissement_id`, plus `Etablissement`, ont une politique qui limite lectures **et** écritures aux lignes de l'établissement courant. Pour toute requête HTTP authentifiée, `src/config/database.ts` exécute chaque requête Prisma dans une transaction qui fixe l'établissement (`set_config('app.etab_id', …)`) et bascule sur le rôle `daaragest_app`, soumis à la RLS. Ainsi, sur ces 66 tables, une requête qui **oublierait** le filtre ne voit toujours que son école, et une écriture vers une autre école est refusée par la base. **26 tables n'ont pas de politique** : 23 tables « filles » sans `etablissement_id` (`Note`, `Bulletin`, `PaiementEleve`, `Parent`, `Personnel`, `Inscription`…) et 3 tables globales (`Role`, `MesureServeur`, `TailleBase`). Pour elles, seule la barrière 1 existe : une requête qui oublie le filtre **voit toutes les écoles** — voir [les limites](#4-isolation-des-établissements-rls-en-place--limites-connues). Hors requête authentifiée (connexion, portail parent, scan public, seed, scripts) et pour la page Plateforme du super-admin (`horsIsolation`), le comportement est inchangé. Interrupteur d'urgence : `RLS_ACTIF=false`. Un test vérifie que toute nouvelle table portant `etablissement_id` reçoit bien sa politique.
+2. **Row-Level Security PostgreSQL** (défense en profondeur) : les 65 tables portant `etablissement_id`, plus `Etablissement`, ont une politique qui limite lectures **et** écritures aux lignes de l'établissement courant. Pour toute requête HTTP authentifiée, `src/config/database.ts` exécute chaque requête Prisma dans une transaction qui fixe l'établissement (`set_config('app.etab_id', …)`) et bascule sur le rôle `daaragest_app`, soumis à la RLS. Huit tables sensibles sans `etablissement_id` (`Personnel`, `RefreshToken`, `PaiementPersonnel`, `Parent`, `PaiementEleve`, `Note`, `Bulletin`, `Inscription`) suivent la politique de leur parent (élève, utilisateur, personnel). Ainsi, sur ces 74 tables, une requête qui **oublierait** le filtre ne voit toujours que son école, et une écriture vers une autre école est refusée par la base. **18 tables n'ont pas de politique** : 15 tables « filles » sans `etablissement_id` (`ClasseMatiere`, `Pointage`, `NoteEvaluation`…) et 3 tables globales (`Role`, `MesureServeur`, `TailleBase`). Pour elles, seule la barrière 1 existe : une requête qui oublie le filtre **voit toutes les écoles** — voir [les limites](#4-isolation-des-établissements-rls-en-place--limites-connues). Hors requête authentifiée (connexion, portail parent, scan public, seed, scripts) et pour la page Plateforme du super-admin (`horsIsolation`), le comportement est inchangé. Interrupteur d'urgence : `RLS_ACTIF=false`. Un test vérifie que toute nouvelle table portant `etablissement_id` reçoit bien sa politique.
 
  Des tests d'intégration verrouillent les points sensibles : génération de documents (certificats, relevés, cartes, attestations de travail), saisie et lecture des notes, liste des scans du jour, connexion et suspension par établissement.
 
@@ -1099,7 +1099,7 @@ Le portail parent est accessible via un lien unique sans création de compte :
 | CORS | Origines configurables via `CORS_ORIGIN` (multi, séparées par virgules) |
 | Headers HTTP | `Content-Security-Policy` (report-only hors production), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `HSTS` (production) |
 | Logs | Redaction automatique des mots de passe, cookies et en-têtes `Authorization` |
-| Isolation établissements | Filtres `etablissement_id` tirés du JWT **et** Row-Level Security PostgreSQL (rôle `daaragest_app`, 66 tables) pour toute requête authentifiée ; accès hors établissement → « introuvable ». 26 tables sans politique (notes, bulletins, paiements, parents, personnel…) ne sont protégées que par le code ; verrouillé par `rbac/rls.itest.ts` et `rbac/tables-filles.itest.ts` |
+| Isolation établissements | Filtres `etablissement_id` tirés du JWT **et** Row-Level Security PostgreSQL (rôle `daaragest_app`, 74 tables) pour toute requête authentifiée ; accès hors établissement → « introuvable ». 18 tables sans politique ne sont protégées que par le code ; verrouillé par `rbac/rls.itest.ts`, `rbac/rls-tables-filles.itest.ts` et `rbac/tables-filles.itest.ts` |
 | Périmètre professeur | Un professeur ne voit et ne modifie que ses classes (`utils/portee.ts`), lectures **et** écritures — voir [Périmètre du professeur](#périmètre-du-professeur) |
 | Validation | Zod sur tous les body POST/PUT · `z.coerce.number()` pour les Decimal Prisma |
 | RBAC — routes | Groupes de rôles (`ROLE_GROUPS`) par route, y compris `FINANCES`/`FINANCES_GESTION` (le directeur et le conseiller pédagogique n'ont **aucun** accès finances, arbitrage établissement) — verrouillé par `rbac.test.ts` (dont la parité conseiller = directeur) |
@@ -1180,7 +1180,7 @@ Principaux domaines couverts : calculs de bulletins (moyennes pondérées, menti
 
 **Livré (octobre 2026)** :
 - identifiants uniques par école et **connexion par code école** (PR #177) ;
-- **isolation par la base** : RLS PostgreSQL sur les tables portant `etablissement_id` (33 à la livraison, 66 aujourd'hui), rôle `daaragest_app`, interrupteur `RLS_ACTIF` (PR #178) ; 26 tables sans politique, voir le [plan](docs/PLAN-RLS-TABLES-FILLES.md) ;
+- **isolation par la base** : RLS PostgreSQL sur les tables portant `etablissement_id` (33 à la livraison, 66 aujourd'hui) et sur 8 tables filles sensibles, rôle `daaragest_app`, interrupteur `RLS_ACTIF` (PR #178) ; 18 tables sans politique, voir le [plan](docs/PLAN-RLS-TABLES-FILLES.md) ;
 - **console de plateforme** séparée des écoles, avec compte dédié (`PLATEFORME`), menu propre, vue d'ensemble et écoles à surveiller, création / modification / suspension d'école, réinitialisation des admins, journal de la plateforme (PR #179, #180) ;
 - **suspension complète** d'une école : connexions, sessions, portail des parents et borne de pointage.
 
@@ -1230,14 +1230,14 @@ La grille officielle IEF est à colonnes fixes (LC FR / LC AR / Maths) — une m
 
 ### 4. Isolation des établissements *(RLS en place — limites connues)*
 
-La RLS couvre 66 tables : les 65 qui portent `etablissement_id`, et `Etablissement`. Ce qu'elle **ne** couvre **pas** :
+La RLS couvre 74 tables : les 65 qui portent `etablissement_id`, `Etablissement`, et 8 tables filles sensibles isolées par leur parent. Ce qu'elle **ne** couvre **pas** :
 
-- **26 tables sans politique.** 23 tables « filles » : `Bulletin`, `ClasseMatiere`, `ClasseMatierePeriode`, `ConversationParticipant`, `EvaluationActivite`, `HeureTravail`, `Inscription`, `InscriptionActivite`, `InscriptionClasse`, `MessageConversation`, `Note`, `NoteEvaluation`, `PaiementEleve`, `PaiementPersonnel`, `Parent`, `Personnel`, `PersonnelCarte`, `PersonnelMatiereClasse`, `Pointage`, `PresenceActivite`, `PresencePersonnel`, `RefreshToken`, `SeanceActivite`. Et 3 tables globales : `Role`, `MesureServeur`, `TailleBase`. Seuls les filtres du code les protègent.
+- **18 tables sans politique.** 15 tables « filles » : `ClasseMatiere`, `ClasseMatierePeriode`, `ConversationParticipant`, `EvaluationActivite`, `HeureTravail`, `InscriptionActivite`, `InscriptionClasse`, `MessageConversation`, `NoteEvaluation`, `PersonnelCarte`, `PersonnelMatiereClasse`, `Pointage`, `PresenceActivite`, `PresencePersonnel`, `SeanceActivite`. Et 3 tables globales : `Role`, `MesureServeur`, `TailleBase`. Seuls les filtres du code les protègent.
 - **Les clés étrangères.** PostgreSQL les vérifie sans appliquer la RLS : la base accepte une ligne qui pointe vers une autre école. Tout identifiant reçu du client doit être contrôlé par le service (`utils/appartenance.ts`).
 - **Les requêtes SQL brutes** (`$queryRaw`) : elles ne passent pas par le rôle isolé. Chacune doit filtrer elle-même.
 - **Les requêtes non authentifiées** : connexion, portail parent par lien, scan public, seed et scripts.
 
-Le plan pour donner une politique aux 23 tables filles est dans [`docs/PLAN-RLS-TABLES-FILLES.md`](docs/PLAN-RLS-TABLES-FILLES.md) (proposé, non appliqué).
+Le plan pour les 15 tables filles restantes (lot 2) est dans [`docs/PLAN-RLS-TABLES-FILLES.md`](docs/PLAN-RLS-TABLES-FILLES.md).
 
 ### 5. Limites d'architecture connues *(à traiter avec le passage SaaS)*
 

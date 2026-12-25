@@ -113,7 +113,7 @@ Pages du site sans session : `/`, `/guide`, `/login`, `/scanner`, `/portail/:tok
 
 ## Limites connues
 
-- **RLS incomplète** : 26 tables sans `etablissement_id` n'ont pas de politique, dont `Note`, `Bulletin`, `PaiementEleve`, `Parent` et `Personnel`. Seul le code les protège.
+- **RLS incomplète** : 18 tables sans `etablissement_id` n'ont pas de politique, dont `NoteEvaluation`, `Pointage`, `InscriptionClasse` et `MessageConversation`. Seul le code les protège.
 - **Hors RLS** : requêtes SQL brutes (`$queryRaw`), routes sans session et scripts.
 - **Jetons en clair dans la base** : jetons de renouvellement du personnel, liens portail et jetons de pointage. Ceux des familles et des élèves sont hachés. Une copie de la base se protège donc comme un secret. Les journaux du serveur aussi : ils contiennent l'adresse complète des liens portail ouverts.
 - **Limites de requêtes en mémoire** : elles repartent de zéro au redémarrage et ne sont pas partagées entre instances. La vraie protection des comptes est le verrouillage en base.
