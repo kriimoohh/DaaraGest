@@ -1,6 +1,6 @@
 # Plan : politiques RLS sur les tables sans `etablissement_id`
 
-> **Statut : option A2 retenue. Lot 1 écrit** (migration `20261225000000_rls_tables_filles_lot1`) : un merge sur `main` l'applique en production au démarrage de l'API. Lots suivants : en attente d'accord.
+> **Statut : option A2 retenue. Lot 1 en production** (25 décembre 2026). **Lot 2 et tables globales écrits** (migration `20261225100000_rls_tables_filles_lot2`) : un merge sur `main` l'applique en production au démarrage de l'API.
 
 ## 1. Situation (avant le lot 1)
 
@@ -70,5 +70,4 @@ Une PR par lot, avec une sauvegarde vérifiée avant chaque merge et une surveil
 
 ## 5. Décisions attendues
 
-- Créneau du merge du lot 1, qui applique la migration en production.
-- Accord sur le lot 2.
+- Créneau du merge du lot 2, qui applique la migration en production.
