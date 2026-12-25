@@ -658,6 +658,7 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .input, .select {
+  max-width: 100%;
   height: 40px;
   padding: 0 12px;
   border-radius: var(--r-md);
@@ -966,6 +967,13 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   .page-head { flex-wrap: wrap; }
 }
 
+/* Tablette et petit portable : la barre du haut garde ses commandes à l'écran.
+   Le titre de la page est juste dessous et l'avatar suffit à identifier le compte. */
+@media (max-width: 1100px) {
+  .topbar { padding-inline: 16px; }
+  .crumbs, .tb-user-name { display: none; }
+  .tb-search { width: 170px; min-width: 0; flex-shrink: 1; }
+}
 @media (max-width: 640px) {
   :root { --sidebar-w: 0px; --topbar-h: 52px; }
   .app { grid-template-columns: 1fr !important; }
@@ -1050,6 +1058,12 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .sb-backdrop { position: fixed; }
 
 .tb-burger { display: none; }
+/* Très petits téléphones (320 px). */
+@media (max-width: 360px) {
+  .topbar { padding-inline: 8px; gap: 5px; }
+  .tb-annee { width: 88px !important; }
+  .tb-lang { max-width: 78px; padding-inline: 6px 16px !important; }
+}
 @media (max-width: 640px) {
   .tb-burger {
     display: inline-flex; align-items: center; justify-content: center;
