@@ -1,8 +1,8 @@
 # Plan : politiques RLS sur les tables sans `etablissement_id`
 
-> **Statut : proposé, en attente d'accord.** Aucune migration n'est écrite dans `backend/prisma/migrations` : un merge sur `main` l'appliquerait en production au démarrage de l'API.
+> **Statut : option A2 retenue. Lot 1 écrit** (migration `20261225000000_rls_tables_filles_lot1`) : un merge sur `main` l'applique en production au démarrage de l'API. Lots suivants : en attente d'accord.
 
-## 1. Situation
+## 1. Situation (avant le lot 1)
 
 92 tables. 66 ont une politique `isolation_etablissement`. 26 n'en ont pas : le rôle `daaragest_app` les lit et les écrit toutes écoles confondues. Seuls les filtres du code les protègent.
 
@@ -70,5 +70,5 @@ Une PR par lot, avec une sauvegarde vérifiée avant chaque merge et une surveil
 
 ## 5. Décisions attendues
 
-- Accord sur l'option A2 et sur le lot 1.
-- Créneau du premier merge, qui applique la migration en production.
+- Créneau du merge du lot 1, qui applique la migration en production.
+- Accord sur le lot 2.

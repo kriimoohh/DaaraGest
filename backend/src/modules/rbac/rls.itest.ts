@@ -55,10 +55,10 @@ describe('RLS — requêtes isolées dans le contexte d\'un établissement', () 
   // Tables que SEUL le code protège (docs/PLAN-RLS-TABLES-FILLES.md). Une table ajoutée sans politique
   // fait échouer ce test : lui en donner une, ou l'inscrire ici en connaissance de cause.
   const SANS_POLITIQUE = [
-    'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode', 'ConversationParticipant', 'EvaluationActivite', 'HeureTravail',
-    'Inscription', 'InscriptionActivite', 'InscriptionClasse', 'MessageConversation', 'MesureServeur', 'Note', 'NoteEvaluation',
-    'PaiementEleve', 'PaiementPersonnel', 'Parent', 'Personnel', 'PersonnelCarte', 'PersonnelMatiereClasse', 'Pointage',
-    'PresenceActivite', 'PresencePersonnel', 'RefreshToken', 'Role', 'SeanceActivite', 'TailleBase',
+    'ClasseMatiere', 'ClasseMatierePeriode', 'ConversationParticipant', 'EvaluationActivite', 'HeureTravail',
+    'InscriptionActivite', 'InscriptionClasse', 'MessageConversation', 'MesureServeur', 'NoteEvaluation',
+    'PersonnelCarte', 'PersonnelMatiereClasse', 'Pointage', 'PresenceActivite', 'PresencePersonnel', 'Role',
+    'SeanceActivite', 'TailleBase',
   ];
   it('la liste des tables sans politique est connue', async () => {
     const lignes = await prisma.$queryRaw<{ t: string }[]>`
