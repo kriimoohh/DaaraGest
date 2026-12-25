@@ -48,9 +48,10 @@ html[dir="rtl"] .ld :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.35; }
 .ld-rang li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--terra); transform: translateY(-2px); }
 .ld-vue-tel { display: flex; justify-content: center; background: var(--paper-3); border-radius: var(--r-xl); padding-block-start: 36px; height: 420px; overflow: hidden; }
 .ld-vue-tel .ld-tel { width: 270px; align-self: flex-start; }
-.ld-aussi { margin-block-start: clamp(48px, 7vw, 80px); padding-block-start: 24px; border-block-start: 1px solid var(--rule); display: grid; grid-template-columns: minmax(160px, 1fr) 3fr; gap: 20px; }
-.ld-aussi ul { margin: 0; padding: 0; list-style: none; columns: 3 170px; font-size: 15px; line-height: 2; color: var(--ink-2); }
-.ld-aussi strong { font-size: 15px; }
+/* Une phrase en grand, pas une liste en colonnes : sous un filet, elle passait pour un pied de page. */
+.ld .ld-aussi { margin-block-start: clamp(56px, 8vw, 104px); max-width: 30em; font: 600 clamp(1.375rem, 3vw, 2.125rem)/1.4 var(--font-display); letter-spacing: -0.02em; color: var(--ink); text-wrap: pretty; }
+.ld-aussi span { color: var(--terra); }
+html[dir="rtl"] .ld .ld-aussi { letter-spacing: 0; line-height: 1.7; }
 
 .ld-etapes { background: var(--paper-2); border-block: 1px solid var(--rule); }
 .ld-etapes ol { list-style: none; counter-reset: e; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
@@ -78,7 +79,7 @@ html[dir="rtl"] .ld :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.35; }
 
 @media (max-width: 860px) {
   .ld-liens { display: none; }
-  .ld-hero .ld-in, .ld-rang, .ld-rang:nth-of-type(even), .ld-faq .ld-in, .ld-aussi { grid-template-columns: minmax(0, 1fr); }
+  .ld-hero .ld-in, .ld-rang, .ld-rang:nth-of-type(even), .ld-faq .ld-in { grid-template-columns: minmax(0, 1fr); }
   .ld-rang:nth-of-type(even) .ld-vue { order: 0; }
   .ld-etapes ol { grid-template-columns: 1fr; }
   .ld-registre li { grid-template-columns: 1fr; gap: 10px; }
