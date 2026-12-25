@@ -167,7 +167,7 @@ export function ClassesPage() {
   const [confirmDelete, setConfirmDelete] = useState<Classe | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [etablissementNom, setEtablissementNom] = useState('');
+  const etablissementNom = useAuthStore(s => s.user?.etablissement_nom ?? '');
 
   // Programme de matières par classe
   const [programmeModal, setProgrammeModal] = useState<Classe | null>(null);
@@ -219,15 +219,11 @@ export function ClassesPage() {
   // Suit l'année courante du header (défaut = année active).
   useEffect(() => { setAnneeFilter(anneeCouranteId); }, [anneeCouranteId]);
 
-  // Fetch annees scolaires + school name once
+  // Fetch annees scolaires once
   useEffect(() => {
     api
       .get<AnneeScolaire[]>('/api/v1/annees-scolaires')
       .then((res) => setAnnees(res))
-      .catch(() => {});
-    api
-      .get<{ nom_fr: string }>('/api/v1/parametres')
-      .then((res) => setEtablissementNom(res.nom_fr ?? ''))
       .catch(() => {});
     api
       .get<Niveau[]>('/api/v1/niveaux')

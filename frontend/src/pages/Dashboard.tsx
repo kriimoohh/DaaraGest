@@ -111,27 +111,23 @@ export function Dashboard() {
   const [stats, setStats]               = useState<Stats>({ nb_eleves: 0, nb_personnel: 0, nb_classes: 0 });
   const [statsMois, setStatsMois]       = useState<StatsMois | null>(null);
   const [statsMensuels, setStatsMensuels] = useState<MoisStat[]>([]);
-  const [etablissement, setEtablissement] = useState<{ nom_fr: string } | null>(null);
   const [tdb, setTdb]                   = useState<TableauDeBord | null>(null);
   const [tdbLoading, setTdbLoading]     = useState(false);
 
   useEffect(() => {
-    // Compteurs + établissement (universels). /parametres reste admin-only → un 403
-    // toléré pour les autres rôles (le nom d'établissement ne s'affiche alors pas).
+    // Compteurs, pour tous les rôles.
     Promise.allSettled([
       api.get<{ total: number }>('/api/v1/eleves?limit=1'),
       api.get<{ total: number }>('/api/v1/personnel?limit=1'),
       // Scopé à l'année courante : « CE1 A » existe chaque année, sans scope le
       // compteur de classes additionnerait toutes les années.
       api.get<unknown[]>(`/api/v1/classes${anneeCouranteId ? `?annee_scolaire_id=${anneeCouranteId}` : ''}`),
-      api.get<{ nom_fr: string }>('/api/v1/parametres'),
-    ]).then(([eleves, profs, classes, etab]) => {
+    ]).then(([eleves, profs, classes]) => {
       setStats({
         nb_eleves:    eleves.status  === 'fulfilled' ? (eleves.value as { total: number }).total : 0,
         nb_personnel: profs.status   === 'fulfilled' ? (profs.value as { total: number }).total : 0,
         nb_classes:   classes.status === 'fulfilled' ? (classes.value as unknown[]).length : 0,
       });
-      if (etab.status === 'fulfilled') setEtablissement(etab.value as { nom_fr: string });
     });
 
     // Finances : uniquement les rôles autorisés (sinon 403 inutile pour prof/pointeur).
@@ -165,7 +161,7 @@ export function Dashboard() {
 
   const displayName = (user?.nom_fr ?? '').split(' ')[0];
   const maxMensuel  = statsMensuels.length > 0 ? Math.max(...statsMensuels.map(m => m.total)) : 1;
-  const etabName = etablissement?.nom_fr;
+  const etabName = user?.etablissement_nom;
 
   return (
     <>

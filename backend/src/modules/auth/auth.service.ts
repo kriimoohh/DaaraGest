@@ -243,6 +243,9 @@ export async function getMe(id: string) {
     theme: utilisateur.theme,
     role: utilisateur.role.libelle_fr,
     etablissement_id: utilisateur.etablissement_id,
+    // Affiché à tous les rôles : /parametres est réservé à l'admin.
+    etablissement_code: utilisateur.etablissement.code,
+    etablissement_nom: utilisateur.etablissement.nom_fr,
     doit_changer_mdp: utilisateur.must_change_password,
     // Même valeur sous le nom utilisé par le store du front (le modal « changement obligatoire »
     // en dépend : sans ce champ, le /auth/me qui suit la connexion l'effaçait).
