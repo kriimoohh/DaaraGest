@@ -646,7 +646,7 @@ La colonne **Accès** reprend les groupes de `backend/src/config/roles.ts` (sour
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| `GET` | `/classes?annee_scolaire_id=` | Pédagogie | Liste (un professeur ne voit que ses classes) |
+| `GET` | `/classes?annee_scolaire_id=` | Tous | Liste (un professeur ne voit que ses classes) |
 | `POST` | `/classes` | Gestion | Créer |
 | `POST` | `/classes/reconduire` | Gestion | **Reconduction** des classes d'une année vers une autre (toutes ou une sélection ; avec ou sans le programme de matières ; `apercu: true` = simulation) — jamais d'affectations, élèves ni emploi du temps |
 | `GET` | `/classes/pdf-toutes-classes` | Pédagogie | Listes de toutes les classes en PDF |

@@ -51,7 +51,7 @@ const ENDPOINTS: Array<{
   { methode: 'DELETE', path: '/personnel/:id',         groupe: ROLE_GROUPS.ADMIN_ONLY, description: 'Supprimer personnel' },
 
   // CLASSES
-  { methode: 'GET',    path: '/classes',               groupe: ROLE_GROUPS.ACADEMIQUE, description: 'Lister classes' },
+  { methode: 'GET',    path: '/classes',               groupe: ROLE_GROUPS.TOUS,       description: 'Lister classes' },
   { methode: 'POST',   path: '/classes',               groupe: ROLE_GROUPS.GESTION,    description: 'Créer classe' },
   { methode: 'PUT',    path: '/classes/:id',           groupe: ROLE_GROUPS.GESTION,    description: 'Modifier classe' },
   { methode: 'DELETE', path: '/classes/:id',           groupe: ROLE_GROUPS.ADMIN_ONLY, description: 'Supprimer classe' },
