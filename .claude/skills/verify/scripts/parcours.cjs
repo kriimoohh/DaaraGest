@@ -19,7 +19,6 @@ const VARIANTES = [
 // Défauts déjà connus : affichés en fin de parcours, sans le faire échouer. Retirer la ligne quand c'est corrigé ;
 // n'en ajouter une qu'après avoir compris la cause.
 const CONNUS = [
-  [/HTTP 403 GET \/api\/v1\/parametres$/, "le tableau de bord et les classes demandent le nom de l'école par une route réservée à l'admin : il manque aux autres rôles"],
   [/\/scanner : HTTP 401 GET \/api\/v1\/pointage\/scans-jour$/, 'la borne sans session demande la liste des scans, réservée aux comptes connectés'],
 ];
 const problemes = [], connus = new Map(); let pages = 0;

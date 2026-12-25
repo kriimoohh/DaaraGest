@@ -42,6 +42,7 @@ describe('Changement de mot de passe obligatoire', () => {
     const me = await getMe(userId);
     expect(me.must_change_password).toBe(true);
     expect(me.doit_changer_mdp).toBe(true);
+    expect(me.etablissement_nom).toBe('Auth Test'); // affiché à tous les rôles
   });
 
   it('refuse un nouveau mot de passe identique à l\'actuel', async () => {
