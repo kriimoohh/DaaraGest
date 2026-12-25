@@ -208,7 +208,7 @@ export function MatieresPage() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, maxWidth: 320 }}>
+      <div style={{ maxWidth: 320 }}>
         <Select
           label={t('matiere.filtre_domaine')}
           value={filtreDomaine}

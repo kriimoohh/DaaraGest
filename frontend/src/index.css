@@ -973,6 +973,8 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   .topbar { padding-inline: 16px; }
   .crumbs, .tb-user-name { display: none; }
   .tb-search { width: 170px; min-width: 0; flex-shrink: 1; }
+  /* Paramètres : logo au-dessus du formulaire, à côté du menu des rubriques. */
+  .params-page .params-page { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (max-width: 640px) {
   :root { --sidebar-w: 0px; --topbar-h: 52px; }
@@ -1031,7 +1033,7 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
   /* Grilles à 2 colonnes (ou plus) codées en style inline avec un ratio propre
      à l'écran (ex. 220px 1fr, 1.2fr 1fr) : on préserve ce ratio jusqu'à 640px,
      puis on empile en 1 colonne plutôt que de laisser les colonnes s'écraser. */
-  .grid-stack { grid-template-columns: 1fr !important; }
+  .grid-stack { grid-template-columns: minmax(0, 1fr) !important; }
 
   /* Calendrier : grille à 7 colonnes fixes (dim.-sam.) — on ne l'effondre pas
      (elle perdrait son sens), on la fait défiler horizontalement à largeur
