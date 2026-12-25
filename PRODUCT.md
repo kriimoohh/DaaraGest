@@ -16,7 +16,7 @@ Depuis octobre 2026, plusieurs écoles peuvent partager **un même déploiement*
 
 ## Brand Personality
 
-Sérieux, chaleureux, artisanal. L'identité « papier chaud + terracotta » évoque le registre scolaire tenu avec soin — ni SaaS froid, ni gadget. Fraunces (display) pour les titres et chiffres-clés, Instrument Sans pour l'UI, Noto Naskh Arabic pour l'arabe.
+Sérieux, chaleureux, artisanal. L'identité « papier chaud + terracotta » évoque le registre scolaire tenu avec soin — ni SaaS froid, ni gadget. Bricolage Grotesque (display) pour les titres et chiffres-clés, Instrument Sans pour l'UI, Noto Naskh Arabic pour l'arabe.
 
 ## Anti-references
 

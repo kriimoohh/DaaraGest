@@ -19,7 +19,7 @@ Règle : **aucun hex en dur dans les pages** (exception : templates d'impression
 
 ## Typographie
 
-- Display : **Fraunces** (titres de page, valeurs de stats, en-têtes de modales) — `.font-display`.
+- Display : **Bricolage Grotesque** (titres de page, valeurs de stats, en-têtes de modales) — `.font-display`.
 - UI : **Instrument Sans** (tout le reste).
 - Mono : **JetBrains Mono** (matricules, montants, labels uppercase, kbd).
 - Arabe : **Noto Naskh Arabic** (auto via `html[dir="rtl"]`).

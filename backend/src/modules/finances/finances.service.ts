@@ -176,10 +176,10 @@ export async function genererPdfRecu(id: string, etablissement_id: string): Prom
   const date = new Date(p.created_at).toLocaleDateString('fr-FR');
   const ligne = (k: string, v: string | null | undefined) => (v ? `<tr><th>${k}</th><td>${esc(v)}</td></tr>` : '');
   const { logoMarkSvg } = await import('../bulletins/bulletin.template');
-  // Identité visuelle du site (cf. DESIGN.md : tokens clairs, Fraunces / Instrument Sans /
+  // Identité visuelle du site (cf. DESIGN.md : tokens clairs, Bricolage Grotesque / Instrument Sans /
   // JetBrains Mono). Hex en dur assumés : template d'impression ouvert hors app.
   const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><style>
-    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
     @page{size:A5;margin:0}
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{width:148mm;height:210mm;overflow:hidden}
@@ -189,10 +189,10 @@ export async function genererPdfRecu(id: string, etablissement_id: string): Prom
     .wrap{padding:9mm 12mm 0}
     .head{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #C9BB9D}
     .head img{width:56px;height:56px;object-fit:contain}
-    .head .nom{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:700;line-height:1.15}
+    .head .nom{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:17px;font-weight:700;line-height:1.15}
     .head .sub{font-size:10px;color:#6A604F;margin-top:3px}
     .titre{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0 10px}
-    h1{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:600;letter-spacing:.2px}
+    h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:24px;font-weight:600;letter-spacing:.2px}
     .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8C3E25;background:#F4DACD;border-radius:6px;padding:4px 8px}
     table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E0D5BD;border-radius:8px}
     th,td{padding:7px 10px;border-bottom:1px solid #E0D5BD;text-align:left;vertical-align:top}
@@ -201,7 +201,7 @@ export async function genererPdfRecu(id: string, etablissement_id: string): Prom
     td{font-weight:500}
     .montant{margin:14px 0 6px;padding:12px;background:#F4DACD;border:1px solid #B85433;border-radius:12px;text-align:center}
     .montant .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#6B2E1B}
-    .montant .val{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:700;color:#6B2E1B;margin-top:2px}
+    .montant .val{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:700;color:#6B2E1B;margin-top:2px}
     .statut{text-align:center;font-size:10.5px;color:#8A5A12;margin-top:4px}
     .sign{display:flex;justify-content:space-between;gap:14mm;margin-top:10px}
     .sign div{flex:1;text-align:center;font-size:10px;color:#6A604F}

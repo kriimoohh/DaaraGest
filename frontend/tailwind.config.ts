@@ -28,7 +28,7 @@ const config: Config = {
         'indigo-ink':  'var(--indigo-ink)',
       },
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
+        display: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
         sans:    ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         arabic:  ['"Noto Naskh Arabic"', 'serif'],

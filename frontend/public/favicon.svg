@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <circle cx="50" cy="50" r="50" fill="#B85433"/>
   <text x="50" y="67" text-anchor="middle"
-        font-family="Georgia, serif" font-weight="700" font-size="42"
+        font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="42"
         fill="#FAF6EE" letter-spacing="-1">Dg</text>
 </svg>
