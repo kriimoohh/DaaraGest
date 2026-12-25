@@ -119,7 +119,9 @@ async function main() {
     { id: ID.roles.conseiller,   libelle_fr: 'conseiller pédagogique' },
   ];
   for (const r of roles) {
-    await prisma.role.upsert({ where: { id: r.id }, update: { libelle_fr: r.libelle_fr }, create: r });
+    // Clé métier (libelle_fr), pas l'ID : « conseiller pédagogique » est déjà créé par la migration
+    // 20261010000000 avec son propre ID.
+    await prisma.role.upsert({ where: { libelle_fr: r.libelle_fr }, update: {}, create: r });
   }
   console.log('✅ Rôles :', roles.map(r => r.libelle_fr).join(', '));
 
@@ -133,7 +135,7 @@ async function main() {
 
   // ── 4. Compte admin (toujours créé) ─────────────────────────────────────────
   await prisma.utilisateur.upsert({
-    where: { identifiant: 'admin' },
+    where: { etablissement_id_identifiant: { etablissement_id: ID.etab, identifiant: 'admin' } },
     update: {},
     create: {
       id: ID.users.admin,
@@ -241,7 +243,7 @@ async function main() {
   ];
   for (const u of testUsers) {
     await prisma.utilisateur.upsert({
-      where: { identifiant: u.identifiant },
+      where: { etablissement_id_identifiant: { etablissement_id: ID.etab, identifiant: u.identifiant } },
       update: {},
       create: { ...u, etablissement_id: ID.etab, langue: 'fr', theme: 'light' },
     });
