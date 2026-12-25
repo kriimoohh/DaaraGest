@@ -68,7 +68,7 @@ Uniquement des `GET` avec `curl` : `/health`, pages publiques, en-têtes, et adr
 - Coolify ne contient qu'un environnement, `production`, avec une seule API et une seule base ;
 - `CORS_ORIGIN` de cette API accepte `test-dg.sakai.sn` (`docs/EXPLOITATION.md`).
 
-`production.sh` relit l'adresse à chaque passage. Dans le doute, la règle ne change pas.
+Le 25/12/2026, `test-dg.sakai.sn` ne répondait pas : l'adresse de son API n'a pas pu être lue directement. `production.sh` relit l'adresse à chaque passage. Dans le doute, la règle ne change pas.
 
 ## Rendre compte
 

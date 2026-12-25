@@ -11,8 +11,13 @@ echo "Santé"; s=$(lire "$API/health" 2>&1); [[ $s == *'"status":"ok"'* ]]; dire
 
 for h in "$SITE" "$TEST"; do
   echo "$h"
-  entetes=$(lire -D - -o /dev/null "$h/" 2>&1 | tr -d '\r')
-  if ! grep -q '^HTTP/' <<<"$entetes" || grep -q '^HTTP/[0-9.]* 403 ' <<<"$entetes"; then echo "  INCONNU  injoignable d'ici : ${entetes:0:160}"; E=1; continue; fi
+  # Le code de sortie de curl fait foi : un proxy peut répondre 403 ou 502 à la place du site.
+  if ! erreur=$(lire -o /dev/null "$h/" 2>&1); then
+    echo "  INCONNU  injoignable d'ici : $erreur"; E=1
+    [ "$h" = "$TEST" ] && echo "  → API non vérifiable : À TRAITER COMME LA PRODUCTION"
+    continue
+  fi
+  entetes=$(lire -D - -o /dev/null "$h/" 2>/dev/null | tr -d '\r')
   for p in / /guide /login /scanner /famille/connexion /eleve/connexion; do
     c=$(lire -o /dev/null -w '%{http_code}' "$h$p" 2>/dev/null); [ "$c" = 200 ]; dire $? "$p → $c"; done
   for n in content-security-policy strict-transport-security x-frame-options x-content-type-options; do grep -qi "^$n:" <<<"$entetes"; dire $? "en-tête $n"; done
