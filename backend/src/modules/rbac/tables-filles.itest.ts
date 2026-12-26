@@ -103,7 +103,7 @@ describe('Tables filles — l\'usage normal reste permis', () => {
       await inscrireActivite(A.activite, A.etab, { eleve_id: A.eleve, annee_scolaire_id: A.annee });
       await bulkUpsertPresences(A.seance, A.activite, A.etab, [{ eleve_id: A.eleve, statut: 'present' }]);
       expect(await listerPresences(A.seance, A.activite, A.etab)).toHaveLength(1);
-      expect(await bulkUpsertNotesEvaluation(A.eval, A.etab, [{ eleve_id: A.eleve, valeur: 8, absent: false }])).toHaveLength(1);
+      expect((await bulkUpsertNotesEvaluation(A.eval, A.etab, [{ eleve_id: A.eleve, valeur: 8, absent: false }])).enregistrees).toHaveLength(1);
       const paiement = await creerPaiementEleve(A.etab, { eleve_id: A.eleve, inscription_id: insc.id, type: 'mensualite', montant: 1000, mois: 11, annee: 2026 }, 'x');
       expect(paiement.inscription_id).toBe(insc.id);
     });
