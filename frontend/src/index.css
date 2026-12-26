@@ -846,6 +846,16 @@ html[dir="rtl"] .sb-section.collapsed .sb-chevron { transform: rotate(90deg); }
 .status-pick button.on.tone-warning { background: var(--warning); }
 .status-pick button.on.tone-danger  { background: var(--danger); }
 .status-pick button.on.tone-info    { background: var(--info); }
+/* Appel des élèves : statuts sur une ligne, ou deux par deux sur petit écran, sans toucher les bords de la ligne. */
+.tbl-appel .status-pick { flex-wrap: nowrap; }
+.tbl-appel td { padding-inline: 10px; }
+@media (max-width: 1100px) {
+  .tbl-appel .status-pick { display: inline-grid; grid-template-columns: auto auto; padding-block: 8px; }
+}
+/* Téléphone : sans le matricule, le nom et les quatre statuts tiennent dans l'écran. */
+@media (max-width: 640px) {
+  .tbl-appel :is(th, td):nth-child(2) { display: none; }
+}
 
 /* ─── Misc ─── */
 .divider { height: 1px; background: var(--rule); margin: 16px 0; }

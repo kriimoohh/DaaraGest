@@ -168,8 +168,8 @@ function SaisieJour({ api }: { api: ReturnType<typeof useApi> }) {
           <Input type="date" value={date} onChange={e => setDate(e.target.value)} />
         </div>
         <Button variant="secondary" onClick={charger} loading={loading}>{t('absences.charger')}</Button>
-        <Button onClick={handleSave} loading={saving} disabled={nbSaisis === 0}>
-          Enregistrer ({nbSaisis})
+        <Button onClick={handleSave} loading={saving} disabled={nbSaisis === 0} style={{ minWidth: 150, fontVariantNumeric: 'tabular-nums' }}>
+          {t('actions.enregistrer')} ({nbSaisis})
         </Button>
         {eleves.length > 0 && (
           <Button variant="secondary" onClick={markAllPresent}>{t('absences.tout_present')}</Button>
@@ -204,7 +204,7 @@ function SaisieJour({ api }: { api: ReturnType<typeof useApi> }) {
       ) : (
         <div className="card">
           <div className="tbl-wrap">
-            <table className="tbl">
+            <table className="tbl tbl-appel">
               <thead>
                 <tr>
                   {[t('absences.col_eleve'), t('absences.col_matricule'), t('absences.col_statut'), t('absences.col_justifiee'), t('absences.col_h_arrivee'), t('absences.col_motif')].map(h => (
@@ -233,28 +233,26 @@ function SaisieJour({ api }: { api: ReturnType<typeof useApi> }) {
                           options={STATUTS.map(st => ({ value: st.value, label: t(st.label), tone: st.badge === 'error' ? 'danger' : st.badge }))}
                         />
                       </td>
+                      {/* Toujours rendus, masqués quand ils ne servent pas : leur place est réservée, donc
+                          les boutons de statut ne bougent pas pendant la saisie. */}
                       <td>
-                        {needMotif && (
+                        <div style={{ visibility: needMotif ? 'visible' : 'hidden', minWidth: 104 }}>
                           <Badge
                             label={s.justifiee ? t('absences.justifiee') : t('absences.non_justifiee')}
                             variant={s.justifiee ? 'success' : 'error'}
                             onClick={() => setSaisie(prev => ({ ...prev, [e.eleve_id]: { ...prev[e.eleve_id], justifiee: !prev[e.eleve_id]?.justifiee } }))}
                           />
-                        )}
+                        </div>
                       </td>
                       <td style={{ width: 112 }}>
-                        {s.statut === 'retard' && (
-                          <input type="time" value={s.heure_arrivee}
+                        <input type="time" value={s.heure_arrivee} aria-label={t('absences.col_h_arrivee')}
                             onChange={ev => setSaisie(prev => ({ ...prev, [e.eleve_id]: { ...prev[e.eleve_id], heure_arrivee: ev.target.value } }))}
-                            className="input" style={{ width: 96, padding: '4px 8px' }} />
-                        )}
+                            className="input" style={{ width: 96, padding: '4px 8px', visibility: s.statut === 'retard' ? 'visible' : 'hidden' }} />
                       </td>
                       <td>
-                        {needMotif && (
-                          <input type="text" value={s.motif} placeholder={t('absences.motif_placeholder')}
+                        <input type="text" value={s.motif} aria-label={t('absences.col_motif')} placeholder={t('absences.motif_placeholder')}
                             onChange={ev => setSaisie(prev => ({ ...prev, [e.eleve_id]: { ...prev[e.eleve_id], motif: ev.target.value } }))}
-                            className="input" style={{ width: '100%', padding: '4px 8px' }} />
-                        )}
+                            className="input" style={{ width: '100%', minWidth: 120, padding: '4px 8px', visibility: needMotif ? 'visible' : 'hidden' }} />
                       </td>
                     </tr>
                   );
