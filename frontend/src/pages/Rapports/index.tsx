@@ -262,7 +262,7 @@ export function RapportsPage() {
             return (
               <div key={groupe}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 6 }}>
-                  {groupe}
+                  {t(`rapport.groupe_${groupe}`)}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {groupeRapports.map(r => (
@@ -413,7 +413,7 @@ export function RapportsPage() {
                 <svg width={14} height={14} viewBox="0 0 24 24" fill="currentColor" style={{ marginInlineEnd: 6 }}>
                   <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
                 </svg>
-                Télécharger
+                {t('actions.telecharger')}
               </Button>
             </div>
           </div>
@@ -443,7 +443,7 @@ export function RapportsPage() {
                   onClick={() => { setPreviewHtml(null); telecharger(); }}
                   style={{ background: 'var(--terra)', border: 'none', borderRadius: 6, color: '#fff', cursor: 'pointer', padding: '6px 14px', fontSize: 13, fontWeight: 600 }}
                 >
-                  Télécharger ({(info.pdfOnly ? 'pdf' : format).toUpperCase()})
+                  {t('rapport.telecharger_format', { format: (info.pdfOnly ? 'pdf' : format).toUpperCase() })}
                 </button>
                 <button
                   onClick={() => setPreviewHtml(null)}

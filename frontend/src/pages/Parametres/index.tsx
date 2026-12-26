@@ -38,6 +38,7 @@ interface Filiere {
   actif: boolean;
   nb_classes: number;
   nb_matieres: number;
+  nb_archives: number;
 }
 
 interface Fonction {
@@ -572,7 +573,7 @@ function ImageFieldUploader({ label, value, onChange }: { label: string; value: 
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button className="btn btn-secondary btn-sm" type="button" onClick={() => inputRef.current?.click()}>{t('actions.changer')}</button>
-            <button className="btn btn-ghost btn-sm" type="button" onClick={() => onChange(undefined)}>Supprimer</button>
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => onChange(undefined)}>{t('actions.supprimer')}</button>
           </div>
         </div>
       ) : (
@@ -1631,7 +1632,7 @@ export function ParametresPage() {
             </thead>
             <tbody>
               {filieres.map(fi => {
-                const usages = fi.nb_classes + fi.nb_matieres;
+                const usages = fi.nb_classes + fi.nb_matieres + fi.nb_archives;
                 return (
                   <tr key={fi.id} style={{ opacity: fi.actif ? 1 : 0.55 }}>
                     <td>
@@ -1660,9 +1661,9 @@ export function ParametresPage() {
                         <span style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
                           <Button size="sm" variant="ghost" onClick={() => openEditFiliere(fi)}>Modifier</Button>
                           {usages > 0 ? (
-                            <span title={t('parametre.filiere_utilisee')} style={{ fontSize: 12, color: 'var(--ink-3)', fontStyle: 'italic', padding: '4px 8px', cursor: 'help' }}>utilisée</span>
+                            <span title={t('parametre.filiere_utilisee') + (fi.nb_archives ? ` (${t('parametre.filiere_archives', { count: fi.nb_archives })})` : '')} style={{ fontSize: 12, color: 'var(--ink-3)', fontStyle: 'italic', padding: '4px 8px', cursor: 'help' }}>utilisée</span>
                           ) : (
-                            <Button size="sm" variant="danger" onClick={() => setConfirmDeleteFiliere(fi)}>Supprimer</Button>
+                            <Button size="sm" variant="danger" onClick={() => setConfirmDeleteFiliere(fi)}>{t('actions.supprimer')}</Button>
                           )}
                         </span>
                       </td>
