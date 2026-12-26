@@ -517,62 +517,64 @@ export async function getStatsFinances(etablissement_id: string) {
   };
 }
 
+// Mois d'une année scolaire déjà commencés, du premier au dernier (bornes comprises).
+// Dates en UTC : date_debut et date_fin sont des dates sans heure.
+export function moisEcoules(debut: Date, fin: Date, maintenant: Date): { mois: number; annee: number }[] {
+  const rang = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+  const dernier = Math.min(rang(fin), rang(maintenant));
+  const mois: { mois: number; annee: number }[] = [];
+  for (let r = rang(debut); r <= dernier; r++) mois.push({ mois: (r % 12) + 1, annee: Math.floor(r / 12) });
+  return mois;
+}
+
+// Mensualités dues, une ligne par élève, pour UNE année scolaire : celle demandée, sinon celle qui
+// contient le mois filtré, sinon l'année active.
 export async function getReliquats(
   etablissement_id: string,
   annee_scolaire_id?: string,
   filtreMois?: number,
   filtreAnnee?: number,
+  maintenant = new Date(),
 ) {
-  const now = new Date();
-  const anneeActuelle = now.getFullYear();
-  const moisActuel = now.getMonth() + 1;
+  const unMois = filtreMois && filtreAnnee ? { mois: filtreMois, annee: filtreAnnee } : null;
+  const anneeScolaire = await prisma.anneeScolaire.findFirst({
+    where: {
+      etablissement_id,
+      ...(annee_scolaire_id ? { id: annee_scolaire_id }
+        : unMois ? {
+          date_debut: { lt: new Date(Date.UTC(unMois.annee, unMois.mois, 1)) },
+          date_fin: { gte: new Date(Date.UTC(unMois.annee, unMois.mois - 1, 1)) },
+        } : { active: true }),
+    },
+    orderBy: [{ active: 'desc' }, { date_debut: 'desc' }],
+  });
+  if (!anneeScolaire) return [];
 
-  let moisScolaireAnnee: { mois: number; annee: number }[];
-
-  if (filtreMois && filtreAnnee) {
-    // Vue d'un seul mois précis
-    moisScolaireAnnee = [{ mois: filtreMois, annee: filtreAnnee }];
-  } else {
-    // Tous les mois scolaires de septembre à aujourd'hui
-    const moisScolaires: number[] = [];
-    for (let m = 9; m <= 12; m++) moisScolaires.push(m);
-    for (let m = 1; m <= moisActuel; m++) moisScolaires.push(m);
-    moisScolaireAnnee = moisScolaires.map(m => ({ mois: m, annee: m >= 9 ? anneeActuelle - 1 : anneeActuelle }));
-  }
-
-  const anneesUtilisees = [...new Set(moisScolaireAnnee.map(m => m.annee))];
-
+  const moisDus = unMois ? [unMois] : moisEcoules(anneeScolaire.date_debut, anneeScolaire.date_fin, maintenant);
   const config = await prisma.configNotes.findUnique({ where: { etablissement_id } });
   const montantMensualite = Number(config?.montant_mensualite ?? 7500);
 
-  const inscriptions = await prisma.inscription.findMany({
-    where: {
-      statut: 'actif',
-      ...(annee_scolaire_id ? { annee_scolaire_id } : {}),
-      eleve: { etablissement_id },
+  const eleves = await prisma.eleve.findMany({
+    where: { etablissement_id, inscriptions: { some: { annee_scolaire_id: anneeScolaire.id, statut: 'actif' } } },
+    select: {
+      id: true, nom_fr: true, prenom_fr: true, matricule: true,
+      parents: { where: { telephone: { not: '' } }, select: { telephone: true }, take: 1 },
+      // Un paiement marqué « non payé » ne solde pas le mois.
+      paiements: { where: { type: 'mensualite', statut: 'paye', annee: { in: [...new Set(moisDus.map(m => m.annee))] } }, select: { mois: true, annee: true } },
     },
-    include: {
-      eleve: {
-        select: {
-          id: true,
-          nom_fr: true,
-          prenom_fr: true,
-          matricule: true,
-          paiements: { where: { type: 'mensualite', annee: { in: anneesUtilisees } } },
-        },
-      },
-    },
+    orderBy: [{ nom_fr: 'asc' }, { prenom_fr: 'asc' }, { id: 'asc' }],
   });
 
-  return inscriptions
-    .map(insc => {
-      const payes = insc.eleve.paiements.map(p => `${p.mois}-${p.annee}`);
-      const manquants = moisScolaireAnnee.filter(({ mois, annee }) => !payes.includes(`${mois}-${annee}`));
+  return eleves
+    .map(({ paiements, parents, ...eleve }) => {
+      const payes = new Set(paiements.map(p => `${p.mois}-${p.annee}`));
+      const manquants = moisDus.filter(({ mois, annee }) => !payes.has(`${mois}-${annee}`));
       return {
-        eleve: { id: insc.eleve.id, nom_fr: insc.eleve.nom_fr, prenom_fr: insc.eleve.prenom_fr, matricule: insc.eleve.matricule },
+        eleve,
         nb_mois_dus: manquants.length,
         mois_manquants: manquants,
         montant_du: manquants.length * montantMensualite,
+        parent_telephone: parents[0]?.telephone,
       };
     })
     .filter(r => r.nb_mois_dus > 0)

@@ -637,7 +637,8 @@ export function FinancesPage() {
           <div className="filter-row" style={{ flexWrap: 'wrap' }}>
             <Select value={mois} onChange={e => setMois(e.target.value)}
               options={[{ value: '', label: t('finance.toute_annee') }, ...MOIS.map((m, i) => ({ value: String(i+1), label: m }))]} />
-            <Input label="" type="number" value={annee} onChange={e => setAnnee(e.target.value)} />
+            {/* Sans mois choisi, la liste couvre toute l'année scolaire active : l'année civile n'a pas de sens. */}
+            {mois && <Input label="" type="number" value={annee} onChange={e => setAnnee(e.target.value)} />}
             <Button variant="secondary" onClick={charger} loading={loading}>{t('finance.actualiser')}</Button>
             <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
               <Button variant="secondary" onClick={() => exportReliquats('excel')} loading={exporting === 'excel'} disabled={reliquats.length === 0}>⬇ Excel</Button>
@@ -685,7 +686,7 @@ export function FinancesPage() {
                         <td>
                           <div className="row gap-2">
                             <Button size="sm" variant="secondary" onClick={() => {
-                              const tel = (r as Reliquat & { parent_telephone?: string }).parent_telephone;
+                              const tel = r.parent_telephone;
                               if (tel) { window.open('tel:' + tel); }
                               else { toast.info(t('finance.aucun_tel_parent')); }
                             }}>
