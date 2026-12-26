@@ -65,4 +65,10 @@ describe('eleveSchema — date de naissance', () => {
   it('valide → acceptée', () => {
     expect(erreur({ ...sansDate, date_naissance: '2016-03-15' })).toBeNull();
   });
+
+  it('date de naissance : jour réel et passé', () => {
+    const avec = (date_naissance: string) => eleveSchema.safeParse({ ...base, date_naissance }).success;
+    expect(avec('2016-02-29')).toBe(true);
+    for (const d of ['2015-02-29', '2999-01-01', '0216-01-01']) expect(avec(d), d).toBe(false);
+  });
 });

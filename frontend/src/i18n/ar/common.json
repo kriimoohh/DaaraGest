@@ -163,6 +163,8 @@
     "retour": "رجوع"
   },
   "eleve": {
+    "err_parent_tel_invalide": "رقم غير صحيح: 9 أرقام، مثل 77 123 45 67",
+    "err_date_naissance_invalide": "تاريخ الميلاد غير صحيح أو في المستقبل",
     "titre": "التلاميذ",
     "matricule": "رقم التسجيل",
     "nom": "الاسم",
@@ -1450,6 +1452,7 @@
     "jour_samedi": "السبت"
   },
   "calendrier": {
+    "fin_avant_debut": "تاريخ النهاية قبل تاريخ البداية.",
     "titre": "التقويم الدراسي",
     "ajouter": "إضافة حدث",
     "modifier": "تعديل الحدث",

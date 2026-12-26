@@ -28,12 +28,13 @@ interface Evenement {
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
+// Enregistrées avec l'événement, donc en hexadécimal : l'API et le sélecteur refusent les var(--…).
 const TYPE_COLORS: Record<string, string> = {
-  vacances:  'var(--success)',
-  examen:    'var(--warning)',
-  evenement: 'var(--info)',
-  fermeture: 'var(--danger)',
-  reunion:   'var(--terra)',
+  vacances:  '#3F7A4D',
+  examen:    '#B8821C',
+  evenement: '#2D3A6E',
+  fermeture: '#A8331F',
+  reunion:   '#B85433',
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -267,6 +268,7 @@ export function CalendrierPage() {
       toast.error(t('calendrier.champs_obligatoires'));
       return;
     }
+    if (addForm.date_fin < addForm.date_debut) { toast.error(t('calendrier.fin_avant_debut')); return; }
     setSaving(true);
     try {
       await api.post('/api/v1/calendrier', {
@@ -293,6 +295,7 @@ export function CalendrierPage() {
       toast.error(t('calendrier.champs_obligatoires'));
       return;
     }
+    if (editForm.date_fin < editForm.date_debut) { toast.error(t('calendrier.fin_avant_debut')); return; }
     setSaving(true);
     try {
       await api.put(`/api/v1/calendrier/${editEvt.id}`, {

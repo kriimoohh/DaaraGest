@@ -70,4 +70,13 @@ describe('Parents de la fiche élève', () => {
     expect(res).toBeTruthy();
     expect(await parentsDe(eleve.id)).toEqual([{ nom_fr: 'Papa Csv', lien: 'pere', telephone: '00221 77 000 11 22', telephone_norm: '+221770001122' }]);
   });
+
+  it('refuse un numéro illisible, mais accepte de renvoyer celui déjà en base', async () => {
+    const fiche = (telephone: string) => eleveSchema.parse({ ...base, matricule: `PAR-${RUN}-5`, parents: [{ nom_fr: 'Import', lien: 'pere', telephone }] });
+    await expect(creerEleve(etabId, fiche('12345'), acteurId)).rejects.toThrow('invalide');
+    const eleve = await creerEleve(etabId, fiche(''), acteurId);
+    await prisma.parent.updateMany({ where: { eleve_id: eleve.id }, data: { telephone: '770000' } });
+    await modifierEleve(eleve.id, etabId, fiche('770000'), acteurId);
+    await expect(modifierEleve(eleve.id, etabId, fiche('77000'), acteurId)).rejects.toThrow('invalide');
+  });
 });

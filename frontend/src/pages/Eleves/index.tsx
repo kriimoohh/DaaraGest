@@ -133,6 +133,7 @@ function validate(form: EleveFormData, isEdit: boolean, t: (key: string) => stri
   if (!form.prenom_fr.trim()) errors.prenom_fr = t('eleve.err_prenom_req');
   if (!form.sexe) errors.sexe = t('eleve.err_sexe_req');
   if (!form.date_naissance) errors.date_naissance = t('eleve.err_date_naissance_req');
+  else if (form.date_naissance > new Date().toISOString().slice(0, 10) || form.date_naissance < '1950-01-01') errors.date_naissance = t('eleve.err_date_naissance_invalide');
   return { ...errors, ...erreursParents(form.parents, t) };
 }
 

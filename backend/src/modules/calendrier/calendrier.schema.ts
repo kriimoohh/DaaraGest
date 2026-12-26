@@ -9,7 +9,7 @@ export const evenementSchema = z.object({
   date_debut: z.string().regex(dateRegex, 'Format date invalide (YYYY-MM-DD)'),
   date_fin: z.string().regex(dateRegex, 'Format date invalide (YYYY-MM-DD)'),
   type: z.enum(TYPES),
-  couleur: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  couleur: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Couleur invalide').optional(),
   // Affiché dans l'agenda de l'espace famille (défaut : oui, sauf les réunions).
   visible_familles: z.boolean().optional(),
 });
