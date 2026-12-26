@@ -756,6 +756,7 @@
     "tt_total_brut": "Somme brute de toutes les notes saisies, sans coefficient (comme le relevé)"
   },
   "bulletin": {
+    "coef": "coef. {{coef}}",
     "titre": "Bulletins",
     "eyebrow": "Édition",
     "generer": "Générer les bulletins",
@@ -1071,6 +1072,8 @@
     "bulletin_afficher_rang_desc": "Affiche la colonne Rang / classement. Le classement reste calculé même s'il est masqué.",
     "bulletin_afficher_absences": "Afficher les absences",
     "bulletin_afficher_absences_desc": "Affiche le récapitulatif des absences (justifiées / non justifiées).",
+    "bulletin_afficher_coefficients": "Afficher les coefficients",
+    "bulletin_afficher_coefficients_desc": "Affiche le coefficient à côté de chaque matière. La moyenne en tient compte, qu'il soit affiché ou non.",
     "bulletin_logo_echelle": "Taille du logo",
     "bulletin_police_echelle": "Taille du texte",
     "bulletin_entete_titre": "En-tête officiel",

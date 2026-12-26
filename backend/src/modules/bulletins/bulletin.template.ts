@@ -59,6 +59,7 @@ interface BulletinBaseData {
   // Réglages de rendu (panneau Paramètres → Bulletins). Absents = valeurs par défaut.
   afficher_rang?: boolean;      // défaut true → colonne Rang visible
   afficher_absences?: boolean;  // défaut true → tableau des absences visible
+  afficher_coefficients?: boolean; // défaut false → coefficient à côté du nom de la matière
   logo_echelle?: number;        // % (100 = taille de base)
   nb_periodes?: number;         // pour le titre du bulletin annuel
   noms_periodes?: { fr?: string[] }; // noms FR personnalisés des périodes (config)
@@ -69,8 +70,10 @@ interface BulletinBaseData {
 
 // Libellé d'une matière, avec sa traduction arabe à côté (filière arabe) quand
 // une vraie traduction existe (nom_ar différent de nom_fr).
-function matiereLabel(nom_fr: string, nom_ar: string | undefined, bilingue: boolean): string {
-  const fr = escapeHtml(nom_fr);
+// Le coefficient (option de l'école) suit le nom plutôt que d'occuper une colonne : les modèles
+// personnalisés, dont les en-têtes sont figés, restent ainsi alignés.
+function matiereLabel(nom_fr: string, nom_ar: string | undefined, bilingue: boolean, coeff: number): string {
+  const fr = escapeHtml(nom_fr) + (RENDER_COEFFS ? ` <span style="font-size:10px;font-weight:400;color:#6b7280;white-space:nowrap">(coef. ${String(coeff).replace('.', ',')})</span>` : '');
   if (bilingue && nom_ar && nom_ar !== nom_fr) {
     // FR à gauche, nom arabe collé à la bordure droite de la case.
     return `<span style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span>${fr}</span><span dir="rtl" style="color:#4b5563;font-weight:400;white-space:nowrap">${escapeHtml(nom_ar)}</span></span>`;
@@ -87,10 +90,12 @@ function matiereLabel(nom_fr: string, nom_ar: string | undefined, bilingue: bool
 type MentionRow = { libelle_fr: string; libelle_ar?: string | null; seuil_min: number };
 let RENDER_BASE = DEFAULT_NOTE_MAX;
 let RENDER_FACTOR = 1;
+let RENDER_COEFFS = false;
 let RENDER_MENTIONS: MentionRow[] = [];
-function setRenderContext(d: { note_max_etab?: number; echelle_affichage?: number; mentions?: MentionRow[] }) {
+function setRenderContext(d: { afficher_coefficients?: boolean; note_max_etab?: number; echelle_affichage?: number; mentions?: MentionRow[] }) {
   const etabBase = d.note_max_etab ?? DEFAULT_NOTE_MAX;
   RENDER_BASE = d.echelle_affichage ?? etabBase;
+  RENDER_COEFFS = d.afficher_coefficients === true;
   RENDER_FACTOR = etabBase > 0 ? RENDER_BASE / etabBase : 1;
   // Les seuils de mention sont stockés sur la base établissement → re-scale à l'échelle d'affichage.
   RENDER_MENTIONS = (d.mentions ?? [])
@@ -473,7 +478,7 @@ function footerHtml(data: BulletinBaseData): string {
 function ctxTableauTrim(notes: NoteRow[], bilingue: boolean) {
   const evaluees = notes.filter(n => n.evaluee !== false && n.valeur !== null);
   // Total = simple somme des notes (sans multiplication par les coefficients). La
-  // MOYENNE reste pondérée/normalisée (moyenneNorm) : les coeffs sont juste masqués.
+  // MOYENNE reste pondérée/normalisée (moyenneNorm), que les coefficients soient affichés ou non (option de l'école).
   const totalPoints = evaluees.reduce((s, n) => s + n.valeur!, 0);
   const moy = moyenneNorm(notes);
 
@@ -482,7 +487,7 @@ function ctxTableauTrim(notes: NoteRow[], bilingue: boolean) {
     if (n.evaluee === false) {
       return `
       <tr>
-        <td style="font-weight:500;color:#6b7280">${matiereLabel(n.nom_fr, n.nom_ar, bilingue)}</td>
+        <td style="font-weight:500;color:#6b7280">${matiereLabel(n.nom_fr, n.nom_ar, bilingue, n.coeff)}</td>
         <td class="center" style="color:#9ca3af">—</td>
         <td class="center" style="font-size:10px;color:#9ca3af">/${nmax}</td>
         <td style="color:#6b7280;font-style:italic;font-size:10px">Non évaluée</td>
@@ -499,7 +504,7 @@ function ctxTableauTrim(notes: NoteRow[], bilingue: boolean) {
       : apprFr;
     return `
     <tr>
-      <td style="font-weight:500">${matiereLabel(n.nom_fr, n.nom_ar, bilingue)}</td>
+      <td style="font-weight:500">${matiereLabel(n.nom_fr, n.nom_ar, bilingue, n.coeff)}</td>
       <td class="center grade ${isFail ? 'fail' : 'pass'}">
         ${n.valeur !== null ? Number(n.valeur).toFixed(2) : '—'}
       </td>
@@ -526,7 +531,7 @@ function ctxTableauAnnuel(matieres: TrimestreRow[], bilingue: boolean, nbPeriode
       const cells = m.valeurs.map(() => '<td class="center" style="color:#9ca3af">—</td>').join('');
       return `
       <tr>
-        <td style="font-weight:500;color:#6b7280">${matiereLabel(m.nom_fr, m.nom_ar, bilingue)}</td>
+        <td style="font-weight:500;color:#6b7280">${matiereLabel(m.nom_fr, m.nom_ar, bilingue, m.coeff)}</td>
         ${cells}
         <td class="center" style="color:#9ca3af;background:#f9fafb">—</td>
         <td class="center" style="font-size:10px;color:#9ca3af">/${nmax}</td>
@@ -535,7 +540,7 @@ function ctxTableauAnnuel(matieres: TrimestreRow[], bilingue: boolean, nbPeriode
     }
     return `
     <tr>
-      <td style="font-weight:500">${matiereLabel(m.nom_fr, m.nom_ar, bilingue)}</td>
+      <td style="font-weight:500">${matiereLabel(m.nom_fr, m.nom_ar, bilingue, m.coeff)}</td>
       ${m.valeurs.map(v => `<td class="center grade ${v !== null && v < nmax / 2 ? 'fail' : 'pass'}">${v !== null ? Number(v).toFixed(2) : '—'}</td>`).join('')}
       <td class="center grade ${m.moyenne_annuelle !== null && m.moyenne_annuelle < nmax / 2 ? 'fail' : 'pass'}" style="font-weight:700;background:#f0fdf4">
         ${m.moyenne_annuelle !== null ? Number(m.moyenne_annuelle).toFixed(2) : '—'}

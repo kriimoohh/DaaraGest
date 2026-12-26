@@ -752,6 +752,7 @@
     "matieres_enseignees": "Subjects taught"
   },
   "bulletin": {
+    "coef": "coeff. {{coef}}",
     "titre": "Report cards",
     "eyebrow": "Editing",
     "generer": "Generate report cards",
@@ -1772,6 +1773,8 @@
     "bulletin_afficher_rang_desc": "Shows the Rank / ranking column. The ranking is still computed even if hidden.",
     "bulletin_afficher_absences": "Show absences",
     "bulletin_afficher_absences_desc": "Shows the absence summary (justified / unjustified).",
+    "bulletin_afficher_coefficients": "Show coefficients",
+    "bulletin_afficher_coefficients_desc": "Shows the coefficient next to each subject. The average uses it whether shown or not.",
     "bulletin_logo_echelle": "Logo size",
     "bulletin_police_echelle": "Text size",
     "bulletin_entete_titre": "Official header",

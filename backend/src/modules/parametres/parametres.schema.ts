@@ -45,6 +45,7 @@ export const configNotesSchema = z.object({
   // Rendu des bulletins PDF. Échelles bornées pour éviter un rendu cassé.
   bulletin_afficher_rang:     z.boolean().optional(),
   bulletin_afficher_absences: z.boolean().optional(),
+  bulletin_afficher_coefficients: z.boolean().optional(),
   bulletin_logo_echelle:      z.number().int().min(50).max(200).optional(),
   bulletin_police_echelle:    z.number().int().min(70).max(150).optional(),
   // Filière décisionnaire du passage : 'COMBINE' ou un code de filière (FR, AR…).
