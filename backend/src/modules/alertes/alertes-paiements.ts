@@ -54,7 +54,7 @@ export function declencherPaiementsRecus(etablissement_id: string, paiement_ids:
   })().catch(e => { captureError(e); });
 }
 
-// Rappel du mois : mensualités dues depuis septembre (même calcul que l'écran des reliquats).
+// Rappel du mois : mensualités dues depuis le début de l'année scolaire (même calcul que l'écran des reliquats).
 export async function envoyerRappels(etablissement_id: string, maintenant: Date, o: OptionsDiffusion = {}): Promise<Bilan> {
   const [reglages, ecole, annee] = await Promise.all([
     reglagesAlertes(etablissement_id),
