@@ -53,6 +53,7 @@ interface PreflightResult {
 }
 
 interface DetailBulletin extends Bulletin {
+  afficher_coefficients?: boolean;
   observation_fr: string | null;
   observation_prof: string | null;
   eleve: Bulletin['eleve'] & {
@@ -836,13 +837,16 @@ function noteColor(valeur: number | string | null, noteMax: number | string): st
   return 'var(--danger)';
 }
 
-function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; filiere: string; isAnnuel: boolean; base: number }) {
+function NotesTable({ notes, filiere, isAnnuel, base, coefficients }: { notes: NoteDetail[]; filiere: string; isAnnuel: boolean; base: number; coefficients: boolean }) {
   const { t } = useTranslation();
+  // Comme sur le PDF : à côté du nom, selon Paramètres > Bulletins.
+  const coef = (v: number) => coefficients && (
+    <span style={{ fontSize: 11, color: 'var(--ink-3)', marginInlineStart: 6, whiteSpace: 'nowrap' }}>({t('bulletin.coef', { coef: Number(v) })})</span>
+  );
   const nbPeriodes = useNbPeriodes();
   if (notes.length === 0) return null;
 
   if (!isAnnuel) {
-    // Trimestriel : plus de colonne Coeff (coefficients masqués sur les bulletins).
     return (
       <table className="tbl">
         <thead>
@@ -857,7 +861,7 @@ function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; f
             return (
             <tr key={i} style={nonEvaluee ? { opacity: 0.6 } : undefined}>
               <td style={{ color: 'var(--ink-2)' }}>
-                {n.matiere.nom_fr}
+                {n.matiere.nom_fr}{coef(n.matiere.coeff_defaut)}
                 {nonEvaluee && (
                   <span style={{ fontSize: 10, fontStyle: 'italic', color: 'var(--ink-4)', marginInlineStart: 6 }}>
                     · {t('bulletin.non_evaluee')}
@@ -928,7 +932,7 @@ function NotesTable({ notes, filiere, isAnnuel, base }: { notes: NoteDetail[]; f
       <tbody>
         {rows.map((r, i) => (
           <tr key={i}>
-            <td style={{ color: 'var(--ink-2)' }}>{r.nom_fr}</td>
+            <td style={{ color: 'var(--ink-2)' }}>{r.nom_fr}{coef(r.coeff)}</td>
             {r.vs.map((v, j) => (
               <td key={j} style={{ textAlign: 'center', fontSize: 12, color: noteColor(v, r.noteMax), fontWeight: v !== null ? 600 : 400 }}>
                 {v !== null ? v.toFixed(1) : '—'}
@@ -1080,7 +1084,7 @@ function BulletinDetailContent({
               <div style={{ padding: '0 16px 12px' }}>
                 {notes.length === 0
                   ? <p style={{ padding: '16px 0', fontSize: 12, color: 'var(--ink-4)', textAlign: 'center' }}>{t('common.aucune_note')}</p>
-                  : <NotesTable notes={notes} filiere={f} isAnnuel={isAnnuel} base={noteMax} />
+                  : <NotesTable notes={notes} filiere={f} isAnnuel={isAnnuel} base={noteMax} coefficients={detail.afficher_coefficients === true} />
                 }
               </div>
             </div>

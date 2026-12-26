@@ -1068,7 +1068,7 @@ export async function getBulletin(id: string, etablissement_id: string) {
     ? (await prisma.classe.findUnique({ where: { id: anyClasseId }, select: { niveau_id: true } }))?.niveau_id
     : null;
   const echelle_affichage = await echelleNiveau(niveauId);
-  return { ...bulletin, notesByFiliere, echelle_affichage };
+  return { ...bulletin, notesByFiliere, echelle_affichage, afficher_coefficients: config?.bulletin_afficher_coefficients ?? false };
 }
 
 // ─── Mettre à jour les observations ─────────────────────────────────────────
@@ -1286,6 +1286,7 @@ export async function genererPdfBulletin(id: string, etablissement_id: string): 
     // Réglages de rendu (Paramètres → Bulletins).
     afficher_rang: config?.bulletin_afficher_rang ?? true,
     afficher_absences: config?.bulletin_afficher_absences ?? true,
+    afficher_coefficients: config?.bulletin_afficher_coefficients ?? false,
     logo_echelle: config?.bulletin_logo_echelle ?? 100,
     nb_periodes: nbPeriodes,
     noms_periodes: (config?.noms_periodes as { fr?: string[] } | null) ?? undefined,
@@ -1488,6 +1489,7 @@ export async function genererPdfClasse(
       absences_justifiees: abs.j, absences_non_justifiees: abs.nj,
       afficher_rang: config?.bulletin_afficher_rang ?? true,
       afficher_absences: config?.bulletin_afficher_absences ?? true,
+      afficher_coefficients: config?.bulletin_afficher_coefficients ?? false,
       logo_echelle: config?.bulletin_logo_echelle ?? 100,
       nb_periodes: config?.nb_periodes ?? 3,
       noms_periodes: (config?.noms_periodes as { fr?: string[] } | null) ?? undefined,
@@ -1591,6 +1593,7 @@ export async function apercuBulletinTemplate(etablissement_id: string, type: Typ
     absences_justifiees: 2, absences_non_justifiees: 1,
     afficher_rang: config?.bulletin_afficher_rang ?? true,
     afficher_absences: config?.bulletin_afficher_absences ?? true,
+    afficher_coefficients: config?.bulletin_afficher_coefficients ?? false,
     logo_echelle: config?.bulletin_logo_echelle ?? 100,
     nb_periodes: nbPeriodes,
     noms_periodes: (config?.noms_periodes as { fr?: string[] } | null) ?? undefined,

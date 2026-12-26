@@ -100,6 +100,7 @@ interface ConfigNotes {
   // Rendu des bulletins PDF (onglet Bulletins).
   bulletin_afficher_rang: boolean;
   bulletin_afficher_absences: boolean;
+  bulletin_afficher_coefficients: boolean;
   bulletin_logo_echelle: number;
   bulletin_police_echelle: number;
   // Filière dont la moyenne annuelle décide du passage (module Progression).
@@ -735,6 +736,7 @@ export function ParametresPage() {
             autoriser_toutes_classes:  Boolean(rawNotes.autoriser_toutes_classes),
             bulletin_afficher_rang:     rawNotes.bulletin_afficher_rang     !== undefined ? Boolean(rawNotes.bulletin_afficher_rang)     : true,
             bulletin_afficher_absences: rawNotes.bulletin_afficher_absences !== undefined ? Boolean(rawNotes.bulletin_afficher_absences) : true,
+            bulletin_afficher_coefficients: Boolean(rawNotes.bulletin_afficher_coefficients),
             bulletin_logo_echelle:      Number(rawNotes.bulletin_logo_echelle   ?? 100),
             bulletin_police_echelle:    Number(rawNotes.bulletin_police_echelle ?? 100),
             filiere_decision:           String(rawNotes.filiere_decision ?? 'COMBINE'),
@@ -1965,6 +1967,12 @@ export function ParametresPage() {
               description={t('parametre.bulletin_afficher_absences_desc')}
               checked={config.bulletin_afficher_absences}
               onChange={v => setConfig(c => c ? { ...c, bulletin_afficher_absences: v } : c)}
+            />
+            <Toggle
+              label={t('parametre.bulletin_afficher_coefficients')}
+              description={t('parametre.bulletin_afficher_coefficients_desc')}
+              checked={config.bulletin_afficher_coefficients}
+              onChange={v => setConfig(c => c ? { ...c, bulletin_afficher_coefficients: v } : c)}
             />
             <div className="grid-2">
               <div className="field">

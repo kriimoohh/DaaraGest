@@ -756,6 +756,7 @@
     "tt_total_brut": "المجموع الخام لكل الدرجات المدخلة، بدون معامل (كما في الكشف)"
   },
   "bulletin": {
+    "coef": "المعامل {{coef}}",
     "titre": "شهادات النتائج",
     "eyebrow": "الإصدار",
     "generer": "توليد شهادات النتائج",
@@ -1071,6 +1072,8 @@
     "bulletin_afficher_rang_desc": "يُظهر عمود الرتبة / الترتيب. يبقى الترتيب محسوبًا حتى عند إخفائه.",
     "bulletin_afficher_absences": "إظهار الغيابات",
     "bulletin_afficher_absences_desc": "يُظهر ملخّص الغيابات (المبرّرة / غير المبرّرة).",
+    "bulletin_afficher_coefficients": "إظهار المعاملات",
+    "bulletin_afficher_coefficients_desc": "يُظهر المعامل بجانب كل مادة. يُحتسب في المعدل سواء ظهر أم لا.",
     "bulletin_logo_echelle": "حجم الشعار",
     "bulletin_police_echelle": "حجم الخط",
     "bulletin_entete_titre": "الترويسة الرسمية",

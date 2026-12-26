@@ -346,3 +346,23 @@ describe('bulletin annuel COMBINÉ FR+AR : moyennes (FR+AR)/2 par trimestre', ()
     expect(html).toContain('7.00');
   });
 });
+
+describe('option « afficher les coefficients »', () => {
+  const rendu = (afficher_coefficients?: boolean) =>
+    generateBulletinHtml({ ...base, afficher_coefficients, type: 'COMBINE', periode: 1, notes_fr: [{ ...noteFR, coeff: 2.5 }], notes_ar: [{ ...noteAR, coeff: 3 }] });
+  const annuel = (afficher_coefficients?: boolean) => generateBulletinAnnuelHtml({
+    ...base, afficher_coefficients, type: 'ANNUEL_FR',
+    matieres_fr: [{ nom_fr: 'Maths', nom_ar: 'Maths', coeff: 4, note_max: 10, valeurs: [8, 7, 9], moyenne_annuelle: 8, evaluee: true }],
+  });
+  it('masqués par défaut, même après un bulletin qui les affichait', () => {
+    expect(rendu(true)).toContain('coef. 2,5');
+    expect(rendu()).not.toContain('coef.');
+    expect(annuel(false)).not.toContain('coef.');
+  });
+  it('affichés à côté du nom : français, arabe et annuel, sans changer les moyennes', () => {
+    const html = rendu(true);
+    expect(html).toContain('coef. 3');
+    expect(annuel(true)).toContain('coef. 4');
+    expect(html.replace(/ <span[^>]*>\(coef\. [^<]*<\/span>/g, '')).toBe(rendu(false));
+  });
+});
