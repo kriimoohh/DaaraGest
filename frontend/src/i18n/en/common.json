@@ -59,6 +59,7 @@
     "familles": "Families"
   },
   "common": {
+    "trop_de_requetes": "Too many requests in a short time. Wait a minute, then try again.",
     "erreur_reseau": "Cannot reach the server. Check your network and try again.",
     "actif": "Active",
     "inactif": "Inactive",
@@ -564,6 +565,11 @@
     "code_court": "Short code"
   },
   "note": {
+    "n_matieres": "{{count}} subject(s)",
+    "unite_notes": "mark(s)",
+    "coeff_court": "coeff",
+    "total_notes": "Total marks",
+    "tt_total_notes": "Raw sum of all marks entered, without coefficients (as on the transcript)",
     "titre": "Grades",
     "saisie": "Grade entry",
     "saisie_eyebrow": "Bulk entry",
@@ -655,6 +661,7 @@
     "code_AUTRE": "Other"
   },
   "annee_scolaire": {
+    "a_venir": "Upcoming",
     "titre": "School years",
     "reconduire_btn": "Roll over classes",
     "reconduire_titre": "Roll classes over to {{libelle}}",
@@ -1994,6 +2001,8 @@
     "entete_fr_label": "Header text (FR)"
   },
   "activite": {
+    "creer_activite": "+ Create an activity",
+    "n_presences": "{{count}} attendance record(s)",
     "titre": "Extracurricular activities",
     "subtitle": "Sports, clubs, workshops and other activities",
     "creer": "+ Create an activity",

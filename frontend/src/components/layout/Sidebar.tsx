@@ -38,7 +38,7 @@ const NAV_SECTIONS = [
       { key: 'cahier_texte', path: '/cahier-texte', roles: [...DIRECTION, 'professeur'] },
       { key: 'bulletins',    path: '/bulletins',    roles: [...DIRECTION, 'professeur'] },
       { key: 'progression',  path: '/progression',  roles: DIRECTION },
-      { key: 'activites',    path: '/activites',    roles: [...DIRECTION, 'professeur'] },
+      { key: 'activites',    path: '/activites',    roles: DIRECTION },
     ],
   },
   {
@@ -207,18 +207,21 @@ export function Sidebar() {
 
   useEffect(() => {
     if (plateforme) return; // pas de compteurs d'école pour la console
+    let perime = false; // l'année arrive après le premier rendu : la réponse « toutes années » ne doit pas écraser la bonne
     Promise.allSettled([
       api.get<{ total: number }>('/api/v1/eleves?limit=1'),
       api.get<{ total: number }>('/api/v1/personnel?limit=1'),
       // Une seule année : « CE1 A » existe chaque année.
       api.get<unknown[]>(`/api/v1/classes${anneeId ? `?annee_scolaire_id=${anneeId}` : ''}`),
     ]).then(([eleves, profs, classes]) => {
+      if (perime) return;
       setCounts({
         eleves: eleves.status === 'fulfilled' ? (eleves.value as { total: number }).total : 0,
         personnel: profs.status === 'fulfilled' ? (profs.value as { total: number }).total : 0,
         classes: classes.status === 'fulfilled' ? (classes.value as unknown[]).length : 0,
       });
     });
+    return () => { perime = true; };
   }, [plateforme, anneeId]);
 
   return (

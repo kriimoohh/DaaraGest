@@ -305,7 +305,10 @@ export function UtilisateursPage() {
           </div>
           <Input label={t('auth.identifiant')} value={form.identifiant} onChange={(e) => setForm((f) => ({ ...f, identifiant: e.target.value }))} />
           {!edit && (
-            <Input label={t('auth.password')} type="password" value={form.mot_de_passe} onChange={(e) => setForm((f) => ({ ...f, mot_de_passe: e.target.value }))} />
+            <div>
+              <Input label={t('auth.password')} type="password" value={form.mot_de_passe} onChange={(e) => setForm((f) => ({ ...f, mot_de_passe: e.target.value }))} />
+              <p style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 6 }}>{t('profil.regles_mdp')}</p>
+            </div>
           )}
           <div className="grid-2">
             <div>

@@ -38,6 +38,7 @@ export async function listerEleves(
   sortBy = 'nom_fr',
   sortDir: 'asc' | 'desc' = 'asc',
   portee: Portee = null,
+  annee_scolaire_id?: string, // seulement les élèves inscrits cette année
 ) {
   const skip = (page - 1) * limit;
 
@@ -50,6 +51,8 @@ export async function listerEleves(
 
   const recherche = filtreRecherche(search);
   if (recherche.length) where.AND = [...((where.AND as unknown[]) ?? []), ...recherche];
+
+  if (annee_scolaire_id) where.AND = [...((where.AND as unknown[]) ?? []), { inscriptions: { some: { annee_scolaire_id, statut: 'actif' } } }];
 
   if (classe_id) {
     where.inscriptions = {

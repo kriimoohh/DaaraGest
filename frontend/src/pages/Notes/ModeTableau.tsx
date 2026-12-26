@@ -304,14 +304,14 @@ export function ModeTableau({
             <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>
               {t('note.eleves_count', { count: eleves.length })}
               <span style={{ marginInlineStart: 12, color: 'var(--ink-3)' }}>
-                · {matieres.length} matière(s)
+                · {t('note.n_matieres', { count: matieres.length })}
               </span>
             </span>
             <div className="row" style={{ gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>
                 <strong style={{ color: tauxRemplissage === 100 ? 'var(--success-text)' : tauxRemplissage > 50 ? 'var(--ink)' : 'var(--warning-text)' }}>
                   {totalSaisi} / {totalAttendu}
-                </strong> note(s) — {tauxRemplissage}%
+                </strong> {t('note.unite_notes')} — {tauxRemplissage}%
               </span>
               {modeAnnuel && (canEdit || isProfesseur) && (
                 <span style={{ fontSize: 12, color: 'var(--info-text)', background: 'var(--info-soft)', border: '1px solid var(--info-border)', padding: '4px 10px', borderRadius: 'var(--r-md)' }}>
@@ -352,11 +352,11 @@ export function ModeTableau({
                       return (
                         <th key={m.id} title={nomMatiere(m)} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                           <div style={{ fontSize: 11, fontWeight: 600 }}>{nomMatiere(m)}</div>
-                          <div style={{ fontSize: 10, fontWeight: 400, color: 'var(--ink-4)' }}>/{m.note_max}{eff ? ` · coeff ${eff.coeff}` : ''}</div>
+                          <div style={{ fontSize: 10, fontWeight: 400, color: 'var(--ink-4)' }}>/{m.note_max}{eff ? ` · ${t('note.coeff_court')} ${eff.coeff}` : ''}</div>
                         </th>
                       );
                     })}
-                    <th style={{ textAlign: 'center', background: 'var(--paper-2)' }} title="Somme brute de toutes les notes saisies, sans coefficient (comme le relevé de notes)">Total notes</th>
+                    <th style={{ textAlign: 'center', background: 'var(--paper-2)' }} title={t('note.tt_total_notes')}>{t('note.total_notes')}</th>
                     <th style={{ textAlign: 'center', background: 'var(--paper-2)' }} title={t('note.tt_total_pondere')}>{t('note.th_total_pondere')}</th>
                     <th style={{ textAlign: 'center', background: 'var(--paper-2)' }}>{t('note.th_moy', { echelle })}</th>
                     <th style={{ textAlign: 'center' }}>{t('note.col_appreciation_court')}</th>

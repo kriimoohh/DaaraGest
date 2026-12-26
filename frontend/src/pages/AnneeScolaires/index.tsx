@@ -156,7 +156,7 @@ export function AnneeScolairesPage() {
                       {a.nb_eleves != null ? a.nb_eleves : <span style={{ color: 'var(--ink-4)' }}>—</span>}
                     </td>
                     <td>
-                      <Badge label={a.active ? t('annee_scolaire.active') : t('annee_scolaire.archivee')} variant={a.active ? 'success' : 'neutral'} />
+                      <Badge label={a.active ? t('annee_scolaire.active') : a.date_debut.slice(0, 10) > new Date().toISOString().slice(0, 10) ? t('annee_scolaire.a_venir') : t('annee_scolaire.archivee')} variant={a.active ? 'success' : 'neutral'} />
                     </td>
                     <td>
                       <div className="row">

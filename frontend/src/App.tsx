@@ -151,7 +151,7 @@ export default function App() {
               <ProtectedRoute roles={ROLES.gestion}><ProgressionPage /></ProtectedRoute>
             } />
             <Route path="/activites" element={
-              <ProtectedRoute roles={ROLES.academique}><ActivitesPage /></ProtectedRoute>
+              <ProtectedRoute roles={ROLES.gestion}><ActivitesPage /></ProtectedRoute>
             } />
             <Route path="/documents" element={
               <ProtectedRoute roles={['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire']}><DocumentsPage /></ProtectedRoute>

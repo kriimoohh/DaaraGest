@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { fmtDate } from '../../lib/dates';
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, Fragment, useRef } from 'react';
 import { useApi } from '../../hooks/useApi';
 import { useAuthStore } from '../../store/authStore';
 import { useAnneeCourante } from '../../store/anneeStore';
@@ -231,7 +231,9 @@ export function ClassesPage() {
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const demande = useRef(0); // seule la dernière demande compte : une réponse lente ne remplace pas la bonne liste
   const fetchClasses = useCallback(async () => {
+    const n = ++demande.current;
     setLoading(true);
     setError(null);
     try {
@@ -239,12 +241,13 @@ export function ClassesPage() {
       if (filiereFilter) params.set('filiere', filiereFilter);
       if (anneeFilter) params.set('annee_scolaire_id', anneeFilter);
       const res = await api.get<Classe[]>(`/api/v1/classes?${params}`);
+      if (n !== demande.current) return;
       setClasses(res);
       setTotal(res.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('classe.err_chargement'));
+      if (n === demande.current) setError(err instanceof Error ? err.message : t('classe.err_chargement'));
     } finally {
-      setLoading(false);
+      if (n === demande.current) setLoading(false);
     }
   }, [page, filiereFilter, anneeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -870,7 +873,7 @@ export function ClassesPage() {
         title={t('classe.titre')}
         subtitle={t('classe.subtitle')}
         action={
-          <Button onClick={openAdd} icon={<span>+</span>}>
+          isGestion && <Button onClick={openAdd} icon={<span>+</span>}>
             {t('classe.ajouter')}
           </Button>
         }
@@ -946,7 +949,7 @@ export function ClassesPage() {
                     );
                   })()}
                   <div className="row gap-2">
-                    <button className="btn btn-ghost btn-sm" onClick={() => openEdit(c)}>{t('actions.modifier')}</button>
+                    {isGestion && <button className="btn btn-ghost btn-sm" onClick={() => openEdit(c)}>{t('actions.modifier')}</button>}
                     {isAdmin && <button className="btn btn-ghost btn-sm" style={{ color: 'var(--danger-text)' }} onClick={() => setConfirmDelete(c)}>✕</button>}
                   </div>
                 </div>
@@ -1088,7 +1091,7 @@ export function ClassesPage() {
             {/* Mode du programme : identique toute l'année vs par période */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{t('classe.programme_mode')}</span>
-              <Segmented
+              <fieldset disabled={!isGestion} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><Segmented
                 ariaLabel={t('classe.programme_mode')}
                 value={programmeModal.programme_par_periode ? 'periode' : 'annuel'}
                 onChange={v => toggleProgrammeMode(v === 'periode')}
@@ -1096,7 +1099,7 @@ export function ClassesPage() {
                   { value: 'annuel', label: t('classe.programme_mode_annuel') },
                   { value: 'periode', label: t('classe.programme_mode_periode') },
                 ]}
-              />
+              /></fieldset>
               <span style={{ fontSize: 11, color: 'var(--ink-4)' }}>
                 {programmeModal.programme_par_periode ? t('classe.programme_mode_periode_hint') : t('classe.programme_mode_annuel_hint')}
               </span>
@@ -1186,7 +1189,7 @@ export function ClassesPage() {
                                 type="checkbox"
                                 checked={cm.evaluee}
                                 onChange={() => toggleEvaluee(cm)}
-                                disabled={togglingEvaluee === cm.matiere_id}
+                                disabled={!isGestion || togglingEvaluee === cm.matiere_id}
                               />
                               <span style={{ fontSize: 11, color: cm.evaluee ? 'var(--ink)' : 'var(--ink-3)' }}>
                                 {cm.evaluee ? 'Oui' : 'Non'}
@@ -1198,7 +1201,7 @@ export function ClassesPage() {
                           </td>
                           <td>
                             <div className="row" style={{ gap: 6 }}>
-                              {editProgramme?.id === cm.id ? (
+                              {!isGestion ? null : editProgramme?.id === cm.id ? (
                                 <>
                                   <Button size="sm" onClick={handleEditProgramme} loading={editProgrammeSaving}>{t('classe.enregistrer')}</Button>
                                   <Button size="sm" variant="secondary" onClick={() => setEditProgramme(null)}>{t('actions.annuler')}</Button>
@@ -1235,7 +1238,7 @@ export function ClassesPage() {
                                           type="number" step="0.25" min="0"
                                           defaultValue={nmOverridden ? ov!.note_max : ''}
                                           placeholder={String(classNoteMax)}
-                                          disabled={saving}
+                                          disabled={saving || !isGestion}
                                           className="input" style={{ padding: '3px 6px', fontSize: 12 }}
                                           onBlur={e => {
                                             const raw = e.target.value.trim();
@@ -1253,7 +1256,7 @@ export function ClassesPage() {
                                           type="number" step="0.25" min="0"
                                           defaultValue={coeffOverridden ? ov!.coeff : ''}
                                           placeholder={String(classCoeff)}
-                                          disabled={saving}
+                                          disabled={saving || !isGestion}
                                           className="input" style={{ padding: '3px 6px', fontSize: 12 }}
                                           onBlur={e => {
                                             const raw = e.target.value.trim();
@@ -1269,7 +1272,7 @@ export function ClassesPage() {
                                         <select
                                           value={evalueeVal === null ? '' : evalueeVal ? 'true' : 'false'}
                                           onChange={e => { const v = e.target.value; savePeriodeOverride(cm, p, { evaluee: v === '' ? null : v === 'true' }); }}
-                                          disabled={saving}
+                                          disabled={saving || !isGestion}
                                           className="input" style={{ padding: '3px 6px', fontSize: 12 }}
                                         >
                                           <option value="">{t('classe.defaut')}</option>
@@ -1294,7 +1297,7 @@ export function ClassesPage() {
             </div>
 
             {/* Ajout d'une matière */}
-            <div style={{ padding: '14px 16px', background: 'var(--surface-2)', borderRadius: 'var(--r-lg)', border: '1px solid var(--rule)' }}>
+            {isGestion && <div style={{ padding: '14px 16px', background: 'var(--surface-2)', borderRadius: 'var(--r-lg)', border: '1px solid var(--rule)' }}>
               <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 10, color: 'var(--ink-2)' }}>{t('classe.ajouter_matiere')}</p>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 180px' }}>
@@ -1330,10 +1333,10 @@ export function ClassesPage() {
                   />
                 </div>
                 <Button onClick={handleAjouterMatiere} loading={ajoutLoading} disabled={!ajoutMatiereId}>
-                  + Ajouter
+                  + {t('actions.ajouter')}
                 </Button>
               </div>
-            </div>
+            </div>}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button variant="secondary" onClick={() => { setProgrammeModal(null); setEditProgramme(null); }}>{t('classe.fermer')}</Button>

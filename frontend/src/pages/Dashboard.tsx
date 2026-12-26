@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
@@ -114,15 +114,19 @@ export function Dashboard() {
   const [tdb, setTdb]                   = useState<TableauDeBord | null>(null);
   const [tdbLoading, setTdbLoading]     = useState(false);
 
+  // Réponses numérotées : celle d'une autre année ne doit pas écraser la bonne.
+  const demande = useRef(0);
   useEffect(() => {
+    const n = ++demande.current;
     // Compteurs, pour tous les rôles.
     Promise.allSettled([
-      api.get<{ total: number }>('/api/v1/eleves?limit=1'),
+      api.get<{ total: number }>(`/api/v1/eleves?limit=1${anneeCouranteId ? `&annee_scolaire_id=${anneeCouranteId}` : ''}`),
       api.get<{ total: number }>('/api/v1/personnel?limit=1'),
       // Scopé à l'année courante : « CE1 A » existe chaque année, sans scope le
       // compteur de classes additionnerait toutes les années.
       api.get<unknown[]>(`/api/v1/classes${anneeCouranteId ? `?annee_scolaire_id=${anneeCouranteId}` : ''}`),
     ]).then(([eleves, profs, classes]) => {
+      if (n !== demande.current) return;
       setStats({
         nb_eleves:    eleves.status  === 'fulfilled' ? (eleves.value as { total: number }).total : 0,
         nb_personnel: profs.status   === 'fulfilled' ? (profs.value as { total: number }).total : 0,
