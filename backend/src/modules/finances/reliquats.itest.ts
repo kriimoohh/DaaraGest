@@ -14,6 +14,7 @@ async function nettoyer() {
   await prisma.inscription.deleteMany({ where: { eleve: { etablissement_id: E } } });
   await prisma.parent.deleteMany({ where: { eleve: { etablissement_id: E } } });
   await prisma.eleve.deleteMany({ where: { etablissement_id: E } });
+  await prisma.tarif.deleteMany({ where: { etablissement_id: E } });
   await prisma.anneeScolaire.deleteMany({ where: { etablissement_id: E } });
   await prisma.etablissement.deleteMany({ where: { id: E } });
 }
@@ -63,5 +64,12 @@ describe('reliquats', () => {
     expect((await getReliquats(E, undefined, 3, 2026)).map(x => x.eleve.id)).toEqual([awa]);
     expect((await getReliquats(E, undefined, 10, 2026)).map(x => x.eleve.id)).toEqual([awa]);
     expect(await getReliquats(E, undefined, 8, 2026)).toEqual([]);
+  });
+  it('montant : le tarif MENSUALITE de l\'école s\'il est actif, sinon la valeur par défaut', async () => {
+    const du = async () => (await getReliquats(E, undefined, 10, 2026))[0].montant_du;
+    await prisma.tarif.create({ data: { etablissement_id: E, code: 'MENSUALITE', libelle_fr: 'Mensualité', montant_defaut: 10000 } });
+    expect(await du()).toBe(10000);
+    await prisma.tarif.updateMany({ where: { etablissement_id: E }, data: { actif: false } });
+    expect(await du()).toBe(7500);
   });
 });

@@ -27,6 +27,8 @@ async function supprimerEtab(id: string) {
   await prisma.auditLog.deleteMany({ where: { etablissement_id: id } });
   await prisma.matiere.deleteMany({ where: { etablissement_id: id } });
   await prisma.domaine.deleteMany({ where: { etablissement_id: id } });
+  await prisma.fonction.deleteMany({ where: { etablissement_id: id } });
+  await prisma.tarif.deleteMany({ where: { etablissement_id: id } });
   await prisma.niveau.deleteMany({ where: { etablissement_id: id } });
   await prisma.filiere.deleteMany({ where: { etablissement_id: id } });
   await prisma.anneeScolaire.deleteMany({ where: { etablissement_id: id } });
@@ -70,6 +72,8 @@ describe('Création d\'un établissement', () => {
     expect(await prisma.configNotes.count({ where: { etablissement_id: id } })).toBe(1);
     expect((await prisma.filiere.findMany({ where: { etablissement_id: id } })).map(f => f.code)).toEqual(['FR']);
     expect(await prisma.niveau.count({ where: { etablissement_id: id } })).toBe(16);
+    expect(await prisma.fonction.count({ where: { etablissement_id: id } })).toBe(6);
+    expect(await prisma.tarif.count({ where: { etablissement_id: id, code: 'MENSUALITE', actif: true } })).toBe(1);
     expect(await prisma.anneeScolaire.count({ where: { etablissement_id: id, active: true } })).toBe(1);
     // Référentiel filtré sur les filières choisies : aucune matière d'une filière absente.
     const matieres = await prisma.matiere.findMany({ where: { etablissement_id: id }, include: { filiere_ref: true } });

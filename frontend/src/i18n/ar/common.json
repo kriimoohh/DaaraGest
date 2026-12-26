@@ -930,6 +930,7 @@
     "creer_btn_label": "إنشاء"
   },
   "finance": {
+    "paiements_enregistres": "تم تسجيل {{count}} من الدفعات",
     "titre": "المالية",
     "paiements_eleves": "مدفوعات التلاميذ",
     "reliquats": "المتأخرات",

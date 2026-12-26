@@ -1269,7 +1269,7 @@ model Mention {
 // modèle Prisma, incrément atomique par upsert.
 model MatriculeCounter {
   etablissement_id String
-  type             String // 'E' | 'P'
+  type             String // 'E' élève | 'P' personnel | 'R' reçu
   annee            String // année sur 2 chiffres (ex: '26')
   last_value       Int    @default(0)
 

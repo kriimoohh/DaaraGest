@@ -1157,6 +1157,7 @@
     "scan_err_camera": "Cannot access the camera. Check permissions."
   },
   "finance": {
+    "paiements_enregistres": "{{count}} payment(s) recorded",
     "titre": "Finance",
     "paiements_eleves": "Student payments",
     "reliquats": "Outstanding balances",

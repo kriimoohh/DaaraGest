@@ -17,7 +17,7 @@ import { toast } from '../../store/toastStore';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-interface Stats { total_encaisse_eleves: number; nb_paiements_eleves: number; total_paye_professeurs: number; }
+interface Stats { total_encaisse_eleves: number; nb_paiements_eleves: number; total_paye_professeurs: number; mensualite: number; }
 
 interface EleveSimple { id: string; nom_fr: string; prenom_fr: string; matricule: string; }
 
@@ -321,6 +321,8 @@ export function FinancesPage() {
   const { t } = useTranslation();
   const api = useApi();
   const isAdmin = useAuthStore(s => s.user?.role === 'admin');
+  // Paiements du personnel : FINANCES_GESTION côté serveur (l'agent de scolarité n'y a pas accès).
+  const gerePersonnel = useAuthStore(s => ['admin', 'gestionnaire'].includes(s.user?.role ?? ''));
   const now = new Date();
 
   const [tab, setTab] = useState<'eleves' | 'reliquats' | 'profs'>('eleves');
@@ -427,9 +429,12 @@ export function FinancesPage() {
   useEffect(() => { if (tab === 'eleves' || tab === 'reliquats') charger(); }, [page, search, filterType, filterStatut, mois, annee, tab]);
   useEffect(() => { setPage(1); }, [search, filterType, filterStatut, mois, annee]);
 
+  // Mensualité de l'école, proposée d'office (modifiable).
+  const mensualite = stats?.mensualite ? String(stats.mensualite) : '';
+
   function openModal() {
     setSelectedEleves([]);
-    setForm({ type: 'mensualite', montant: '', mois: String(now.getMonth() + 1), annee: String(now.getFullYear()), methode: 'especes', notes: '' });
+    setForm({ type: 'mensualite', montant: mensualite, mois: String(now.getMonth() + 1), annee: String(now.getFullYear()), methode: 'especes', notes: '' });
     setModal(true);
   }
 
@@ -450,7 +455,7 @@ export function FinancesPage() {
         notes: form.notes || undefined,
       };
       const res = await api.post<{ count: number }>('/api/v1/finances/paiements-eleves/bulk', payload);
-      toast.success(`${res.count} paiement(s) enregistré(s)`);
+      toast.success(t('finance.paiements_enregistres', { count: res.count }));
       setModal(false);
       charger();
       api.get<Stats>('/api/v1/finances/stats').then(setStats).catch(() => {});
@@ -627,9 +632,9 @@ export function FinancesPage() {
         <button onClick={() => setTab('reliquats')} className={`tab${tab === 'reliquats' ? ' active' : ''}`}>
           {t('finance.reliquats')} {reliquats.length > 0 && <span className="count">{reliquats.length}</span>}
         </button>
-        <button onClick={() => setTab('profs')} className={`tab${tab === 'profs' ? ' active' : ''}`}>
+        {gerePersonnel && <button onClick={() => setTab('profs')} className={`tab${tab === 'profs' ? ' active' : ''}`}>
           {t('finance.paiements_profs')}
-        </button>
+        </button>}
       </div>
 
       {tab === 'reliquats' && (
@@ -697,6 +702,7 @@ export function FinancesPage() {
                               const premierMois = r.mois_manquants[0];
                               setForm(f => ({
                                 ...f,
+                                montant: mensualite,
                                 mois: premierMois ? String(premierMois.mois) : f.mois,
                                 annee: premierMois ? String(premierMois.annee) : f.annee,
                                 type: 'mensualite',
@@ -822,7 +828,7 @@ export function FinancesPage() {
             onChange={setSelectedEleves}
           />
           <div className="grid-2">
-            <Select label={t('finance.type')} value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}
+            <Select label={t('finance.type')} value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value, montant: e.target.value === 'mensualite' ? (f.montant || mensualite) : f.montant === mensualite ? '' : f.montant }))}
               options={TYPES_PAIEMENT} />
             <Input label={`${t('finance.montant')} (FCFA)`} type="number" value={form.montant}
               onChange={e => setForm(f => ({ ...f, montant: e.target.value }))} placeholder="0" />
@@ -856,7 +862,7 @@ export function FinancesPage() {
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
             <Button variant="secondary" onClick={() => setModal(false)}>{t('actions.annuler')}</Button>
             <Button onClick={handleSave} loading={saving} disabled={selectedEleves.length === 0}>
-              Enregistrer {selectedEleves.length > 1 ? `(${selectedEleves.length} élèves)` : ''}
+              {t('actions.enregistrer')} {selectedEleves.length > 1 ? `(${selectedEleves.length})` : ''}
             </Button>
           </div>
         </div>
