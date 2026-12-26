@@ -1,8 +1,9 @@
+import { ROLES } from '../../config/roles';
 import prisma from '../../config/database';
 import { assertProfPeutModifierNotes } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { EvaluationInput, NoteEvaluationItem } from './evaluations.schema';
-import { NotFoundError } from '../../utils/errors';
+import { ForbiddenError, NotFoundError } from '../../utils/errors';
 import { assertAnneeDeLEcole, assertElevesDeLEcole } from '../../utils/appartenance';
 
 export async function listerEvaluations(
@@ -71,6 +72,11 @@ export async function modifierEvaluation(id: string, etablissement_id: string, d
   if (role && acteurId) {
     await assertProfPeutModifierNotes(role, acteurId, existing.classe_id, [existing.matiere_id]);
   }
+  // Changer le barème reviendrait à changer les notes déjà saisies, verrouillées pour un professeur.
+  if (role === ROLES.PROFESSEUR && data.note_max !== undefined && data.note_max !== Number(existing.note_max)
+    && await prisma.noteEvaluation.count({ where: { evaluation_id: id, valeur: { not: null } } })) {
+    throw new ForbiddenError('Des notes sont déjà saisies : seule la direction peut changer le barème');
+  }
 
   return prisma.evaluation.update({
     where: { id },
@@ -127,8 +133,19 @@ export async function bulkUpsertNotesEvaluation(
   }
 
   return prisma.$transaction(async (tx) => {
+    // Même verrou que la page Notes : un professeur ajoute des notes, il ne réécrit jamais une note déjà saisie.
+    // Un élève absent ou sans note reste à compléter.
+    const verrouillees = new Map((role === ROLES.PROFESSEUR
+      ? await tx.noteEvaluation.findMany({ where: { evaluation_id, valeur: { not: null } }, select: { eleve_id: true, valeur: true } })
+      : []).map(n => [n.eleve_id, Number(n.valeur)]));
     const saved = [];
+    let ignorees = 0;
     for (const note of notes) {
+      const enBase = verrouillees.get(note.eleve_id);
+      if (enBase !== undefined) {
+        if (note.absent || note.valeur !== enBase) ignorees++;
+        continue;
+      }
       const result = await tx.noteEvaluation.upsert({
         where: { evaluation_id_eleve_id: { evaluation_id, eleve_id: note.eleve_id } },
         create: {
@@ -146,7 +163,7 @@ export async function bulkUpsertNotesEvaluation(
       });
       saved.push(result);
     }
-    return saved;
+    return { enregistrees: saved, ignorees };
   }, { timeout: 20000, maxWait: 10000 }); // marge pour une classe entière (cf. bulkUpsertNotes)
 }
 

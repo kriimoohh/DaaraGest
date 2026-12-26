@@ -56,6 +56,8 @@ export function EvaluationsPage() {
   const api    = useApi();
   const role   = useAuthStore(s => s.user?.role ?? '');
   const canEdit = ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'].includes(role);
+  // Comme dans Notes : un professeur ajoute des notes mais ne modifie pas celles déjà saisies (le serveur l'impose).
+  const ajoutSeul = role === 'professeur';
   const canDelete = ['admin', 'directeur', 'conseiller pédagogique'].includes(role);
 
   // Filtres
@@ -77,6 +79,7 @@ export function EvaluationsPage() {
   const [notesMap,   setNotesMap]     = useState<Record<string, string>>({});
   const [absentsMap, setAbsentsMap]   = useState<Record<string, boolean>>({});
   const [saving,     setSaving]       = useState(false);
+  const [notesEnBase, setNotesEnBase] = useState<Set<string>>(new Set());
 
   // Modal création/édition
   const [modalOpen,  setModalOpen]  = useState(false);
@@ -139,6 +142,7 @@ export function EvaluationsPage() {
       am[n.eleve_id] = n.absent;
     });
     setNotesMap(nm); setAbsentsMap(am);
+    setNotesEnBase(new Set(notesData.filter(n => n.valeur !== null).map(n => n.eleve_id)));
   };
 
   const saveNotes = async () => {
@@ -150,8 +154,10 @@ export function EvaluationsPage() {
         absent:   absentsMap[e.id] ?? false,
         valeur:   !absentsMap[e.id] && notesMap[e.id] !== '' ? parseFloat(notesMap[e.id]) : null,
       }));
-      await api.post(`/api/v1/evaluations/${activeEval.id}/notes/bulk`, { notes });
-      toast.success(t('evaluation.ok_notes'));
+      const { ignorees } = await api.post<{ ignorees: number }>(`/api/v1/evaluations/${activeEval.id}/notes/bulk`, { notes });
+      if (ignorees > 0) toast.error(t('note.notes_ignorees', { count: ignorees }));
+      else toast.success(t('evaluation.ok_notes'));
+      if (ajoutSeul) await openNotes(activeEval); // les notes ajoutées se verrouillent aussitôt
       loadEvaluations();
     } catch (err) {
       toast.error((err as Error).message);
@@ -252,6 +258,8 @@ export function EvaluationsPage() {
           </div>
         </div>
 
+        {ajoutSeul && <p style={{ fontSize: 13, color: 'var(--ink-2)', margin: '0 0 12px' }}>🔒 {t('note.prof_ajout_only')}</p>}
+
         <div className="card">
           {eleves.length === 0 ? (
             <div className="empty">{t('evaluation.aucun_eleve')}</div>
@@ -269,6 +277,7 @@ export function EvaluationsPage() {
                 <tbody>
                   {eleves.map(eleve => {
                     const absent = absentsMap[eleve.id] ?? false;
+                    const verrou = ajoutSeul && notesEnBase.has(eleve.id);
                     return (
                       <tr key={eleve.id} style={{ opacity: absent ? 0.5 : 1 }}>
                         <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{eleve.matricule}</td>
@@ -277,21 +286,22 @@ export function EvaluationsPage() {
                           <input
                             type="checkbox"
                             checked={absent}
-                            disabled={!canEdit}
+                            disabled={!canEdit || verrou}
                             onChange={e => setAbsentsMap(prev => ({ ...prev, [eleve.id]: e.target.checked }))}
-                            style={{ cursor: canEdit ? 'pointer' : 'default' }}
+                            style={{ cursor: canEdit && !verrou ? 'pointer' : 'default' }}
                           />
                         </td>
                         <td>
                           <input
                             type="number" min={0} max={activeEval.note_max} step="0.25"
                             value={absent ? '' : (notesMap[eleve.id] ?? '')}
-                            disabled={absent || !canEdit}
+                            disabled={absent || !canEdit || verrou}
                             onChange={e => setNotesMap(prev => ({ ...prev, [eleve.id]: e.target.value }))}
                             className="input"
                             style={{ width: 90, padding: '4px 10px', opacity: absent ? 0 : 1 }}
                             placeholder="—"
                           />
+                          {verrou && <span title={t('note.note_verrouillee')} style={{ fontSize: 12, marginInlineStart: 6 }}>🔒</span>}
                         </td>
                       </tr>
                     );

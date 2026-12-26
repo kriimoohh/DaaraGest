@@ -8,7 +8,7 @@ import { listerEleves } from '../eleves/eleves.service';
 import { listerNotes, bulkUpsertNotes } from '../notes/notes.service';
 import { listerAbsences, getStatsAbsences } from '../absences/absences.service';
 import { listerBulletins } from '../bulletins/bulletins.service';
-import { listerEvaluations } from '../evaluations/evaluations.service';
+import { listerEvaluations, bulkUpsertNotesEvaluation, modifierEvaluation } from '../evaluations/evaluations.service';
 
 // Test d'INTÉGRATION (DB réelle) du périmètre « le professeur ne voit que ses classes »
 // (audit SenInit DG-AUTHZ-001, confirmé en production : un professeur affecté à une seule classe
@@ -178,5 +178,31 @@ describe('Saisie des notes par un professeur — l\'affectation à la classe est
   it('garde-fou établissement : un élève d\'un autre établissement est introuvable, même pour un admin', async () => {
     await expect(bulkUpsertNotes([note(ELX, AN, MAT)], false, U_ADMIN, E, undefined, 'admin')).rejects.toThrow('introuvable');
     expect(await prisma.note.count({ where: { eleve_id: ELX, periode: 2 } })).toBe(0);
+  });
+});
+
+describe('évaluations : une note saisie est verrouillée pour le professeur', () => {
+  const lire = async (ev: string) => {
+    const n = await prisma.noteEvaluation.findUnique({ where: { evaluation_id_eleve_id: { evaluation_id: ev, eleve_id: ELA } } });
+    return n && { valeur: n.valeur === null ? null : Number(n.valeur), absent: n.absent };
+  };
+  const saisir = (ev: string, valeur: number | null, absent: boolean, role: string, acteur: string) =>
+    bulkUpsertNotesEvaluation(ev, E, [{ eleve_id: ELA, valeur, absent }], role, acteur);
+
+  it('il complète une note absente, puis ne peut plus la changer ; la direction le peut', async () => {
+    const ev = (await prisma.evaluation.findFirstOrThrow({ where: { classe_id: CA } })).id;
+    await saisir(ev, null, true, 'professeur', U_PROF);
+    expect((await saisir(ev, 12, false, 'professeur', U_PROF)).ignorees).toBe(0); // rattrapage d'un absent
+    expect((await saisir(ev, 12, false, 'professeur', U_PROF)).ignorees).toBe(0); // renvoyée telle quelle
+    expect((await saisir(ev, 18, false, 'professeur', U_PROF)).ignorees).toBe(1);
+    expect((await saisir(ev, null, false, 'professeur', U_PROF)).ignorees).toBe(1);
+    expect((await saisir(ev, null, true, 'professeur', U_PROF)).ignorees).toBe(1);
+    expect(await lire(ev)).toEqual({ valeur: 12, absent: false });
+
+    await expect(modifierEvaluation(ev, E, { note_max: 40 }, 'professeur', U_PROF)).rejects.toThrow('barème');
+    await modifierEvaluation(ev, E, { titre: 'DS 1', note_max: 20 }, 'professeur', U_PROF);
+
+    expect((await saisir(ev, 15, false, 'admin', U_ADMIN)).ignorees).toBe(0);
+    expect(await lire(ev)).toEqual({ valeur: 15, absent: false });
   });
 });
