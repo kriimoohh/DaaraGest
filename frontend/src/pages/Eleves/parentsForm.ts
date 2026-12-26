@@ -8,6 +8,8 @@ export interface ParentLigne {
   telephone: string;
   email?: string;
   adresse?: string;
+  /** Numéro déjà enregistré sur la fiche : accepté tel quel, même illisible (données importées). */
+  enregistre?: string;
 }
 
 export const PARENTS_MAX = 4;
@@ -23,11 +25,19 @@ export function lienCanonique(lien: string | undefined): string {
   return '';
 }
 
+// Même règle que normaliserTelephone côté serveur : 9 chiffres (7x ou 3x), avec ou sans 221, ou numéro étranger en + / 00.
+export function telephoneLisible(brut: string): boolean {
+  const s = brut.replace(/[\s\u00a0.\-()/]/g, '').replace(/^00/, '+');
+  if (/^\+?221/.test(s)) return /^\+?221[37]\d{8}$/.test(s);
+  return /^[37]\d{8}$/.test(s) || /^\+\d{8,15}$/.test(s);
+}
+
 // Lignes du formulaire à partir de la fiche (au moins une ligne, vide pour un nouvel élève).
 export function lignesParents(parents: { nom_fr: string; lien: string; telephone?: string | null; email?: string | null; adresse?: string | null }[]): ParentLigne[] {
   if (parents.length === 0) return [{ ...PARENT_VIDE }];
   return parents.map(p => ({
     nom_fr: p.nom_fr, lien: lienCanonique(p.lien), telephone: p.telephone ?? '',
+    ...(p.telephone && !telephoneLisible(p.telephone) ? { enregistre: p.telephone } : {}),
     ...(p.email ? { email: p.email } : {}), ...(p.adresse ? { adresse: p.adresse } : {}),
   }));
 }
@@ -40,6 +50,7 @@ export function erreursParents(lignes: ParentLigne[], t: (k: string) => string):
     if (!p.nom_fr.trim()) e[`parent_nom_fr_${i}`] = t('eleve.err_parent_nom_req');
     if (!p.lien) e[`parent_lien_${i}`] = t('eleve.err_parent_lien_req');
     if (!p.telephone.trim()) e[`parent_telephone_${i}`] = t('eleve.err_parent_tel_req');
+    else if (p.telephone !== p.enregistre && !telephoneLisible(p.telephone)) e[`parent_telephone_${i}`] = t('eleve.err_parent_tel_invalide');
   });
   return e;
 }

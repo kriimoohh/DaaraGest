@@ -11,6 +11,13 @@ export function normaliserLien(lien: string): string {
   return lien;
 }
 
+// Jour réel, passé, et postérieur à 1950 (année mal tapée). null si la date convient.
+export function erreurDateNaissance(v: string, aujourdhui = new Date()): string | null {
+  const d = new Date(`${v}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v || v < '1950-01-01') return 'Date de naissance invalide';
+  return v > aujourdhui.toISOString().slice(0, 10) ? 'La date de naissance ne peut pas être dans le futur' : null;
+}
+
 // Champ facultatif : null (valeur en base) et chaîne vide valent « absent ».
 const facultatif = <T extends z.ZodTypeAny>(s: T) =>
   z.preprocess(v => (v === null || v === '' ? undefined : v), s.optional());
@@ -32,7 +39,8 @@ const eleveBaseSchema = z.object({
   date_naissance: z
     .string({ required_error: 'La date de naissance est requise' })
     .min(1, 'La date de naissance est requise')
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date de naissance invalide (format AAAA-MM-JJ)'),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date de naissance invalide (format AAAA-MM-JJ)')
+    .superRefine((v, ctx) => { const message = erreurDateNaissance(v); if (message) ctx.addIssue({ code: 'custom', message }); }),
   lieu_naissance: z.string().optional(),
   sexe: z.enum(['M', 'F']),
   photo_url: photoUrlSchema,

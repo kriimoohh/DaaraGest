@@ -1,3 +1,4 @@
+import { erreurDateNaissance } from './eleves.schema';
 import prisma from '../../config/database';
 import crypto from 'crypto';
 import QRCode from 'qrcode';
@@ -198,8 +199,16 @@ function avecTelephoneNorm<P extends { telephone: string }>(p: P): P & { telepho
   return { ...p, telephone_norm: normaliserTelephone(p.telephone) };
 }
 
+// Un numéro illisible ne permet pas de joindre la famille. Vide reste permis, comme un numéro déjà en base :
+// la fiche d'un élève importé doit pouvoir être renvoyée telle quelle.
+function verifierTelephones(parents: { telephone: string }[] | undefined, dejaEnBase: string[] = []) {
+  const faux = parents?.find(p => p.telephone && !normaliserTelephone(p.telephone) && !dejaEnBase.includes(p.telephone.trim()));
+  if (faux) throw new ValidationError(`Numéro de téléphone du parent invalide : ${faux.telephone}`);
+}
+
 export async function creerEleve(etablissement_id: string, data: EleveInput, acteurId: string) {
   const { parents, ...eleveData } = data;
+  verifierTelephones(parents);
 
   const matricule = data.matricule || await genererMatricule(etablissement_id, 'E');
   const eleve = await prisma.eleve.create({
@@ -221,10 +230,11 @@ export async function creerEleve(etablissement_id: string, data: EleveInput, act
 }
 
 export async function modifierEleve(id: string, etablissement_id: string, data: EleveInput, acteurId: string) {
-  const existing = await prisma.eleve.findFirst({ where: { id, etablissement_id } });
+  const existing = await prisma.eleve.findFirst({ where: { id, etablissement_id }, include: { parents: { select: { telephone: true } } } });
   if (!existing) throw new NotFoundError('Élève introuvable');
 
   const { parents } = data;
+  verifierTelephones(parents, existing.parents.map(p => p.telephone.trim()));
   const eleve = await prisma.$transaction(async (tx) => {
     const maj = await tx.eleve.update({
       where: { id },
@@ -311,6 +321,9 @@ export async function importerEleves(etablissement_id: string, rows: ImportRow[]
       if (!row.nom_fr?.trim()) throw new Error('nom_fr requis');
       if (!row.prenom_fr?.trim()) throw new Error('prenom_fr requis');
       if (!['M', 'F'].includes(row.sexe)) throw new Error('sexe invalide (M ou F)');
+
+      const erreurDate = row.date_naissance ? erreurDateNaissance(row.date_naissance) : null;
+      if (erreurDate) throw new Error(erreurDate);
 
       const parent = row.parent_nom_fr
         ? [{ nom_fr: row.parent_nom_fr, lien: (row.parent_lien || 'pere') as 'pere' | 'mere' | 'tuteur', telephone: row.parent_telephone || '' }]

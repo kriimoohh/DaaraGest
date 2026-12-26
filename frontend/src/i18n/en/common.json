@@ -232,6 +232,8 @@
     "acces_rapide": "Quick access"
   },
   "eleve": {
+    "err_parent_tel_invalide": "Invalid number: 9 digits, e.g. 77 123 45 67",
+    "err_date_naissance_invalide": "Invalid or future date of birth",
     "titre": "Students",
     "matricule": "ID number",
     "nom": "Last name",
@@ -1484,6 +1486,7 @@
     "telecharger_recu": "Download the receipt"
   },
   "calendrier": {
+    "fin_avant_debut": "The end date is before the start date.",
     "titre": "School calendar",
     "ajouter": "Add an event",
     "modifier": "Edit the event",

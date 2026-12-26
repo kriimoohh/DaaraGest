@@ -163,6 +163,8 @@
     "retour": "Retour"
   },
   "eleve": {
+    "err_parent_tel_invalide": "Numéro invalide : 9 chiffres, par exemple 77 123 45 67",
+    "err_date_naissance_invalide": "Date de naissance invalide ou dans le futur",
     "titre": "Élèves",
     "matricule": "Matricule",
     "nom": "Nom",
@@ -1449,6 +1451,7 @@
     "jour_samedi": "Samedi"
   },
   "calendrier": {
+    "fin_avant_debut": "La date de fin est avant la date de début.",
     "titre": "Calendrier scolaire",
     "ajouter": "Ajouter un événement",
     "modifier": "Modifier l'événement",
