@@ -339,6 +339,6 @@ export async function listerNotesEleve(eleve_id: string, etablissement_id: strin
   return prisma.note.findMany({
     where: { eleve_id, ...(annee_scolaire_id ? { annee_scolaire_id } : {}) },
     include: { matiere: true, annee_scolaire: true },
-    orderBy: [{ periode: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }],
+    orderBy: [{ periode: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
   });
 }

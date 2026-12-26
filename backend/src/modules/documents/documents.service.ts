@@ -444,7 +444,7 @@ async function buildTableauNotesClasse(
           select: { id: true, nom_fr: true, code_court: true, ordre_bulletin: true, active: true, note_max: true, coeff_defaut: true },
         },
       },
-      orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }],
+      orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
     }),
     prisma.inscription.findMany({
       where: {

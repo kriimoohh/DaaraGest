@@ -166,7 +166,7 @@ export async function listerMatieresDeclasse(classe_id: string, etablissement_id
   const rows = await prisma.classeMatiere.findMany({
     where: { classe_id },
     include: { matiere: true },
-    orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }],
+    orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
   });
   // Overrides par période (coeff/note_max/evaluee) — utiles pour l'UI Programme afin
   // d'afficher la matrice "matière × trimestre" et les badges "non évaluée au T1".

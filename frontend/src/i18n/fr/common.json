@@ -869,6 +869,10 @@
     "prevenir": "Prévenir"
   },
   "evaluation": {
+    "info_notes": "Notes saisies",
+    "info_moyenne": "Moyenne",
+    "info_min": "Plus basse",
+    "info_max": "Plus haute",
     "titre": "Évaluations formatives",
     "creer_btn": "+ Créer une évaluation",
     "creer_titre": "Nouvelle évaluation",
