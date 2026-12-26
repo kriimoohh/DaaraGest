@@ -37,7 +37,7 @@ export const AUDIT_ENTITES = [
   'PaiementPersonnel', 'Note', 'Bulletin', 'ClasseMatiere', 'ClasseMatierePeriode',
   'ProgressionEleve', 'PortailParentToken',
   'Classe', 'CahierSeance', 'Devoir', 'CahierVisa', 'Etablissement', 'CompteFamille', 'JustificationAbsence', 'CompteEleve',
-  'ModuleEtablissement',
+  'ModuleEtablissement', 'Evaluation', 'NoteEvaluation', 'AbsenceEleve', 'EvenementCalendrier',
 ] as const;
 
 // Libellés FR — servent UNIQUEMENT à composer la description stockée en base
@@ -82,6 +82,10 @@ const ENTITE_LABEL_FR: Record<string, string> = {
   JustificationAbsence: 'Justification d\'absence',
   CompteEleve: 'Compte élève',
   ModuleEtablissement: 'Module d\'une école',
+  Evaluation: 'Évaluation',
+  NoteEvaluation: 'Notes d\'évaluation',
+  AbsenceEleve: 'Appel (absences)',
+  EvenementCalendrier: 'Événement du calendrier',
 };
 
 type Details = Record<string, unknown> | null | undefined;
@@ -117,6 +121,7 @@ export function resumeDetails(entite: string, entite_id: string, details?: Detai
   const parts: string[] = [];
   if (typeof d.count === 'number') parts.push(`${d.count}`);
   if (typeof d.nom === 'string') parts.push(d.nom);
+  if (typeof d.titre === 'string') parts.push(d.titre);
   if (typeof d.matricule === 'string') parts.push(d.matricule);
   if (typeof d.identifiant === 'string') parts.push(d.identifiant);
   if (typeof d.telephone === 'string') parts.push(d.telephone);

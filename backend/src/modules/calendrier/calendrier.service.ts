@@ -1,5 +1,6 @@
 import prisma from '../../config/database';
 import { EvenementInput } from './calendrier.schema';
+import { logAction } from '../../utils/audit';
 import { NotFoundError } from '../../utils/errors';
 
 export async function listerEvenements(
@@ -30,12 +31,16 @@ export async function listerEvenements(
 // Une réunion peut être interne au personnel : pas affichée aux familles sauf choix explicite.
 export const visibleParDefaut = (type: string) => type !== 'reunion';
 
+const jour = (d: Date) => d.toISOString().slice(0, 10);
+const contexteAudit = (e: { titre_fr: string; date_debut: Date; date_fin: Date; type: string }) =>
+  ({ titre: e.titre_fr, du: jour(e.date_debut), au: jour(e.date_fin), type: e.type });
+
 export async function creerEvenement(etablissement_id: string, createur_id: string, data: EvenementInput) {
   const debut = new Date(data.date_debut);
   const fin = new Date(data.date_fin);
   if (fin < debut) throw new Error('La date de fin doit être après la date de début');
 
-  return prisma.evenementCalendrier.create({
+  const cree = await prisma.evenementCalendrier.create({
     data: {
       etablissement_id,
       createur_id,
@@ -51,9 +56,11 @@ export async function creerEvenement(etablissement_id: string, createur_id: stri
     },
     include: { createur: { select: { nom_fr: true, prenom_fr: true } } },
   });
+  await logAction(etablissement_id, createur_id, 'CREATE', 'EvenementCalendrier', cree.id, contexteAudit(cree));
+  return cree;
 }
 
-export async function modifierEvenement(id: string, etablissement_id: string, data: Partial<EvenementInput>) {
+export async function modifierEvenement(id: string, etablissement_id: string, data: Partial<EvenementInput>, acteurId?: string) {
   const existing = await prisma.evenementCalendrier.findFirst({ where: { id, etablissement_id } });
   if (!existing) throw new NotFoundError('Événement introuvable');
 
@@ -66,15 +73,20 @@ export async function modifierEvenement(id: string, etablissement_id: string, da
   if (data.date_debut !== undefined) updateData.date_debut = new Date(data.date_debut);
   if (data.date_fin !== undefined) updateData.date_fin = new Date(data.date_fin);
 
-  return prisma.evenementCalendrier.update({
+  const modifie = await prisma.evenementCalendrier.update({
     where: { id },
     data: updateData,
     include: { createur: { select: { nom_fr: true, prenom_fr: true } } },
   });
+  if (acteurId) {
+    await logAction(etablissement_id, acteurId, 'UPDATE', 'EvenementCalendrier', id, { ...contexteAudit(modifie), avant: contexteAudit(existing) });
+  }
+  return modifie;
 }
 
-export async function supprimerEvenement(id: string, etablissement_id: string) {
+export async function supprimerEvenement(id: string, etablissement_id: string, acteurId?: string) {
   const existing = await prisma.evenementCalendrier.findFirst({ where: { id, etablissement_id } });
   if (!existing) throw new NotFoundError('Événement introuvable');
   await prisma.evenementCalendrier.delete({ where: { id } });
+  if (acteurId) await logAction(etablissement_id, acteurId, 'DELETE', 'EvenementCalendrier', id, contexteAudit(existing));
 }

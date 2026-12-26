@@ -3,7 +3,9 @@ import prisma from '../../config/database';
 import { assertProfPeutModifierNotes } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { EvaluationInput, NoteEvaluationItem } from './evaluations.schema';
+import { logAction } from '../../utils/audit';
 import { ForbiddenError, NotFoundError } from '../../utils/errors';
+import type { CorrectionAudit } from '../audit/audit-phrases';
 import { assertAnneeDeLEcole, assertElevesDeLEcole } from '../../utils/appartenance';
 
 export async function listerEvaluations(
@@ -32,6 +34,13 @@ export async function listerEvaluations(
   });
 }
 
+/** Ce que le journal doit citer d'une évaluation (elle peut être supprimée ensuite). */
+const contexteAudit = (ev: { titre: string; classe_id: string; matiere_id: string; periode: number }) =>
+  ({ titre: ev.titre, classe_id: ev.classe_id, matiere_id: ev.matiere_id, periode: ev.periode });
+
+const CHAMPS_SUIVIS = ['titre', 'type', 'date', 'coefficient', 'note_max', 'periode'] as const;
+const valeurSuivie = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'string' ? v : Number(v));
+
 export async function creerEvaluation(etablissement_id: string, data: EvaluationInput, created_by: string, role?: string) {
   const classe = await prisma.classe.findFirst({ where: { id: data.classe_id, etablissement_id } });
   if (!classe) throw new NotFoundError('Classe introuvable');
@@ -44,7 +53,7 @@ export async function creerEvaluation(etablissement_id: string, data: Evaluation
     await assertProfPeutModifierNotes(role, created_by, data.classe_id, [data.matiere_id]);
   }
 
-  return prisma.evaluation.create({
+  const cree = await prisma.evaluation.create({
     data: {
       etablissement_id,
       classe_id:         data.classe_id,
@@ -63,6 +72,8 @@ export async function creerEvaluation(etablissement_id: string, data: Evaluation
       matiere: { select: { nom_fr: true, nom_ar: true } },
     },
   });
+  await logAction(etablissement_id, created_by, 'CREATE', 'Evaluation', cree.id, contexteAudit(cree));
+  return cree;
 }
 
 export async function modifierEvaluation(id: string, etablissement_id: string, data: Partial<EvaluationInput>, role?: string, acteurId?: string) {
@@ -78,7 +89,7 @@ export async function modifierEvaluation(id: string, etablissement_id: string, d
     throw new ForbiddenError('Des notes sont déjà saisies : seule la direction peut changer le barème');
   }
 
-  return prisma.evaluation.update({
+  const modifiee = await prisma.evaluation.update({
     where: { id },
     data: {
       ...(data.titre       !== undefined && { titre: data.titre }),
@@ -89,12 +100,22 @@ export async function modifierEvaluation(id: string, etablissement_id: string, d
       ...(data.periode     !== undefined && { periode: data.periode }),
     },
   });
+  const changes = Object.fromEntries(CHAMPS_SUIVIS
+    .map(c => [c, { avant: valeurSuivie(existing[c]), apres: valeurSuivie(modifiee[c]) }] as const)
+    .filter(([, v]) => v.avant !== v.apres));
+  if (acteurId && Object.keys(changes).length) {
+    await logAction(etablissement_id, acteurId, 'UPDATE', 'Evaluation', id, { ...contexteAudit(modifiee), changes });
+  }
+  return modifiee;
 }
 
-export async function supprimerEvaluation(id: string, etablissement_id: string) {
+export async function supprimerEvaluation(id: string, etablissement_id: string, acteurId?: string) {
   const existing = await prisma.evaluation.findFirst({ where: { id, etablissement_id } });
   if (!existing) throw new NotFoundError('Évaluation introuvable');
-  return prisma.evaluation.delete({ where: { id } });
+  const count = await prisma.noteEvaluation.count({ where: { evaluation_id: id, valeur: { not: null } } });
+  const supprimee = await prisma.evaluation.delete({ where: { id } });
+  if (acteurId) await logAction(etablissement_id, acteurId, 'DELETE', 'Evaluation', id, { ...contexteAudit(existing), count });
+  return supprimee;
 }
 
 export async function listerNotesEvaluation(evaluation_id: string, etablissement_id: string) {
@@ -132,17 +153,20 @@ export async function bulkUpsertNotesEvaluation(
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  const { ajoutees, corrections, ...resultat } = await prisma.$transaction(async (tx) => {
     // Même verrou que la page Notes : un professeur ajoute des notes, il ne réécrit jamais une note déjà saisie.
     // Un élève absent ou sans note reste à compléter.
-    const verrouillees = new Map((role === ROLES.PROFESSEUR
-      ? await tx.noteEvaluation.findMany({ where: { evaluation_id, valeur: { not: null } }, select: { eleve_id: true, valeur: true } })
-      : []).map(n => [n.eleve_id, Number(n.valeur)]));
+    const avant = new Map((await tx.noteEvaluation.findMany({ where: { evaluation_id }, select: { eleve_id: true, valeur: true, absent: true } }))
+      .map(n => [n.eleve_id, { valeur: n.valeur === null ? null : Number(n.valeur), absent: n.absent }]));
     const saved = [];
+    // Pour le journal : première saisie (note ou absence) d'un côté, notes existantes changées de l'autre.
+    let ajoutees = 0;
+    const corrections: CorrectionAudit[] = [];
     let ignorees = 0;
     for (const note of notes) {
-      const enBase = verrouillees.get(note.eleve_id);
-      if (enBase !== undefined) {
+      const etat = avant.get(note.eleve_id);
+      const enBase = etat?.valeur ?? null;
+      if (role === ROLES.PROFESSEUR && enBase !== null) {
         if (note.absent || note.valeur !== enBase) ignorees++;
         continue;
       }
@@ -162,9 +186,20 @@ export async function bulkUpsertNotesEvaluation(
         },
       });
       saved.push(result);
+      const valeur = result.valeur === null ? null : Number(result.valeur);
+      if (enBase !== null) {
+        if (valeur !== enBase) corrections.push({ eleve_id: note.eleve_id, avant: enBase, apres: valeur });
+      } else if (valeur !== null || result.absent !== (etat?.absent ?? false)) ajoutees++;
     }
-    return { enregistrees: saved, ignorees };
+    return { enregistrees: saved, ignorees, ajoutees, corrections };
   }, { timeout: 20000, maxWait: 10000 }); // marge pour une classe entière (cf. bulkUpsertNotes)
+
+  if (acteurId) {
+    const contexte = contexteAudit(evaluation);
+    if (ajoutees) await logAction(etablissement_id, acteurId, 'CREATE', 'NoteEvaluation', evaluation_id, { ...contexte, count: ajoutees });
+    if (corrections.length) await logAction(etablissement_id, acteurId, 'UPDATE', 'NoteEvaluation', evaluation_id, { ...contexte, count: corrections.length, corrections });
+  }
+  return resultat;
 }
 
 export async function calculerMoyenneEvaluation(

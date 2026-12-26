@@ -48,10 +48,10 @@ export async function modifierHandler(request: FastifyRequest, reply: FastifyRep
 }
 
 export async function supprimerHandler(request: FastifyRequest, reply: FastifyReply) {
-  const { etablissement_id } = request.user as JwtPayload;
+  const { etablissement_id, id: acteurId } = request.user as JwtPayload;
   const { id } = request.params as { id: string };
   try {
-    await supprimerEvaluation(id, etablissement_id);
+    await supprimerEvaluation(id, etablissement_id, acteurId);
     return reply.send({ success: true });
   } catch (err) {
     return reply.status(400).send({ error: (err as Error).message });

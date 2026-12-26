@@ -1017,7 +1017,7 @@ Chaque paiement élève reçoit un numéro de reçu automatique (`REC-AAAAMMJJ-N
 
 ### Journal d'audit
 
-Page réservée à l'administration (administrateur et gestionnaire). Chaque ligne est une **phrase** compréhensible (« Ibrahima Ba a changé Moussa Diop de classe : CM1 A → CM1 B ») : le backend résout les noms (élève, classe, matière, année, compte…) et renvoie une clé de phrase + paramètres, traduits FR/AR/EN par le front ; un élément supprimé depuis s'affiche « (supprimé depuis) », jamais un identifiant technique. Filtres : personne, type d'action (ajout, modification, suppression, mot de passe réinitialisé, décision de passage…), type de donnée, période (raccourcis aujourd'hui / 7 / 30 jours). Une erreur de chargement est signalée clairement (avec « Réessayer »).
+Page réservée à l'administration (administrateur et gestionnaire). Chaque ligne est une **phrase** compréhensible (« Ibrahima Ba a changé Moussa Diop de classe : CM1 A → CM1 B ») : le backend résout les noms (élève, classe, matière, année, compte…) et renvoie une clé de phrase + paramètres, traduits FR/AR/EN par le front ; un élément supprimé depuis s'affiche « (supprimé depuis) », jamais un identifiant technique. Les évaluations, l'appel et le calendrier y figurent aussi : une note d'évaluation corrigée affiche sa valeur avant et après (« Awa Diop : 12 → 15 »), et un enregistrement sans changement n'ajoute pas de ligne. Filtres : personne, type d'action (ajout, modification, suppression, mot de passe réinitialisé, décision de passage…), type de donnée, période (raccourcis aujourd'hui / 7 / 30 jours). Une erreur de chargement est signalée clairement (avec « Réessayer »).
 
 ### Import CSV élèves
 

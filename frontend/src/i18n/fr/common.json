@@ -2274,7 +2274,11 @@
       "CompteFamille": "Accès famille",
       "JustificationAbsence": "Justification d'absence",
       "CompteEleve": "Compte élève",
-      "ModuleEtablissement": "Module d'une école"
+      "ModuleEtablissement": "Module d'une école",
+      "Evaluation": "Évaluation",
+      "NoteEvaluation": "Notes d'évaluation",
+      "AbsenceEleve": "Appel (absences)",
+      "EvenementCalendrier": "Événement du calendrier"
     },
     "phrases": {
       "defaut": "a effectué une action : {{action}} — {{entite}}",
@@ -2342,7 +2346,19 @@
       "ESPACE_ELEVE.fiches": "a imprimé {{count}} fiche(s) de connexion élève pour la classe {{classe}}",
       "ESPACE_ELEVE.reinitialise": "a réinitialisé le mot de passe élève de {{nom}} ({{matricule}})",
       "ESPACE_ELEVE.desactive": "a coupé l'espace élève de {{nom}} ({{matricule}})",
-      "ESPACE_ELEVE.reactive": "a rétabli l'espace élève de {{nom}} ({{matricule}})"
+      "ESPACE_ELEVE.reactive": "a rétabli l'espace élève de {{nom}} ({{matricule}})",
+      "CREATE.Evaluation": "a créé l'évaluation « {{titre}} » : {{classe}}, {{matiere}}",
+      "UPDATE.Evaluation": "a modifié l'évaluation « {{titre}} » : {{classe}}, {{matiere}}",
+      "UPDATE.Evaluation.bareme": "a changé le barème de l'évaluation « {{titre}} » ({{classe}}, {{matiere}}) : /{{ancienne}} → /{{nouvelle}}",
+      "DELETE.Evaluation": "a supprimé l'évaluation « {{titre}} » ({{classe}}, {{matiere}}) et ses {{count}} note(s)",
+      "CREATE.NoteEvaluation": "a saisi {{count}} résultat(s) pour l'évaluation « {{titre}} » : {{classe}}, {{matiere}}",
+      "UPDATE.NoteEvaluation": "a corrigé {{count}} note(s) de l'évaluation « {{titre}} » ({{classe}}, {{matiere}}) — {{corrections}}",
+      "CREATE.AbsenceEleve": "a fait l'appel de la classe {{classe}} du {{date}} : {{count}} élève(s), {{absents}} absent(s), {{retards}} retard(s)",
+      "UPDATE.AbsenceEleve": "a modifié l'appel de la classe {{classe}} du {{date}} pour {{count}} élève(s) : {{eleves}}",
+      "UPDATE.AbsenceEleve.un": "a modifié l'appel de {{eleve}} ({{classe}}, {{date}}) : {{avant}} → {{apres}}",
+      "CREATE.EvenementCalendrier": "a ajouté au calendrier « {{titre}} » (du {{du}} au {{au}})",
+      "UPDATE.EvenementCalendrier": "a modifié l'événement « {{titre}} » (du {{du}} au {{au}})",
+      "DELETE.EvenementCalendrier": "a supprimé du calendrier « {{titre}} » (du {{du}} au {{au}})"
     },
     "hier": "Hier",
     "erreur_chargement": "Impossible de charger le journal. Réessayez ; si le problème continue, déconnectez-vous puis reconnectez-vous.",

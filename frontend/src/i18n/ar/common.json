@@ -2274,7 +2274,11 @@
       "CompteFamille": "دخول الأسرة",
       "JustificationAbsence": "تبرير غياب",
       "CompteEleve": "حساب التلميذ",
-      "ModuleEtablissement": "وحدة مدرسة"
+      "ModuleEtablissement": "وحدة مدرسة",
+      "Evaluation": "تقويم",
+      "NoteEvaluation": "نقط التقويم",
+      "AbsenceEleve": "المناداة (الغيابات)",
+      "EvenementCalendrier": "حدث في التقويم الزمني"
     },
     "phrases": {
       "defaut": "قام بإجراء : {{action}} — {{entite}}",
@@ -2342,7 +2346,19 @@
       "ESPACE_ELEVE.fiches": "طبع {{count}} بطاقة دخول للتلاميذ لقسم {{classe}}",
       "ESPACE_ELEVE.reinitialise": "أعاد تعيين كلمة مرور التلميذ {{nom}} ({{matricule}})",
       "ESPACE_ELEVE.desactive": "أوقف فضاء التلميذ {{nom}} ({{matricule}})",
-      "ESPACE_ELEVE.reactive": "أعاد فتح فضاء التلميذ {{nom}} ({{matricule}})"
+      "ESPACE_ELEVE.reactive": "أعاد فتح فضاء التلميذ {{nom}} ({{matricule}})",
+      "CREATE.Evaluation": "أنشأ التقويم « {{titre}} » : {{classe}}، {{matiere}}",
+      "UPDATE.Evaluation": "عدّل التقويم « {{titre}} » : {{classe}}، {{matiere}}",
+      "UPDATE.Evaluation.bareme": "غيّر سلّم تنقيط التقويم « {{titre}} » ({{classe}}، {{matiere}}) : من {{ancienne}} إلى {{nouvelle}}",
+      "DELETE.Evaluation": "حذف التقويم « {{titre}} » ({{classe}}، {{matiere}}) مع {{count}} نقطة",
+      "CREATE.NoteEvaluation": "أدخل {{count}} نتيجة للتقويم « {{titre}} » : {{classe}}، {{matiere}}",
+      "UPDATE.NoteEvaluation": "صحّح {{count}} نقطة في التقويم « {{titre}} » ({{classe}}، {{matiere}}) — {{corrections}}",
+      "CREATE.AbsenceEleve": "قام بمناداة القسم {{classe}} بتاريخ {{date}} : {{count}} تلميذ، {{absents}} غائب، {{retards}} متأخر",
+      "UPDATE.AbsenceEleve": "عدّل مناداة القسم {{classe}} بتاريخ {{date}} لـ {{count}} تلميذ : {{eleves}}",
+      "UPDATE.AbsenceEleve.un": "عدّل حضور {{eleve}} ({{classe}}، {{date}}) : من {{avant}} إلى {{apres}}",
+      "CREATE.EvenementCalendrier": "أضاف إلى التقويم الزمني « {{titre}} » (من {{du}} إلى {{au}})",
+      "UPDATE.EvenementCalendrier": "عدّل الحدث « {{titre}} » (من {{du}} إلى {{au}})",
+      "DELETE.EvenementCalendrier": "حذف من التقويم الزمني « {{titre}} » (من {{du}} إلى {{au}})"
     },
     "hier": "أمس",
     "erreur_chargement": "تعذّر تحميل السجل. أعد المحاولة؛ وإن استمرت المشكلة فسجّل الخروج ثم ادخل من جديد.",

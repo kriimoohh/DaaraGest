@@ -120,6 +120,7 @@ export function AuditPage() {
       else if ((k === 'date' || k === 'pour_le' || k === 'du' || k === 'au') && typeof v === 'string') out[k] = dateCourte(v);
       else if (k === 'periode' && typeof v === 'number') out[k] = libellePeriode(v);
       else if (k === 'decision' && typeof v === 'string') out[k] = t(`progression.decisions.${v}`, { defaultValue: v });
+      else if ((k === 'avant' || k === 'apres') && typeof v === 'string') out[k] = v.split(':').map(x => t(`absences.${x}`, { defaultValue: x })).join(', ');
       else if (k === 'type' && typeof v === 'string') out[k] = libelleType(v);
       else out[k] = v;
     }
