@@ -1,3 +1,4 @@
+import { TYPE_LABELS_PAIEMENT } from './libellesPaiement';
 import ExcelJS from 'exceljs';
 
 export async function exportElevesExcel(eleves: Array<{
@@ -120,7 +121,7 @@ export async function exportFinancesExcel(paiements: Array<{
       recu: p.recu_numero ?? '—',
       eleve: p.eleve ? `${p.eleve.prenom_fr} ${p.eleve.nom_fr}` : '—',
       matricule: p.eleve?.matricule ?? '—',
-      type: p.type,
+      type: TYPE_LABELS_PAIEMENT[p.type] ?? p.type,
       montant: typeof p.montant === 'object' && p.montant && 'toNumber' in p.montant ? p.montant.toNumber!() : Number(p.montant),
       statut: p.statut === 'paye' ? 'Payé' : 'Non payé',
       mois: p.mois ?? '—',

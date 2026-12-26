@@ -1,3 +1,4 @@
+import { TYPE_LABELS_PAIEMENT } from '../../utils/libellesPaiement';
 import prisma from '../../config/database';
 import { logAction } from '../../utils/audit';
 import { PaiementEleveInput, BulkPaiementEleveInput, UpdatePaiementEleveInput, PaiementPersonnelInput } from './finances.schema';
@@ -5,12 +6,30 @@ import { NotFoundError } from '../../utils/errors';
 import { declencherPaiementsRecus } from '../alertes/alertes-paiements';
 import { assertInscriptionDeLEcole } from '../../utils/appartenance';
 
-async function genererRecu(): Promise<string> {
-  const now = new Date();
-  const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-  const result = await prisma.$queryRaw<[{ nextval: bigint }]>`SELECT nextval('seq_recu_numero')`;
-  const seq = String(result[0].nextval).padStart(6, '0');
-  return `REC-${ymd}-${seq}`;
+// Numéros de reçu REC-AAAAMMJJ-NNNNNN, à la suite DANS l'école (compteur de MatriculeCounter, type 'R').
+// Au premier appel, le compteur reprend après le dernier reçu de l'école : la suite était commune à toutes.
+async function genererRecus(etablissement_id: string, n: number): Promise<string[]> {
+  const cle = { etablissement_id, type: 'R', annee: '00' };
+  if (!await prisma.matriculeCounter.findUnique({ where: { etablissement_id_type_annee: cle } })) {
+    const [{ max }] = await prisma.$queryRaw<[{ max: number }]>`
+      SELECT COALESCE(MAX(substring(p.recu_numero from '^REC-[0-9]{8}-([0-9]{1,9})$')::int), 0)::int AS max
+      FROM "PaiementEleve" p JOIN "Eleve" e ON e.id = p.eleve_id WHERE e.etablissement_id = ${etablissement_id}`;
+    await prisma.matriculeCounter.createMany({ data: [{ ...cle, last_value: max }], skipDuplicates: true });
+  }
+  const { last_value } = await prisma.matriculeCounter.update({
+    where: { etablissement_id_type_annee: cle }, data: { last_value: { increment: n } },
+  });
+  const jour = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return Array.from({ length: n }, (_, i) => `REC-${jour}-${String(last_value - n + 1 + i).padStart(6, '0')}`);
+}
+
+// Mensualité de l'école : le tarif MENSUALITE de Paramètres > Tarifs, sinon l'ancien réglage de ConfigNotes.
+export async function mensualiteDe(etablissement_id: string): Promise<number> {
+  const [tarif, config] = await Promise.all([
+    prisma.tarif.findFirst({ where: { etablissement_id, code: 'MENSUALITE', actif: true }, select: { montant_defaut: true } }),
+    prisma.configNotes.findUnique({ where: { etablissement_id }, select: { montant_mensualite: true } }),
+  ]);
+  return Number(tarif?.montant_defaut ?? config?.montant_mensualite ?? 7500);
 }
 
 export type PaiementEleveFiltres = { search?: string; type?: string; mois?: number; annee?: number; statut?: string };
@@ -87,7 +106,7 @@ export async function genererPdfPaiementsEleves(etablissement_id: string, f: Pai
   const statutFr = (s: string) => (s === 'paye' ? 'Payé' : s === 'impaye' ? 'Non payé' : s);
   const filtreLabel = [
     f.statut ? `Statut : ${statutFr(f.statut)}` : null,
-    f.type ? `Type : ${f.type}` : null,
+    f.type ? `Type : ${TYPE_LABELS_PAIEMENT[f.type] ?? f.type}` : null,
     f.mois ? `Mois : ${f.mois}` : null,
     f.annee ? `Année : ${f.annee}` : null,
     f.search ? `Recherche : ${f.search}` : null,
@@ -97,7 +116,7 @@ export async function genererPdfPaiementsEleves(etablissement_id: string, f: Pai
     <td>${esc(p.recu_numero ?? '')}</td>
     <td class="l">${esc(p.eleve?.prenom_fr ?? '')} ${esc(p.eleve?.nom_fr ?? '')}</td>
     <td>${esc(p.eleve?.matricule ?? '')}</td>
-    <td class="l">${esc(p.type)}</td>
+    <td class="l">${esc(TYPE_LABELS_PAIEMENT[p.type] ?? p.type)}</td>
     <td class="r">${fmt(Number(p.montant))}</td>
     <td>${statutFr(p.statut)}</td>
     <td>${p.mois ?? ''}/${p.annee ?? ''}</td>
@@ -132,10 +151,6 @@ const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juill
 const MOIS_C = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
 
 // Libellés lisibles des types de paiement ('inscription', 'mensualite'…) ; repli = code brut.
-const TYPE_LABELS_RECU: Record<string, string> = {
-  inscription: 'Frais d\'inscription', mensualite: 'Mensualité', scolarite: 'Scolarité',
-  examen: 'Frais d\'examen', uniforme: 'Uniforme', transport: 'Transport', cantine: 'Cantine', autre: 'Autre',
-};
 
 /** Données du reçu d'un paiement : élève, classes (via l'inscription ou l'année active), établissement. */
 export async function getDonneesRecu(id: string, etablissement_id: string) {
@@ -216,18 +231,18 @@ export async function genererPdfRecu(id: string, etablissement_id: string): Prom
         <div><div class="nom">${esc(etab?.nom_fr ?? '')}</div>
         <div class="sub">${esc([etab?.adresse, etab?.telephone].filter(Boolean).join(' · '))}</div></div>
       </div>
-      <div class="titre"><h1>Reçu de paiement</h1><div class="num">${esc(p.recu_numero ?? '')}</div></div>
+      <div class="titre"><h1>${p.statut === 'impaye' ? 'Paiement en attente' : 'Reçu de paiement'}</h1><div class="num">${esc(p.recu_numero ?? '')}</div></div>
       <table>
         ${ligne('Élève', `${p.eleve.prenom_fr} ${p.eleve.nom_fr}`)}
         ${ligne('Matricule', p.eleve.matricule)}
         ${ligne('Classe', classes)}
         ${ligne('Année scolaire', inscription?.annee_scolaire.libelle)}
-        ${ligne('Motif', TYPE_LABELS_RECU[p.type] ?? p.type)}
+        ${ligne('Motif', TYPE_LABELS_PAIEMENT[p.type] ?? p.type)}
         ${ligne('Période', periode)}
         ${ligne('Date', date)}
       </table>
-      <div class="montant"><div class="lbl">Montant reçu</div><div class="val">${montant} ${esc(devise)}</div></div>
-      ${p.statut === 'impaye' ? '<div class="statut">Paiement enregistré comme NON PAYÉ</div>' : ''}
+      <div class="montant"><div class="lbl">${p.statut === 'impaye' ? 'Montant non payé' : 'Montant reçu'}</div><div class="val">${montant} ${esc(devise)}</div></div>
+      ${p.statut === 'impaye' ? '<div class="statut">Ce document ne vaut pas reçu : la somme n\'a pas été encaissée.</div>' : ''}
       <div class="sign">
         <div><div class="zone"></div>Le parent / payeur</div>
         <div><div class="zone">${etab?.cachet_url ? `<img src="${esc(etab.cachet_url)}" alt=""/>` : ''}</div>Cachet et signature</div>
@@ -303,7 +318,7 @@ export async function creerPaiementEleve(etablissement_id: string, data: Paiemen
       montant: data.montant,
       mois: data.mois,
       annee: data.annee,
-      recu_numero: data.recu_numero || await genererRecu(),
+      recu_numero: data.recu_numero || (await genererRecus(etablissement_id, 1))[0],
     },
     include: { eleve: true },
   });
@@ -322,9 +337,7 @@ export async function bulkCreerPaiementEleve(etablissement_id: string, data: Bul
   if (eleves.length === 0) throw new Error('Aucun élève valide trouvé');
   await assertInscriptionDeLEcole(etablissement_id, data.inscription_id);
 
-  // Les numéros de reçu sont générés via une séquence PostgreSQL non transactionnelle
-  // (les séquences ne rollback pas), donc on les génère avant la transaction.
-  const recuNumeros = await Promise.all(eleves.map(() => genererRecu()));
+  const recuNumeros = await genererRecus(etablissement_id, eleves.length);
 
   const created = await prisma.$transaction(
     eleves.map((e, i) =>
@@ -453,18 +466,15 @@ export async function getStatsMensuels(etablissement_id: string, nbMois = 6) {
     periodes.push({ mois: d.getMonth() + 1, annee: d.getFullYear() });
   }
 
-  // Une seule requête groupée au lieu de N requêtes séquentielles
-  const annees = [...new Set(periodes.map(p => p.annee))];
-  const rows = await prisma.paiementEleve.groupBy({
-    by: ['mois', 'annee'],
-    where: {
-      eleve: { etablissement_id },
-      annee: { in: annees },
-    },
-    _sum: { montant: true },
-  });
+  // Sommes par date d'encaissement (et non par mois dû), sans les paiements marqués « non payé ».
+  const rows = await prisma.$queryRaw<{ mois: number; annee: number; total: number }[]>`
+    SELECT EXTRACT(MONTH FROM p.created_at)::int AS mois, EXTRACT(YEAR FROM p.created_at)::int AS annee, SUM(p.montant)::float AS total
+    FROM "PaiementEleve" p JOIN "Eleve" e ON e.id = p.eleve_id
+    WHERE e.etablissement_id = ${etablissement_id} AND p.statut = 'paye'
+      AND p.created_at >= ${new Date(Date.UTC(periodes[0].annee, periodes[0].mois - 1, 1))}
+    GROUP BY 1, 2`;
 
-  const totauxMap = new Map(rows.map(r => [`${r.mois}-${r.annee}`, Number(r._sum.montant ?? 0)]));
+  const totauxMap = new Map(rows.map(r => [`${r.mois}-${r.annee}`, r.total]));
 
   return periodes.map(({ mois, annee }) => ({
     label: `${MOIS_LABELS[mois - 1]} ${annee}`,
@@ -478,24 +488,16 @@ export async function getStatsFinances(etablissement_id: string) {
   const now = new Date();
   const moisCourant = now.getMonth() + 1;
   const anneeCourante = now.getFullYear();
+  // Encaissé ce mois : selon la date d'encaissement, quel que soit le mois payé.
+  const encaisses = {
+    eleve: { etablissement_id }, statut: 'paye',
+    created_at: { gte: new Date(Date.UTC(anneeCourante, moisCourant - 1, 1)), lt: new Date(Date.UTC(anneeCourante, moisCourant, 1)) },
+  };
 
-  const [totalEncaisse, nbPaiements, totalProfesseurs] = await Promise.all([
-    prisma.paiementEleve.aggregate({
-      where: {
-        eleve: { etablissement_id },
-        mois: moisCourant,
-        annee: anneeCourante,
-      },
-      _sum: { montant: true },
-      _count: true,
-    }),
-    prisma.paiementEleve.count({
-      where: {
-        eleve: { etablissement_id },
-        mois: moisCourant,
-        annee: anneeCourante,
-      },
-    }),
+  const [totalEncaisse, nbPaiements, mensualite, totalProfesseurs] = await Promise.all([
+    prisma.paiementEleve.aggregate({ where: encaisses, _sum: { montant: true } }),
+    prisma.paiementEleve.count({ where: encaisses }),
+    mensualiteDe(etablissement_id),
     prisma.paiementPersonnel.aggregate({
       where: {
         personnel: { utilisateur: { etablissement_id } },
@@ -513,6 +515,7 @@ export async function getStatsFinances(etablissement_id: string) {
     // JSON (le type annoncé est number). Sans conversion, tout calcul futur concaténerait.
     total_encaisse_eleves: Number(totalEncaisse._sum.montant ?? 0),
     nb_paiements_eleves: nbPaiements,
+    mensualite,
     total_paye_professeurs: Number(totalProfesseurs._sum.net_a_payer ?? 0),
   };
 }
@@ -551,8 +554,7 @@ export async function getReliquats(
   if (!anneeScolaire) return [];
 
   const moisDus = unMois ? [unMois] : moisEcoules(anneeScolaire.date_debut, anneeScolaire.date_fin, maintenant);
-  const config = await prisma.configNotes.findUnique({ where: { etablissement_id } });
-  const montantMensualite = Number(config?.montant_mensualite ?? 7500);
+  const montantMensualite = await mensualiteDe(etablissement_id);
 
   const eleves = await prisma.eleve.findMany({
     where: { etablissement_id, inscriptions: { some: { annee_scolaire_id: anneeScolaire.id, statut: 'actif' } } },

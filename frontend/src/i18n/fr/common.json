@@ -930,6 +930,7 @@
     "creer_btn_label": "Créer"
   },
   "finance": {
+    "paiements_enregistres": "{{count}} paiement(s) enregistré(s)",
     "titre": "Finances",
     "paiements_eleves": "Paiements élèves",
     "reliquats": "Reliquats",

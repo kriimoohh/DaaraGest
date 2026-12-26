@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import prisma from '../../config/database';
-import { creerPaiementEleve, bulkCreerPaiementEleve, getDonneesRecu } from './finances.service';
+import { creerPaiementEleve, bulkCreerPaiementEleve, getDonneesRecu, getStatsFinances, getStatsMensuels } from './finances.service';
 
 // Test d'INTÉGRATION (DB réelle) : la création de paiement dépend de la séquence
 // PostgreSQL seq_recu_numero, qui n'existe que si les migrations l'ont créée. Un
@@ -19,6 +19,8 @@ async function creerEleve(id: string) {
 afterAll(async () => {
   await prisma.paiementEleve.deleteMany({ where: { eleve: { etablissement_id: etabId } } });
   await prisma.eleve.deleteMany({ where: { etablissement_id: etabId } });
+  await prisma.matriculeCounter.deleteMany({ where: { etablissement_id: etabId } });
+  await prisma.tarif.deleteMany({ where: { etablissement_id: etabId } });
   await prisma.etablissement.deleteMany({ where: { id: etabId } });
   await prisma.$disconnect();
 });
@@ -38,6 +40,34 @@ describe('Paiements élèves (séquence de reçus)', () => {
     expect(r.count).toBe(2);
     const recus = new Set(r.paiements.map(p => p.recu_numero));
     expect(recus.size).toBe(2);
+  });
+
+  it('numérote les reçus à la suite dans l\'école, y compris en parallèle', async () => {
+    const ps = await Promise.all([1, 2, 3].map(() => creerPaiementEleve(etabId, { eleve_id: eleveId, type: 'autre', montant: 1 }, 'acteur')));
+    expect(ps.map(p => Number(p.recu_numero!.slice(-6))).sort((a, b) => a - b)).toEqual([4, 5, 6]);
+    await prisma.paiementEleve.deleteMany({ where: { id: { in: ps.map(p => p.id) } } });
+  });
+
+  it('reprend après le dernier reçu existant quand le compteur n\'existe pas encore', async () => {
+    await prisma.matriculeCounter.deleteMany({ where: { etablissement_id: etabId } });
+    const ancien = await prisma.paiementEleve.create({ data: { eleve_id: eleveId, type: 'autre', montant: 1, recu_numero: 'REC-20260101-000041' } });
+    const p = await creerPaiementEleve(etabId, { eleve_id: eleveId, type: 'autre', montant: 1 }, 'acteur');
+    expect(p.recu_numero).toMatch(/-000042$/);
+    await prisma.paiementEleve.deleteMany({ where: { id: { in: [ancien.id, p.id] } } });
+  });
+
+  it('stats : compte par date d\'encaissement, sans les « non payé », et donne la mensualité du tarif', async () => {
+    const avant = await getStatsFinances(etabId);
+    expect(avant.mensualite).toBe(7500);
+    await prisma.tarif.create({ data: { etablissement_id: etabId, code: 'MENSUALITE', libelle_fr: 'Mensualité', montant_defaut: 12000 } });
+    // Payé aujourd'hui pour un mois passé : c'est bien un encaissement de ce mois-ci.
+    const p = await creerPaiementEleve(etabId, { eleve_id: eleveId, type: 'mensualite', montant: 5000, mois: 1, annee: 2020 }, 'acteur');
+    const np = await prisma.paiementEleve.create({ data: { eleve_id: eleveId, type: 'mensualite', montant: 9000, statut: 'impaye' } });
+    const apres = await getStatsFinances(etabId);
+    expect(apres.total_encaisse_eleves - avant.total_encaisse_eleves).toBe(5000);
+    expect(apres.mensualite).toBe(12000);
+    expect((await getStatsMensuels(etabId)).at(-1)!.total).toBe(apres.total_encaisse_eleves);
+    await prisma.paiementEleve.deleteMany({ where: { id: { in: [p.id, np.id] } } });
   });
 
   it('reçu : retrouve élève, classe (via l\'année active) et établissement ; refuse un autre établissement', async () => {

@@ -25,6 +25,12 @@ const NIVEAUX = [
   '6e', '5e', '4e', '3e', 'Seconde', 'Première', 'Terminale',
 ];
 
+// Mêmes codes que FONCTION_VALUES (personnel.schema).
+const FONCTIONS = [
+  ['ENSEIGNANT', 'Enseignant'], ['DIRECTEUR', 'Directeur'], ['SURVEILLANT', 'Surveillant'],
+  ['AGENT_SCOLARITE', 'Agent de scolarité'], ['COMPTABLE', 'Comptable'], ['AGENT_ENTRETIEN', "Agent d'entretien"],
+] as const;
+
 type Referentiel = {
   domaines: { code: string; nom_fr: string; ordre: number }[];
   matieres: { nom_fr: string; nom_ar: string; code_court: string; domaine_code: string; filiere: string; type_note: string; ordre_bulletin: number }[];
@@ -98,6 +104,13 @@ export async function creerEtablissement(input: CreerEtablissementInput, acteur:
     });
     await tx.niveau.createMany({
       data: NIVEAUX.map((libelle, i) => ({ etablissement_id: etab.id, libelle, ordre: i + 1 })),
+    });
+    await tx.fonction.createMany({
+      data: FONCTIONS.map(([code, libelle_fr], ordre) => ({ etablissement_id: etab.id, code, libelle_fr, ordre, supprimable: false })),
+    });
+    // Montant de départ, à régler par l'école dans Paramètres > Tarifs : c'est lui qui sert aux reliquats.
+    await tx.tarif.create({
+      data: { etablissement_id: etab.id, code: 'MENSUALITE', libelle_fr: 'Mensualité', montant_defaut: 7500, periodicite: 'mensuel' },
     });
     if (input.annee) {
       await tx.anneeScolaire.create({

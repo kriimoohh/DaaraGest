@@ -1,3 +1,4 @@
+import { TYPE_LABELS_PAIEMENT } from '../../utils/libellesPaiement';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { PDFOptions } from 'puppeteer';
 import prisma from '../../config/database';
@@ -302,7 +303,11 @@ export async function rapportBilanFinancier(
 
   const [paiementsEleves, paiementsProfs, config] = await Promise.all([
     prisma.paiementEleve.findMany({
-      where: { eleve: { etablissement_id }, mois, annee },
+      // Encaissements du mois : par date de paiement, sans les « non payé » (comme le tableau de bord).
+      where: {
+        eleve: { etablissement_id }, statut: 'paye',
+        created_at: { gte: new Date(Date.UTC(annee, mois - 1, 1)), lt: new Date(Date.UTC(annee, mois, 1)) },
+      },
       include: { eleve: { select: { nom_fr: true, prenom_fr: true, matricule: true } } },
       orderBy: { created_at: 'desc' },
     }),
@@ -332,7 +337,7 @@ export async function rapportBilanFinancier(
       ...paiementsEleves.map(p => [
         new Date(p.created_at).toLocaleDateString('fr-FR'),
         p.eleve.matricule, `${p.eleve.nom_fr} ${p.eleve.prenom_fr}`,
-        p.type, Number(p.montant),
+        TYPE_LABELS_PAIEMENT[p.type] ?? p.type, Number(p.montant),
       ]),
     ];
     return {
@@ -371,7 +376,7 @@ ${paiementsEleves.map(p => `<tr>
   <td>${new Date(p.created_at).toLocaleDateString('fr-FR')}</td>
   <td>${esc(p.eleve.matricule)}</td>
   <td>${esc(p.eleve.nom_fr)} ${esc(p.eleve.prenom_fr)}</td>
-  <td>${esc(p.type)}</td>
+  <td>${esc(TYPE_LABELS_PAIEMENT[p.type] ?? p.type)}</td>
   <td style="text-align:right;font-family:monospace">${Number(p.montant).toLocaleString('fr-FR')}</td>
 </tr>`).join('')}
 </tbody></table>
