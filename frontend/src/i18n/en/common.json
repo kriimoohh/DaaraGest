@@ -862,6 +862,10 @@
     "prevenir": "Notify"
   },
   "evaluation": {
+    "info_notes": "Marks entered",
+    "info_moyenne": "Average",
+    "info_min": "Lowest",
+    "info_max": "Highest",
     "titre": "Formative assessments",
     "creer_btn": "+ Create an assessment",
     "creer_titre": "New assessment",

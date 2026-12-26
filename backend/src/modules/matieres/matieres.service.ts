@@ -16,7 +16,7 @@ const exposeCode = <T extends MatiereAvecRefs>(m: T) => ({ ...m, filiere: m.fili
 export async function listerMatieres(etablissement_id: string, filiere?: string) {
   const rows = await prisma.matiere.findMany({
     where: { etablissement_id, active: true, ...(filiere ? { filiere_ref: { code: filiere } } : {}) },
-    orderBy: [{ filiere_ref: { code: 'asc' } }, { ordre_bulletin: 'asc' }],
+    orderBy: [{ filiere_ref: { code: 'asc' } }, { ordre_bulletin: 'asc' }, { nom_fr: 'asc' }],
     include: INCLUDE_MATIERE,
   });
   return rows.map(exposeCode);

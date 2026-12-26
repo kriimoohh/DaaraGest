@@ -22,7 +22,7 @@ interface Eleve         { id: string; nom_fr: string; prenom_fr: string; matricu
 interface Evaluation {
   id: string; titre: string; type: string; date: string;
   coefficient: number; note_max: number; periode: number;
-  classe: { nom_fr: string }; matiere: { nom_fr: string; nom_ar: string };
+  matiere_id: string; classe: { nom_fr: string }; matiere: { nom_fr: string; nom_ar: string };
   _count: { notes_eleves: number };
 }
 interface NoteEval {
@@ -178,14 +178,16 @@ export function EvaluationsPage() {
   };
 
   const submitForm = async () => {
-    if (!form.titre || !form.type.trim() || !form.date || !classeId || !matiereId || !anneeId) {
+    // Sans filtre de matière, une évaluation modifiée garde la sienne.
+    const matiere_id = matiereId || editTarget?.matiere_id;
+    if (!form.titre || !form.type.trim() || !form.date || !classeId || !matiere_id || !anneeId) {
       toast.error(t('evaluation.err_champs_obligatoires')); return;
     }
     setSubmitting(true);
     try {
       const body = {
         titre: form.titre, type: form.type,
-        date: form.date, classe_id: classeId, matiere_id: matiereId,
+        date: form.date, classe_id: classeId, matiere_id,
         annee_scolaire_id: anneeId, periode: parseInt(form.periode),
         coefficient: parseFloat(form.coefficient), note_max: parseFloat(form.note_max),
       };
@@ -216,6 +218,10 @@ export function EvaluationsPage() {
   ];
 
   // ── Vue saisie des notes ────────────────────────────────────────────────────
+  // Notes saisies à l'écran (absents exclus) : moyenne, plus basse et plus haute.
+  const valeurs = eleves.filter(e => !absentsMap[e.id]).map(e => parseFloat(notesMap[e.id])).filter(v => !Number.isNaN(v));
+  const fmtNote = (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 2 });
+
   if (activeEval) {
     return (
       <>
@@ -237,6 +243,12 @@ export function EvaluationsPage() {
             <span><strong>{t('evaluation.info_coeff')} :</strong> {activeEval.coefficient}</span>
             <span><strong>{t('evaluation.info_bareme')} :</strong> /{activeEval.note_max}</span>
             <span><strong>{t('evaluation.info_date')} :</strong> {new Date(activeEval.date).toLocaleDateString(locale)}</span>
+            {valeurs.length > 0 && <>
+              <span><strong>{t('evaluation.info_notes')} :</strong> {valeurs.length}</span>
+              <span><strong>{t('evaluation.info_moyenne')} :</strong> {fmtNote(valeurs.reduce((x, y) => x + y, 0) / valeurs.length)}</span>
+              <span><strong>{t('evaluation.info_min')} :</strong> {fmtNote(Math.min(...valeurs))}</span>
+              <span><strong>{t('evaluation.info_max')} :</strong> {fmtNote(Math.max(...valeurs))}</span>
+            </>}
           </div>
         </div>
 
@@ -389,7 +401,7 @@ export function EvaluationsPage() {
                         {canEdit && (
                           <button className="tb-btn" onClick={() => openEdit(ev)} title={t('evaluation.tt_modifier')} aria-label={t('evaluation.tt_modifier')}>
                             <svg width={14} height={14} viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                              <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>
                             </svg>
                           </button>
                         )}

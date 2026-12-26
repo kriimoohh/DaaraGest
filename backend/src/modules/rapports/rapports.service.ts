@@ -290,6 +290,16 @@ ${rows.map(r => {
   return { buffer, mime: 'application/pdf', filename: `resultats-${classe.nom_fr}.pdf` };
 }
 
+/** Titres de colonnes courts et distincts : le code de la matière, sinon le début du nom, allongé si deux matières se confondent. */
+export function abreger(matieres: { id: string; nom_fr: string; code_court: string | null }[]): Record<string, string> {
+  const titre = (m: (typeof matieres)[number], n: number) => m.code_court ?? m.nom_fr.slice(0, n).trim();
+  return Object.fromEntries(matieres.map(m => {
+    let n = 5;
+    while (n < m.nom_fr.length && matieres.some(x => x.id !== m.id && titre(x, n) === titre(m, n))) n++;
+    return [m.id, titre(m, n)];
+  }));
+}
+
 // ─── Rapport bilan financier ─────────────────────────────────────────────────
 
 export async function rapportBilanFinancier(
@@ -527,16 +537,7 @@ export async function rapportGrilleIef(
   const noteWhere: Record<string, unknown> = { eleve_id: { in: eleveIds }, annee_scolaire_id, matiere_id: { in: [...programme.matiereIds] } };
   if (periode && periode > 0) noteWhere.periode = periode;
 
-  const [notes, absentRecords] = await Promise.all([
-    prisma.note.findMany({ where: noteWhere, include: { matiere: { include: { domaine: true } } } }),
-    prisma.absenceEleve.findMany({
-      where: { classe_id, annee_scolaire_id, statut: 'absent', eleve_id: { in: eleveIds } },
-      select: { eleve_id: true },
-      distinct: ['eleve_id'],
-    }),
-  ]);
-
-  const absentSet = new Set(absentRecords.map(a => a.eleve_id));
+  const notes = await prisma.note.findMany({ where: noteWhere, include: { matiere: { include: { domaine: true } } } });
 
   // Moyenne générale pondérée sur la filière de la classe (cohérent avec les
   // domaines de la grille, déjà scindés par filière) — pas la combinaison FR+AR.
@@ -568,9 +569,10 @@ export async function rapportGrilleIef(
   function sectionI(subset: Inscrip[]) {
     const evalues = subset.filter(i => moyGen.has(i.eleve_id));
     const ontMoy  = evalues.filter(i => (moyGen.get(i.eleve_id) ?? 0) >= seuilMoyenne);
-    const absents = subset.filter(i => absentSet.has(i.eleve_id));
+    // Absents à l'évaluation : les inscrits sans note, pour que absents + évalués = effectif.
+    const absents = evalues.length ? subset.length - evalues.length : 0;
     const pct     = evalues.length ? Math.round((ontMoy.length / evalues.length) * 1000) / 10 : 0;
-    return { eff: subset.length, abs: absents.length, eval: evalues.length, moy: ontMoy.length, pct };
+    return { eff: subset.length, abs: absents, eval: evalues.length, moy: ontMoy.length, pct };
   }
 
   function domReussite(subset: Inscrip[], code: string) {
@@ -1114,7 +1116,7 @@ export async function rapportReleveNotes(
       include: { matiere: { select: { id: true, nom_fr: true, nom_ar: true, code_court: true, ordre_bulletin: true, note_max: true } } },
       // Ordre du Programme (réorganisation par classe) puis ordre_bulletin — identique à
       // la saisie et au relevé « documents », pour que le prof retrouve le même ordre.
-      orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }],
+      orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
     }),
     getTitulaire(classe_id, annee_scolaire_id),
   ]);
@@ -1125,6 +1127,7 @@ export async function rapportReleveNotes(
   const affichage = contexteAffichage(baseNote, await echelleNiveau(classeRaw.niveau_id));
   // Barème effectif par matière = override de classe si présent, sinon échelle établissement.
   const matieres = classeMatieres.map(cm => ({ ...cm.matiere, note_max_eff: Number(cm.note_max_override ?? cm.matiere.note_max ?? baseNote) }));
+  const enTetes = abreger(matieres);
   const eleveIds = inscriptions.map(i => i.eleve_id);
   const nbPeriodes = cfg?.nb_periodes ?? 3;
   const periodes = periode && periode > 0 ? [periode] : Array.from({ length: nbPeriodes }, (_, i) => i + 1);
@@ -1220,7 +1223,7 @@ th{background:#ccc;font-weight:bold;}
     <tr>
       <th>N°</th>
       <th class="lbl">Prénom &amp; Nom</th>
-      ${matieres.map(m => `<th>${esc(m.code_court ?? m.nom_fr.substring(0, 5))}</th>`).join('')}
+      ${matieres.map(m => `<th>${esc(enTetes[m.id])}</th>`).join('')}
       <th>Total</th>
       <th>Moy / ${affichage.base}</th>
       <th>Rang</th>

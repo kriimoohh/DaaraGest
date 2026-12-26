@@ -74,7 +74,7 @@ async function getMatieresDeclasse(
   const rows = await prisma.classeMatiere.findMany({
     where: { classe_id, matiere: { filiere_ref: { code: filiere }, active: true } },
     include: { matiere: true },
-    orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }],
+    orderBy: [{ ordre_override: 'asc' }, { matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
   });
   // Overrides par trimestre (coeff/barème/évaluée spécifiques à une période) — prioritaires.
   const overrides = new Map<string, { coeff: number; note_max: number; evaluee: boolean | null }>();
@@ -101,7 +101,7 @@ async function getMatieresDeclasse(
 async function getMatieres(etablissement_id: string, filiere: 'FR' | 'AR' | 'EN') {
   return prisma.matiere.findMany({
     where: { etablissement_id, filiere_ref: { code: filiere }, active: true },
-    orderBy: { ordre_bulletin: 'asc' },
+    orderBy: [{ ordre_bulletin: 'asc' }, { nom_fr: 'asc' }],
   });
 }
 
@@ -1034,7 +1034,7 @@ export async function getBulletin(id: string, etablissement_id: string) {
     const notesRaw = await prisma.note.findMany({
       where: { eleve_id: bulletin.eleve_id, annee_scolaire_id: bulletin.annee_scolaire_id, periode: { in: periodes }, matiere_id: { in: [...allMatIds] } },
       include: { matiere: true },
-      orderBy: { matiere: { ordre_bulletin: 'asc' } },
+      orderBy: [{ matiere: { ordre_bulletin: 'asc' } }, { matiere: { nom_fr: 'asc' } }],
     });
     const notesIndex = new Map<string, typeof notesRaw[number]>();
     for (const n of notesRaw) notesIndex.set(`${n.periode}|${n.matiere_id}`, n);

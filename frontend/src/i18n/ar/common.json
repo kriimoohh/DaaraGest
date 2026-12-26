@@ -867,6 +867,10 @@
     "prevenir": "إخبار"
   },
   "evaluation": {
+    "info_notes": "النقاط المسجلة",
+    "info_moyenne": "المعدل",
+    "info_min": "أدنى نقطة",
+    "info_max": "أعلى نقطة",
     "titre": "التقييمات التكوينية",
     "creer_btn": "+ إنشاء تقييم",
     "creer_titre": "تقييم جديد",
