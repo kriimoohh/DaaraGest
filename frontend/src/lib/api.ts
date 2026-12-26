@@ -50,7 +50,10 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
     throw new ApiError('Session expirée. Veuillez vous reconnecter.', 401, null);
   }
 
-  const data = await response.json();
+  // Le proxy devant l'API répond en texte (« Too Many Requests », « Bad Gateway ») : message lisible plutôt qu'une erreur de lecture.
+  const data = await response.json().catch(() => {
+    throw new ApiError(i18n.t(response.status === 429 ? 'common.trop_de_requetes' : 'common.erreur_reseau'), response.status, null);
+  });
 
   if (!response.ok) {
     // On préserve le payload complet (utile pour les 409 qui transportent l'impact).

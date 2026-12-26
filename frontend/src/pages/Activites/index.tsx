@@ -274,7 +274,7 @@ export function ActivitesPage() {
             <div className="row" style={{ gap: 8 }}>
               <Button variant="secondary" onClick={() => { setActiveAct(null); setActiveSeance(null); loadActivites(); }}>← Retour</Button>
               {canEdit && activeTab === 'seances' && (
-                <Button onClick={() => { setSeanceForm({ date: '', duree_min: '', notes: '' }); setSeanceModal(true); }}>+ Séance</Button>
+                <Button onClick={() => { setSeanceForm({ date: '', duree_min: '', notes: '' }); setSeanceModal(true); }}>{t('activite.ajouter_seance')}</Button>
               )}
             </div>
           }
@@ -351,7 +351,7 @@ export function ActivitesPage() {
                         style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: '1px solid var(--rule)', background: activeSeance?.id === s.id ? 'var(--paper-2)' : undefined, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 500 }}>{fmtDate(s.date)}</div>
-                          <div style={{ fontSize: 11, color: 'var(--ink-4)' }}>{s.duree_min ? `${s.duree_min} min` : ''} · {s._count.presences} présences</div>
+                          <div style={{ fontSize: 11, color: 'var(--ink-4)' }}>{s.duree_min ? `${s.duree_min} min` : ''} · {t('activite.n_presences', { count: s._count.presences })}</div>
                         </div>
                         {canEdit && (
                           <button className="tb-btn tb-btn-danger" onClick={ev => { ev.stopPropagation(); supprimerSeance(s); }} title={t('actions.supprimer')} aria-label={t('actions.supprimer')}>
@@ -372,7 +372,7 @@ export function ActivitesPage() {
               ) : (
                 <div className="card">
                   <div className="card-hd" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px' }}>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{t('activite.presences_titre')} {fmtDate(activeSeance.date)}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>{t('activite.presences_titre', { date: fmtDate(activeSeance.date) })}</span>
                     {canEdit && <Button onClick={savePresences} loading={savingPresences} size="sm">{t('actions.enregistrer')}</Button>}
                   </div>
                   {inscriptions.length === 0 ? <div className="empty">{t('activite.aucun_inscrit_activite')}</div> : (
@@ -460,7 +460,7 @@ export function ActivitesPage() {
       <PageHeader
         title={t('activite.titre')}
         subtitle={t('activite.subtitle')}
-        action={canEdit && <Button onClick={openCreate}>+ Créer une activité</Button>}
+        action={canEdit && <Button onClick={openCreate}>{t('activite.creer_activite')}</Button>}
       />
 
       {loading ? <div className="empty">{t('common.chargement')}</div>

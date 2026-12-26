@@ -47,7 +47,7 @@ export const APP_ROUTES: AppRoute[] = [
   { path: '/cahier-texte',                key: 'cahier_texte',       roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'], inNav: true },
   { path: '/bulletins',                   key: 'bulletins',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'], inNav: true },
   { path: '/progression',                 key: 'progression',        roles: DIRECTION_LIKE,                  inNav: true },
-  { path: '/activites',                   key: 'activites',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'professeur'], inNav: true },
+  { path: '/activites',                   key: 'activites',          roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire'], inNav: true },
   { path: '/absences',                    key: 'absences',           roles: ALL_ROLES,                       inNav: true },
   { path: '/pointage',                    key: 'pointage',           roles: ['admin', 'directeur', 'conseiller pédagogique', 'gestionnaire', 'pointeur'], inNav: true },
   { path: '/finances',                    key: 'finances',           roles: ['admin', 'gestionnaire', 'agent de scolarité'], inNav: true },

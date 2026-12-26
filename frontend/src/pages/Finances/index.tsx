@@ -12,6 +12,7 @@ import { SearchInput } from '../../components/ui/SearchInput';
 import { Pagination } from '../../components/ui/Pagination';
 import { Segmented } from '../../components/ui/Segmented';
 import { useApi } from '../../hooks/useApi';
+import i18n from '../../i18n';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 
@@ -49,7 +50,9 @@ interface PaiementProf {
 
 // ─── Constantes ──────────────────────────────────────────────────────────────
 
-const MOIS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+// Noms courts des mois dans la langue de l'interface.
+const nomsMois = () => Array.from({ length: 12 }, (_, i) =>
+  new Date(2000, i, 1).toLocaleDateString(i18n.language.startsWith('ar') ? 'ar-SN' : i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR', { month: 'short' }));
 const FILTER_TYPES = [
   { value: '', label: 'finance.tous_types' },
   { value: 'mensualite', label: 'finance.filtre_mensualites' },
@@ -223,7 +226,7 @@ function ProfsTab({ api, formatMontant }: { api: ReturnType<typeof useApi>; form
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="filter-row">
         <Select value={moisF} onChange={(e) => setMoisF(e.target.value)}
-          options={MOIS.map((m, i) => ({ value: String(i + 1), label: m }))} />
+          options={nomsMois().map((m, i) => ({ value: String(i + 1), label: m }))} />
         <Input label="" type="number" value={anneeF} onChange={(e) => setAnneeF(e.target.value)} className="w-24" />
         <Button onClick={() => charger()} variant="secondary" loading={loading}>{t('finance.charger')}</Button>
         <Button onClick={() => setModal(true)}>+ Ajouter paiement</Button>
@@ -231,7 +234,7 @@ function ProfsTab({ api, formatMontant }: { api: ReturnType<typeof useApi>; form
 
       {paiements.length === 0 ? (
         <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--ink-3)' }}>
-          Aucun paiement pour {MOIS[parseInt(moisF)-1]} {anneeF}
+          Aucun paiement pour {nomsMois()[parseInt(moisF)-1]} {anneeF}
         </div>
       ) : (
         <div className="card tbl-wrap">
@@ -247,7 +250,7 @@ function ProfsTab({ api, formatMontant }: { api: ReturnType<typeof useApi>; form
               {paiements.map(p => (
                 <tr key={p.id}>
                   <td style={{ fontWeight: 500, color: 'var(--ink)' }}>{p.personnel.utilisateur.nom_fr}</td>
-                  <td style={{ color: 'var(--ink-3)' }}>{MOIS[p.mois-1]} {p.annee}</td>
+                  <td style={{ color: 'var(--ink-3)' }}>{nomsMois()[p.mois-1]} {p.annee}</td>
                   <td style={{ color: 'var(--ink-2)' }}>{formatMontant(Number(p.montant_brut))}</td>
                   <td>
                     <div style={{ color: 'var(--danger-text)', fontSize: 12 }}>-{formatMontant(Number(p.retenues))}</div>
@@ -289,7 +292,7 @@ function ProfsTab({ api, formatMontant }: { api: ReturnType<typeof useApi>; form
             options={[{ value: '', label: t('common.selectionner') }, ...profs.filter(p => p.personnel).map(p => ({ value: p.personnel!.id, label: p.nom_fr }))]} />
           <div className="grid-2">
             <Select label={t('common.mois')} value={form.mois} onChange={(e) => setForm(f => ({ ...f, mois: e.target.value }))}
-              options={MOIS.map((m, i) => ({ value: String(i + 1), label: m }))} />
+              options={nomsMois().map((m, i) => ({ value: String(i + 1), label: m }))} />
             <Input label={t('common.annee')} type="number" value={form.annee} onChange={(e) => setForm(f => ({ ...f, annee: e.target.value }))} />
           </div>
           <div className="grid-3">
@@ -636,7 +639,7 @@ export function FinancesPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="filter-row" style={{ flexWrap: 'wrap' }}>
             <Select value={mois} onChange={e => setMois(e.target.value)}
-              options={[{ value: '', label: t('finance.toute_annee') }, ...MOIS.map((m, i) => ({ value: String(i+1), label: m }))]} />
+              options={[{ value: '', label: t('finance.toute_annee') }, ...nomsMois().map((m, i) => ({ value: String(i+1), label: m }))]} />
             {/* Sans mois choisi, la liste couvre toute l'année scolaire active : l'année civile n'a pas de sens. */}
             {mois && <Input label="" type="number" value={annee} onChange={e => setAnnee(e.target.value)} />}
             <Button variant="secondary" onClick={charger} loading={loading}>{t('finance.actualiser')}</Button>
@@ -680,7 +683,7 @@ export function FinancesPage() {
                         <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{r.eleve.matricule}</td>
                         <td><Badge label={String(r.nb_mois_dus)} variant="error" /></td>
                         <td style={{ fontSize: 12 }}>
-                          {r.mois_manquants.map(m => `${MOIS[m.mois-1]} ${m.annee}`).join(', ')}
+                          {r.mois_manquants.map(m => `${nomsMois()[m.mois-1]} ${m.annee}`).join(', ')}
                         </td>
                         <td style={{ fontWeight: 600, color: 'var(--danger-text)' }}>{formatMontant(r.montant_du)}</td>
                         <td>
@@ -763,7 +766,7 @@ export function FinancesPage() {
           <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12, color: 'var(--ink-3)', flexShrink: 0 }}>{t('finance.periode_filtre_label')}</span>
             <Select value={mois} onChange={e => setMois(e.target.value)}
-              options={[{ value: '', label: t('finance.tous_les_mois') }, ...MOIS.map((m, i) => ({ value: String(i+1), label: m }))]} />
+              options={[{ value: '', label: t('finance.tous_les_mois') }, ...nomsMois().map((m, i) => ({ value: String(i+1), label: m }))]} />
             <Input label="" type="number" value={annee} onChange={e => setAnnee(e.target.value)} />
             <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
               <Button variant="secondary" onClick={() => exportPaiements('excel')} loading={exporting === 'excel'}>⬇ Excel</Button>
@@ -790,7 +793,7 @@ export function FinancesPage() {
                         <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.eleve.matricule}</td>
                         <td><Badge label={TYPE_LABELS[p.type] ?? p.type} variant="info" /></td>
                         <td style={{ fontWeight: 600 }}>{formatMontant(p.montant)}</td>
-                        <td>{p.mois ? `${MOIS[p.mois-1]} ${p.annee}` : '—'}</td>
+                        <td>{p.mois ? `${nomsMois()[p.mois-1]} ${p.annee}` : '—'}</td>
                         <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.recu_numero ?? '—'}</td>
                         <td><Badge label={STATUT_LABELS[p.statut] ?? p.statut} variant={p.statut === 'paye' ? 'success' : 'warning'} /></td>
                         <td>
@@ -829,7 +832,7 @@ export function FinancesPage() {
           </div>
           <div className="grid-2">
             <Select label={t('common.mois')} value={form.mois} onChange={e => setForm(f => ({ ...f, mois: e.target.value }))}
-              options={MOIS.map((m, i) => ({ value: String(i+1), label: m }))} />
+              options={nomsMois().map((m, i) => ({ value: String(i+1), label: m }))} />
             <Input label={t('common.annee')} type="number" value={form.annee}
               onChange={e => setForm(f => ({ ...f, annee: e.target.value }))} />
           </div>
@@ -878,7 +881,7 @@ export function FinancesPage() {
             </div>
             <div className="grid-3">
               <Select label={t('common.mois')} value={editForm.mois} onChange={e => setEditForm(f => ({ ...f, mois: e.target.value }))}
-                options={[{ value: '', label: '—' }, ...MOIS.map((m, i) => ({ value: String(i+1), label: m }))]} />
+                options={[{ value: '', label: '—' }, ...nomsMois().map((m, i) => ({ value: String(i+1), label: m }))]} />
               <Input label={t('common.annee')} type="number" value={editForm.annee}
                 onChange={e => setEditForm(f => ({ ...f, annee: e.target.value }))} />
               <Select label="Statut" value={editForm.statut} onChange={e => setEditForm(f => ({ ...f, statut: e.target.value }))}

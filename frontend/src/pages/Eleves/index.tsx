@@ -571,6 +571,7 @@ export function ElevesPage() {
       await api.post(`/api/v1/eleves/${inscModal.id}/inscrire`, { annee_scolaire_id: inscForm.annee_scolaire_id, classes });
       toast.success(t('eleve.ok_inscrit'));
       setInscModal(null);
+      fetchEleves(); // la classe apparaît tout de suite dans la liste
     } catch (err) {
       toast.error((err as Error).message || t('eleve.err_inscription'));
     } finally {

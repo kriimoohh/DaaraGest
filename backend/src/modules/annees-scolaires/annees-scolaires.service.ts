@@ -3,10 +3,16 @@ import { AnneeScolaireInput } from './annees-scolaires.schema';
 import { NotFoundError } from '../../utils/errors';
 
 export async function listerAnneesScolaires(etablissement_id: string) {
-  return prisma.anneeScolaire.findMany({
-    where: { etablissement_id },
-    orderBy: { date_debut: 'desc' },
-  });
+  const [annees, inscrits] = await Promise.all([
+    prisma.anneeScolaire.findMany({ where: { etablissement_id }, orderBy: { date_debut: 'desc' } }),
+    // Un élève inscrit deux fois la même année ne compte qu'une fois.
+    prisma.$queryRaw<{ id: string; n: number }[]>`
+      SELECT i.annee_scolaire_id AS id, COUNT(DISTINCT i.eleve_id)::int AS n
+      FROM "Inscription" i JOIN "AnneeScolaire" a ON a.id = i.annee_scolaire_id
+      WHERE a.etablissement_id = ${etablissement_id} AND i.statut = 'actif' GROUP BY 1`,
+  ]);
+  const nb = new Map(inscrits.map(i => [i.id, i.n]));
+  return annees.map(a => ({ ...a, nb_eleves: nb.get(a.id) ?? 0 }));
 }
 
 export async function creerAnneeScolaire(etablissement_id: string, data: AnneeScolaireInput) {

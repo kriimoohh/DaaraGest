@@ -565,6 +565,7 @@
     "annuel": "سنوي"
   },
   "annee_scolaire": {
+    "a_venir": "قادمة",
     "titre": "السنوات الدراسية",
     "reconduire_btn": "تجديد الأقسام",
     "reconduire_titre": "تجديد الأقسام إلى {{libelle}}",
@@ -688,6 +689,11 @@
     "code_AUTRE": "أخرى"
   },
   "note": {
+    "n_matieres": "المواد: {{count}}",
+    "unite_notes": "نقطة",
+    "coeff_court": "المعامل",
+    "total_notes": "مجموع النقاط",
+    "tt_total_notes": "المجموع الخام لكل النقاط المسجلة، بدون معامل (كما في كشف النقاط)",
     "titre": "الدرجات",
     "saisie": "إدخال الدرجات",
     "saisie_eyebrow": "إدخال جماعي",
@@ -1708,6 +1714,8 @@
     "telecharger_recu": "تنزيل الوصل"
   },
   "activite": {
+    "creer_activite": "+ إنشاء نشاط",
+    "n_presences": "الحضور: {{count}}",
     "titre": "الأنشطة اللاصفية",
     "subtitle": "رياضة ونوادٍ وورشات وأنشطة أخرى",
     "creer": "+ إنشاء نشاط",
@@ -2154,6 +2162,7 @@
     "param_HEURE_RETARD": "وقت الدخول"
   },
   "common": {
+    "trop_de_requetes": "طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
     "erreur_reseau": "تعذّر الاتصال بالخادم. تحقق من الشبكة وأعد المحاولة.",
     "actif": "نشط",
     "inactif": "غير نشط",

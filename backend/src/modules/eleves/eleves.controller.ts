@@ -25,7 +25,7 @@ export async function listerHandler(
   request: FastifyRequest, reply: FastifyReply
 ) {
   const { etablissement_id } = request.user as JwtPayload;
-  const { page, limit, search, classe_id, actif, sexe, sortBy, sortDir } = request.query as Record<string, string | undefined>;
+  const { page, limit, search, classe_id, actif, sexe, sortBy, sortDir, annee_scolaire_id } = request.query as Record<string, string | undefined>;
   const data = await listerEleves(
     etablissement_id,
     page ? parseInt(page) : 1,
@@ -38,6 +38,7 @@ export async function listerHandler(
     sortBy,
     sortDir as 'asc' | 'desc' | undefined,
     await porteeDe(request.user as JwtPayload),
+    annee_scolaire_id,
   );
   return reply.send(data);
 }
