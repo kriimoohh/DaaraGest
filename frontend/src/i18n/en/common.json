@@ -2274,7 +2274,11 @@
       "CompteFamille": "Family access",
       "JustificationAbsence": "Absence justification",
       "CompteEleve": "Student account",
-      "ModuleEtablissement": "School module"
+      "ModuleEtablissement": "School module",
+      "Evaluation": "Assessment",
+      "NoteEvaluation": "Assessment grades",
+      "AbsenceEleve": "Attendance",
+      "EvenementCalendrier": "Calendar event"
     },
     "phrases": {
       "defaut": "performed an action: {{action}} — {{entite}}",
@@ -2342,7 +2346,19 @@
       "ESPACE_ELEVE.fiches": "printed {{count}} student login sheet(s) for class {{classe}}",
       "ESPACE_ELEVE.reinitialise": "reset the student password of {{nom}} ({{matricule}})",
       "ESPACE_ELEVE.desactive": "closed the student space of {{nom}} ({{matricule}})",
-      "ESPACE_ELEVE.reactive": "reopened the student space of {{nom}} ({{matricule}})"
+      "ESPACE_ELEVE.reactive": "reopened the student space of {{nom}} ({{matricule}})",
+      "CREATE.Evaluation": "created the assessment “{{titre}}”: {{classe}}, {{matiere}}",
+      "UPDATE.Evaluation": "edited the assessment “{{titre}}”: {{classe}}, {{matiere}}",
+      "UPDATE.Evaluation.bareme": "changed the maximum grade of the assessment “{{titre}}” ({{classe}}, {{matiere}}): /{{ancienne}} → /{{nouvelle}}",
+      "DELETE.Evaluation": "deleted the assessment “{{titre}}” ({{classe}}, {{matiere}}) and its {{count}} grade(s)",
+      "CREATE.NoteEvaluation": "entered {{count}} result(s) for the assessment “{{titre}}”: {{classe}}, {{matiere}}",
+      "UPDATE.NoteEvaluation": "corrected {{count}} grade(s) of the assessment “{{titre}}” ({{classe}}, {{matiere}}) — {{corrections}}",
+      "CREATE.AbsenceEleve": "took attendance for class {{classe}} on {{date}}: {{count}} student(s), {{absents}} absent, {{retards}} late",
+      "UPDATE.AbsenceEleve": "changed the attendance of class {{classe}} on {{date}} for {{count}} student(s): {{eleves}}",
+      "UPDATE.AbsenceEleve.un": "changed the attendance of {{eleve}} ({{classe}}, {{date}}): {{avant}} → {{apres}}",
+      "CREATE.EvenementCalendrier": "added “{{titre}}” to the calendar ({{du}} to {{au}})",
+      "UPDATE.EvenementCalendrier": "edited the event “{{titre}}” ({{du}} to {{au}})",
+      "DELETE.EvenementCalendrier": "deleted “{{titre}}” from the calendar ({{du}} to {{au}})"
     },
     "hier": "Yesterday",
     "erreur_chargement": "Unable to load the log. Try again; if the problem continues, sign out and sign back in.",

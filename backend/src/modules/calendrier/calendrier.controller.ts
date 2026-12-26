@@ -25,22 +25,22 @@ export async function creerHandler(request: FastifyRequest, reply: FastifyReply)
 }
 
 export async function modifierHandler(request: FastifyRequest, reply: FastifyReply) {
-  const { etablissement_id } = request.user as JwtPayload;
+  const { etablissement_id, id: acteurId } = request.user as JwtPayload;
   const { id } = request.params as { id: string };
   const parsed = evenementSchema.partial().safeParse(request.body);
   if (!parsed.success) return reply.status(400).send({ error: parsed.error.errors[0].message });
   try {
-    return reply.send(await modifierEvenement(id, etablissement_id, parsed.data));
+    return reply.send(await modifierEvenement(id, etablissement_id, parsed.data, acteurId));
   } catch (err) {
     return reply.status(400).send({ error: (err as Error).message });
   }
 }
 
 export async function supprimerHandler(request: FastifyRequest, reply: FastifyReply) {
-  const { etablissement_id } = request.user as JwtPayload;
+  const { etablissement_id, id: acteurId } = request.user as JwtPayload;
   const { id } = request.params as { id: string };
   try {
-    await supprimerEvenement(id, etablissement_id);
+    await supprimerEvenement(id, etablissement_id, acteurId);
     return reply.send({ success: true });
   } catch (err) {
     return reply.status(400).send({ error: (err as Error).message });

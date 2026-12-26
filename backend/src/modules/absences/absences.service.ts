@@ -6,6 +6,8 @@ import { elevesJustifiesLe } from '../justifications/justifications.service';
 import { assertProfPeutAccederClasse } from '../../utils/teachingPolicy';
 import { filtreClasseId, type Portee } from '../../utils/portee';
 import { assertDateNonVacances } from '../../utils/calendrier';
+import { logAction } from '../../utils/audit';
+import type { CorrectionAudit } from '../audit/audit-phrases';
 import { NotFoundError } from '../../utils/errors';
 
 export async function getElevesJour(
@@ -84,6 +86,31 @@ export async function listerAbsences(
   return { total, page, limit, data: items };
 }
 
+type EtatAppel = { eleve_id: string; statut: string; justifiee: boolean; motif: string | null; heure_arrivee: string | null };
+/** « absent », « absent:justifiee »… : traduit par la page Journal. */
+const codeStatut = (a: EtatAppel) => (a.justifiee && a.statut !== 'present' ? `${a.statut}:justifiee` : a.statut);
+
+/** Journal : une ligne pour les élèves appelés, une autre pour ceux dont l'appel déjà fait a changé. Rien si tout est identique. */
+async function journaliserAppel(etablissement_id: string, acteurId: string, classe_id: string, date: Date, avant: EtatAppel[], apres: EtatAppel[]) {
+  const parEleve = new Map(avant.map(a => [a.eleve_id, a]));
+  const nouveaux = apres.filter(a => !parEleve.has(a.eleve_id));
+  const corrections: CorrectionAudit[] = apres.flatMap(a => {
+    const v = parEleve.get(a.eleve_id);
+    const change = v && (codeStatut(v) !== codeStatut(a) || v.motif !== a.motif || v.heure_arrivee !== a.heure_arrivee);
+    return change ? [{ eleve_id: a.eleve_id, avant: codeStatut(v), apres: codeStatut(a) }] : [];
+  });
+  const contexte = { classe_id, date: date.toISOString().slice(0, 10) };
+  if (nouveaux.length) {
+    await logAction(etablissement_id, acteurId, 'CREATE', 'AbsenceEleve', 'bulk', {
+      ...contexte, count: nouveaux.length,
+      absents: nouveaux.filter(a => a.statut === 'absent').length, retards: nouveaux.filter(a => a.statut === 'retard').length,
+    });
+  }
+  if (corrections.length) {
+    await logAction(etablissement_id, acteurId, 'UPDATE', 'AbsenceEleve', 'bulk', { ...contexte, count: corrections.length, corrections });
+  }
+}
+
 export async function upsertAbsence(etablissement_id: string, data: AbsenceInput, cree_par: string, role?: string) {
   const eleve = await prisma.eleve.findFirst({ where: { id: data.eleve_id, etablissement_id } });
   if (!eleve) throw new NotFoundError('Élève introuvable');
@@ -108,6 +135,7 @@ export async function upsertAbsence(etablissement_id: string, data: AbsenceInput
     cree_par,
   };
 
+  const avant = await prisma.absenceEleve.findMany({ where: { eleve_id: data.eleve_id, classe_id: data.classe_id, date } });
   const absence = await prisma.absenceEleve.upsert({
     where: { eleve_id_classe_id_date: { eleve_id: data.eleve_id, classe_id: data.classe_id, date } },
     create: {
@@ -123,6 +151,7 @@ export async function upsertAbsence(etablissement_id: string, data: AbsenceInput
       eleve: { select: { id: true, nom_fr: true, prenom_fr: true, matricule: true } },
     },
   });
+  await journaliserAppel(etablissement_id, cree_par, data.classe_id, date, avant, [absence]);
   if (absence.statut === 'absent' || absence.statut === 'retard') {
     void declencherAbsencesImmediates(etablissement_id, [absence.eleve_id], date);
   }
@@ -157,6 +186,8 @@ export async function bulkUpsertAbsences(
   // Justifications acceptées couvrant ce jour : jamais retirées par l'appel (voir upsertAbsence).
   const justifies = await elevesJustifiesLe(etablissement_id, [...eleveIdSet], date);
 
+  const avant = await prisma.absenceEleve.findMany({ where: { classe_id: data.classe_id, date, eleve_id: { in: [...eleveIdSet] } } });
+
   for (const a of data.absences) {
     if (!eleveIdSet.has(a.eleve_id)) continue;
 
@@ -182,6 +213,8 @@ export async function bulkUpsertAbsences(
     });
     results.push(r);
   }
+  await journaliserAppel(etablissement_id, cree_par, data.classe_id, date, avant, results);
+
   // Check absences threshold and notify
   const SEUIL = 3;
   const eleveIdsAbsents = data.absences.filter(a => a.statut === 'absent' && !a.justifiee).map(a => a.eleve_id);

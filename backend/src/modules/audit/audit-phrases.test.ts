@@ -75,6 +75,18 @@ describe('construirePhrase — noms résolus, jamais d’identifiant technique',
   it('combinaison inconnue : phrase générique, sans détail technique', () => {
     expect(construirePhrase(e('UPDATE', 'Machin', 'q', { secret: 'x' }), ctx())).toEqual({ cle: 'defaut', params: {} });
   });
+  it('évaluations, appel et calendrier', () => {
+    const c = ctx();
+    c.eleves.set('a', { nom: 'Awa Diop', matricule: 'M1' });
+    const notes = { titre: 'DS 1', count: 1, corrections: [{ eleve_id: 'a', avant: 12, apres: 15.5 }] };
+    expect(construirePhrase(e('UPDATE', 'NoteEvaluation', 'ev', notes), c)).toMatchObject({ cle: 'UPDATE.NoteEvaluation', params: { titre: 'DS 1', corrections: 'Awa Diop : 12 → 15.5' } });
+    const quatre = Array.from({ length: 4 }, () => ({ eleve_id: 'a', avant: 1, apres: null }));
+    expect(construirePhrase(e('UPDATE', 'NoteEvaluation', 'ev', { corrections: quatre }), c).params.corrections).toBe(`${Array(3).fill('Awa Diop : 1 → —').join(', ')}…`);
+    expect(construirePhrase(e('UPDATE', 'Evaluation', 'ev', { titre: 'DS', changes: { note_max: { avant: 20, apres: 40 } } }), c)).toMatchObject({ cle: 'UPDATE.Evaluation.bareme', params: { ancienne: 20, nouvelle: 40 } });
+    expect(construirePhrase(e('UPDATE', 'AbsenceEleve', 'bulk', { corrections: [{ eleve_id: 'a', avant: 'absent', apres: 'absent:justifiee' }] }), c)).toMatchObject({ cle: 'UPDATE.AbsenceEleve.un', params: { eleve: 'Awa Diop', apres: 'absent:justifiee' } });
+    expect(construirePhrase(e('UPDATE', 'AbsenceEleve', 'bulk', { count: 1, corrections: [{ eleve_id: 'a', avant: 'absent', apres: 'absent' }] }), c)).toMatchObject({ cle: 'UPDATE.AbsenceEleve', params: { eleves: 'Awa Diop' } });
+    expect(construirePhrase(e('DELETE', 'EvenementCalendrier', 'x', { titre: 'Fête', du: '2026-12-28', au: '2026-12-29' }), c)).toEqual({ cle: 'DELETE.EvenementCalendrier', params: { titre: 'Fête', du: '2026-12-28', au: '2026-12-29' } });
+  });
   it('portail parent et décision de passage', () => {
     expect(construirePhrase(e('PORTAIL_GENERATE', 'PortailParentToken', 't', { nom: 'Fatou Gueye', matricule: 'M1', code: 'rotation' }), ctx()).cle).toBe('PORTAIL_GENERATE.rotation');
     expect(construirePhrase(e('FAMILLE_CODE', 'CompteFamille', 't', { telephone: '+22177•••••67' }), ctx())).toEqual({ cle: 'FAMILLE_CODE', params: { telephone: '+22177•••••67' } });
@@ -116,7 +128,7 @@ describe('collecterReferences', () => {
 describe('Phrases ↔ traductions front', () => {
   const LOCALES = ['fr', 'ar', 'en'] as const;
   const PARAMS_CONNUS = new Set(['nom', 'matricule', 'count', 'identifiant', 'role', 'code', 'eleve', 'montant', 'type', 'recu', 'personnel', 'mois', 'annee', 'net',
-    'created', 'updated', 'matieres', 'periode', 'classe', 'matiere', 'source', 'cible', 'contenu', 'date', 'pour_le', 'du', 'au', 'decision', 'ancienne', 'nouvelle', 'filiere', 'action', 'entite', 'n', 'telephone']);
+    'created', 'updated', 'matieres', 'periode', 'classe', 'matiere', 'source', 'cible', 'contenu', 'date', 'pour_le', 'du', 'au', 'decision', 'ancienne', 'nouvelle', 'filiere', 'action', 'entite', 'n', 'telephone', 'titre', 'corrections', 'absents', 'retards', 'eleves', 'avant', 'apres']);
   for (const l of LOCALES) {
     const phrases = JSON.parse(readFileSync(resolve(__dirname, `../../../../frontend/src/i18n/${l}/common.json`), 'utf-8')).audit.phrases as Record<string, string>;
     it(`chaque clé de phrase est traduite en ${l}`, () => {

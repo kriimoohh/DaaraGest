@@ -65,6 +65,10 @@ export const CLES_PHRASES = [
   'FAMILLE_REGLAGES.alertes', 'FAMILLE_REGLAGES.alertes_attestation', 'FAMILLE_REGLAGES.alertes_attestation_retiree', 'FAMILLE_REGLAGES.bulletins_annonces',
   'JUSTIFICATION_ABSENCE.acceptee', 'JUSTIFICATION_ABSENCE.refusee',
   'PROGRESSION_VALIDATE',
+  'CREATE.Evaluation', 'UPDATE.Evaluation', 'UPDATE.Evaluation.bareme', 'DELETE.Evaluation',
+  'CREATE.NoteEvaluation', 'UPDATE.NoteEvaluation',
+  'CREATE.AbsenceEleve', 'UPDATE.AbsenceEleve', 'UPDATE.AbsenceEleve.un',
+  'CREATE.EvenementCalendrier', 'UPDATE.EvenementCalendrier', 'DELETE.EvenementCalendrier',
   'ESPACE_ELEVE.niveaux', 'ESPACE_ELEVE.fiches', 'ESPACE_ELEVE.reinitialise', 'ESPACE_ELEVE.desactive', 'ESPACE_ELEVE.reactive',
 ] as const;
 
@@ -73,6 +77,13 @@ const num = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
 };
+
+/** Corrections d'une saisie (notes d'évaluation, appel) : un élève, sa valeur avant et après. */
+export interface CorrectionAudit { eleve_id: string; avant: string | number | null; apres: string | number | null }
+const corrections = (d: Record<string, unknown>): CorrectionAudit[] => (Array.isArray(d.corrections) ? d.corrections : []);
+/** Au-delà, la phrase se termine par « … » ; le détail complet reste dans `details`. */
+const MAX_CITES = 3;
+const citer = (xs: string[]) => (xs.length > MAX_CITES ? `${xs.slice(0, MAX_CITES).join(', ')}…` : xs.join(', '));
 
 /** Références (ids) à résoudre pour une page de lignes — évite une requête par ligne. */
 export function collecterReferences(entrees: EntreeAudit[]) {
@@ -85,6 +96,7 @@ export function collecterReferences(entrees: EntreeAudit[]) {
     const d = e.details ?? {};
     const ajout = (s: Set<string>, v: unknown) => { const x = str(v); if (x) s.add(x); };
     ajout(r.eleves, d.eleve_id);
+    corrections(d).slice(0, MAX_CITES).forEach(x => ajout(r.eleves, x.eleve_id));
     ajout(r.classes, d.classe_id); ajout(r.classes, d.ancienne_classe_id); ajout(r.classes, d.nouvelle_classe_id);
     ajout(r.matieres, d.matiere_id);
     if (Array.isArray(d.matiere_ids)) d.matiere_ids.forEach(m => ajout(r.matieres, m));
@@ -173,7 +185,7 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
       const noms = [...new Set(ids.map(matiereNom).filter((x): x is string => !!x))];
       return ph(`${e.action}.Note`, {
         count: num(d.count), created: num(d.created), updated: num(d.updated),
-        matieres: noms.length ? (noms.length > 3 ? `${noms.slice(0, 3).join(', ')}…` : noms.join(', ')) : null,
+        matieres: noms.length ? citer(noms) : null,
       });
     }
     case 'DELETE.Note': return ph('DELETE.Note', { count: num(d.count) });
@@ -241,6 +253,34 @@ export function construirePhrase(e: EntreeAudit, c: ContexteNoms): PhraseAudit {
 
     case 'PROGRESSION_VALIDATE.ProgressionEleve':
       return ph('PROGRESSION_VALIDATE', { nom: str(d.nom), matricule: str(d.matricule), decision: str(d.code) });
+
+    case 'CREATE.Evaluation': case 'UPDATE.Evaluation': case 'DELETE.Evaluation': {
+      const params = { titre: str(d.titre), classe: classeNom(d.classe_id), matiere: matiereNom(d.matiere_id) };
+      const bareme = (d.changes as Record<string, { avant: unknown; apres: unknown }> | undefined)?.note_max;
+      if (e.action === 'UPDATE' && bareme) return ph('UPDATE.Evaluation.bareme', { ...params, ancienne: num(bareme.avant), nouvelle: num(bareme.apres) });
+      return ph(`${e.action}.Evaluation`, e.action === 'DELETE' ? { ...params, count: num(d.count) } : params);
+    }
+    case 'CREATE.NoteEvaluation': case 'UPDATE.NoteEvaluation':
+      return ph(`${e.action}.NoteEvaluation`, {
+        count: num(d.count), titre: str(d.titre), classe: classeNom(d.classe_id), matiere: matiereNom(d.matiere_id),
+        ...(e.action === 'UPDATE' && {
+          corrections: citer(corrections(d).map(x => `${eleveNom(x.eleve_id) ?? '?'} : ${x.avant ?? '—'} → ${x.apres ?? '—'}`)),
+        }),
+      });
+
+    case 'CREATE.AbsenceEleve':
+      return ph('CREATE.AbsenceEleve', { classe: classeNom(d.classe_id), date: str(d.date), count: num(d.count), absents: num(d.absents), retards: num(d.retards) });
+    case 'UPDATE.AbsenceEleve': {
+      const cs = corrections(d);
+      const base = { classe: classeNom(d.classe_id), date: str(d.date) };
+      if (cs.length === 1 && cs[0].avant !== cs[0].apres) {
+        return ph('UPDATE.AbsenceEleve.un', { ...base, eleve: eleveNom(cs[0].eleve_id), avant: str(cs[0].avant), apres: str(cs[0].apres) });
+      }
+      return ph('UPDATE.AbsenceEleve', { ...base, count: num(d.count), eleves: citer(cs.map(x => eleveNom(x.eleve_id) ?? '?')) });
+    }
+
+    case 'CREATE.EvenementCalendrier': case 'UPDATE.EvenementCalendrier': case 'DELETE.EvenementCalendrier':
+      return ph(`${e.action}.EvenementCalendrier`, { titre: str(d.titre), du: str(d.du), au: str(d.au) });
 
     default:
       return ph('defaut');

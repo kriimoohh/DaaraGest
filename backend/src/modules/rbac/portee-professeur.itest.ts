@@ -6,9 +6,11 @@ import { assertProfPeutSaisirNotes } from '../../utils/teachingPolicy';
 import { listerClasses } from '../classes/classes.service';
 import { listerEleves } from '../eleves/eleves.service';
 import { listerNotes, bulkUpsertNotes } from '../notes/notes.service';
-import { listerAbsences, getStatsAbsences } from '../absences/absences.service';
 import { listerBulletins } from '../bulletins/bulletins.service';
-import { listerEvaluations, bulkUpsertNotesEvaluation, modifierEvaluation } from '../evaluations/evaluations.service';
+import { bulkUpsertAbsences, listerAbsences, getStatsAbsences } from '../absences/absences.service';
+import { creerEvenement, modifierEvenement, supprimerEvenement } from '../calendrier/calendrier.service';
+import { listerAuditLogs } from '../audit/audit.service';
+import { creerEvaluation, supprimerEvaluation, listerEvaluations, bulkUpsertNotesEvaluation, modifierEvaluation } from '../evaluations/evaluations.service';
 
 // Test d'INTÉGRATION (DB réelle) du périmètre « le professeur ne voit que ses classes »
 // (audit SenInit DG-AUTHZ-001, confirmé en production : un professeur affecté à une seule classe
@@ -28,9 +30,11 @@ let bullA = '', bullB = '';
 
 async function nettoyer() {
   const ids = [E, E2];
+  await prisma.auditLog.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.note.deleteMany({ where: { eleve: { etablissement_id: { in: ids } } } });
   await prisma.noteEvaluation.deleteMany({ where: { evaluation: { etablissement_id: { in: ids } } } });
   await prisma.evaluation.deleteMany({ where: { etablissement_id: { in: ids } } });
+  await prisma.evenementCalendrier.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.absenceEleve.deleteMany({ where: { etablissement_id: { in: ids } } });
   await prisma.bulletin.deleteMany({ where: { eleve: { etablissement_id: { in: ids } } } });
   await prisma.personnelMatiereClasse.deleteMany({ where: { classe: { etablissement_id: { in: ids } } } });
@@ -204,5 +208,48 @@ describe('évaluations : une note saisie est verrouillée pour le professeur', (
 
     expect((await saisir(ev, 15, false, 'admin', U_ADMIN)).ignorees).toBe(0);
     expect(await lire(ev)).toEqual({ valeur: 15, absent: false });
+  });
+});
+
+describe('journal : évaluations, appel et calendrier', () => {
+  const phrases = async (entite: string) =>
+    (await listerAuditLogs(E, { entite })).data.reverse().map(l => ({ qui: l.utilisateur_id, ...l.phrase }));
+
+  it('dit qui a corrigé une note d’évaluation, avec la valeur avant et après', async () => {
+    const ev = await creerEvaluation(E, { classe_id: CA, matiere_id: MAT, annee_scolaire_id: AN, periode: 1, titre: 'Journal', type: 'DS', date: '2026-12-01', coefficient: 1, note_max: 20 }, U_PROF, 'professeur');
+    await prisma.auditLog.deleteMany({ where: { etablissement_id: E, entite: 'NoteEvaluation' } });
+    const saisir = (valeur: number, role: string, acteur: string) => bulkUpsertNotesEvaluation(ev.id, E, [{ eleve_id: ELA, valeur, absent: false }], role, acteur);
+    await saisir(12, 'professeur', U_PROF);
+    await saisir(12, 'admin', U_ADMIN);      // renvoyée telle quelle : rien à tracer
+    await saisir(18, 'professeur', U_PROF);  // refusée par le verrou : rien à tracer
+    await saisir(15, 'admin', U_ADMIN);
+    expect(await phrases('NoteEvaluation')).toEqual([
+      { qui: U_PROF, cle: 'CREATE.NoteEvaluation', params: { count: 1, titre: 'Journal', classe: 'CM1 A', matiere: 'Maths' } },
+      { qui: U_ADMIN, cle: 'UPDATE.NoteEvaluation', params: { count: 1, titre: 'Journal', classe: 'CM1 A', matiere: 'Maths', corrections: 'T EleveA : 12 → 15' } },
+    ]);
+    await modifierEvaluation(ev.id, E, { titre: 'Journal', note_max: 40 }, 'admin', U_ADMIN);
+    await modifierEvaluation(ev.id, E, { titre: 'Journal', note_max: 40, date: '2026-12-01' }, 'admin', U_ADMIN); // aucun changement
+    await supprimerEvaluation(ev.id, E, U_ADMIN);
+    expect((await phrases('Evaluation')).slice(-3).map(p => [p.cle, p.params.count ?? null])).toEqual([
+      ['CREATE.Evaluation', null], ['UPDATE.Evaluation.bareme', null], ['DELETE.Evaluation', 1],
+    ]);
+  });
+
+  it('trace l’appel puis sa correction, sans ligne quand rien ne change', async () => {
+    const appel = (statut: 'absent' | 'present') => bulkUpsertAbsences(E, { classe_id: CA, annee_scolaire_id: AN, date: '2026-12-02', absences: [{ eleve_id: ELA, statut, justifiee: false }] }, U_PROF, 'professeur');
+    await appel('absent'); await appel('absent'); await appel('present');
+    expect(await phrases('AbsenceEleve')).toEqual([
+      { qui: U_PROF, cle: 'CREATE.AbsenceEleve', params: { classe: 'CM1 A', date: '2026-12-02', count: 1, absents: 1, retards: 0 } },
+      { qui: U_PROF, cle: 'UPDATE.AbsenceEleve.un', params: { classe: 'CM1 A', date: '2026-12-02', eleve: 'T EleveA', avant: 'absent', apres: 'present' } },
+    ]);
+  });
+
+  it('trace les événements du calendrier', async () => {
+    const evt = await creerEvenement(E, U_ADMIN, { titre_fr: 'Fête', date_debut: '2026-12-28', date_fin: '2026-12-29', type: 'evenement' });
+    await modifierEvenement(evt.id, E, { titre_fr: 'Fête de fin' }, U_ADMIN);
+    await supprimerEvenement(evt.id, E, U_ADMIN);
+    expect((await phrases('EvenementCalendrier')).map(p => `${p.cle} ${p.params.titre}`)).toEqual([
+      'CREATE.EvenementCalendrier Fête', 'UPDATE.EvenementCalendrier Fête de fin', 'DELETE.EvenementCalendrier Fête de fin',
+    ]);
   });
 });
