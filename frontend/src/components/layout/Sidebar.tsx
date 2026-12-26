@@ -3,6 +3,7 @@ import { pagesCachees } from '../../lib/modules';
 import { CHEMINS_FAMILLES, ONGLETS_FAMILLES, ongletsFamilles } from '../../lib/famillesHub';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
+import { useAnneeCourante } from '../../store/anneeStore';
 import { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
 
@@ -156,6 +157,7 @@ export function Sidebar() {
   const location = useLocation();
   const role = user?.role ?? '';
 
+  const { currentId: anneeId } = useAnneeCourante();
   const [counts, setCounts] = useState<Record<string, number>>({});
   // Sections repliées par l'utilisateur, mémorisées entre les sessions.
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
@@ -208,7 +210,8 @@ export function Sidebar() {
     Promise.allSettled([
       api.get<{ total: number }>('/api/v1/eleves?limit=1'),
       api.get<{ total: number }>('/api/v1/personnel?limit=1'),
-      api.get<unknown[]>('/api/v1/classes'),
+      // Une seule année : « CE1 A » existe chaque année.
+      api.get<unknown[]>(`/api/v1/classes${anneeId ? `?annee_scolaire_id=${anneeId}` : ''}`),
     ]).then(([eleves, profs, classes]) => {
       setCounts({
         eleves: eleves.status === 'fulfilled' ? (eleves.value as { total: number }).total : 0,
@@ -216,7 +219,7 @@ export function Sidebar() {
         classes: classes.status === 'fulfilled' ? (classes.value as unknown[]).length : 0,
       });
     });
-  }, [plateforme]);
+  }, [plateforme, anneeId]);
 
   return (
     <aside className="sidebar">

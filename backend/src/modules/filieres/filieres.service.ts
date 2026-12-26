@@ -3,14 +3,19 @@ import { logAction } from '../../utils/audit';
 import { NotFoundError, ConflictError, ValidationError } from '../../utils/errors';
 import { FiliereCreateInput, FiliereUpdateInput, FILIERE_DEFAULTS, FiliereCode } from './filieres.schema';
 
-// Liste les filières de l'établissement avec le nombre de classes/matières qui
-// les référencent (sert au garde-fou de suppression et à l'affichage).
+// Liste les filières de l'établissement. `nb_*` : classes et matières actives, comme sur leurs pages ;
+// `nb_archives` : les désactivées, qui empêchent aussi la suppression.
 export async function listerFilieres(etablissement_id: string) {
-  const filieres = await prisma.filiere.findMany({
-    where: { etablissement_id },
-    orderBy: [{ ordre: 'asc' }, { code: 'asc' }],
-    include: { _count: { select: { classes: true, matieres: true } } },
-  });
+  const [filieres, classes, matieres] = await Promise.all([
+    prisma.filiere.findMany({
+      where: { etablissement_id },
+      orderBy: [{ ordre: 'asc' }, { code: 'asc' }],
+      include: { _count: { select: { classes: true, matieres: true } } },
+    }),
+    prisma.classe.groupBy({ by: ['filiere_id'], where: { etablissement_id, active: true }, _count: true }),
+    prisma.matiere.groupBy({ by: ['filiere_id'], where: { etablissement_id, active: true }, _count: true }),
+  ]);
+  const nb = (lignes: { filiere_id: string; _count: number }[], id: string) => lignes.find(l => l.filiere_id === id)?._count ?? 0;
   return filieres.map(f => ({
     id: f.id,
     code: f.code,
@@ -21,8 +26,9 @@ export async function listerFilieres(etablissement_id: string) {
     couleur: f.couleur,
     ordre: f.ordre,
     actif: f.actif,
-    nb_classes: f._count.classes,
-    nb_matieres: f._count.matieres,
+    nb_classes: nb(classes, f.id),
+    nb_matieres: nb(matieres, f.id),
+    nb_archives: f._count.classes + f._count.matieres - nb(classes, f.id) - nb(matieres, f.id),
   }));
 }
 

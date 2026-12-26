@@ -642,7 +642,7 @@ export function FinancesPage() {
             <Button variant="secondary" onClick={charger} loading={loading}>{t('finance.actualiser')}</Button>
             <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
               <Button variant="secondary" onClick={() => exportReliquats('excel')} loading={exporting === 'excel'} disabled={reliquats.length === 0}>⬇ Excel</Button>
-              <Button variant="secondary" onClick={() => exportReliquats('pdf')} loading={exporting === 'pdf'} disabled={reliquats.length === 0}>🖨 Imprimer</Button>
+              <Button variant="secondary" onClick={() => exportReliquats('pdf')} loading={exporting === 'pdf'} disabled={reliquats.length === 0}>🖨 {t('actions.imprimer')}</Button>
             </div>
           </div>
           {loading ? <div className="empty">{t('finance.chargement')}</div> :
@@ -657,10 +657,10 @@ export function FinancesPage() {
                 <span style={{ fontSize: 24 }}>🔴</span>
                 <div>
                   <p style={{ fontWeight: 600, color: 'var(--danger-text)' }}>
-                    {reliquats.length} élève(s) en retard de paiement
+                    {t('finance.eleves_en_retard', { count: reliquats.length })}
                   </p>
                   <p style={{ fontSize: 13, color: 'var(--danger-text)' }}>
-                    Montant total dû : {formatMontant(reliquats.reduce((s, r) => s + r.montant_du, 0))}
+                    {t('finance.total_du')} {formatMontant(reliquats.reduce((s, r) => s + r.montant_du, 0))}
                   </p>
                 </div>
               </div>
@@ -734,8 +734,8 @@ export function FinancesPage() {
             <div style={{ flex: 1 }}>
               <SearchInput value={search} onChange={setSearch} placeholder={t('finance.rechercher_eleve', 'Rechercher un élève...')} />
             </div>
-            <Button variant="secondary" onClick={() => { setQrError(null); setQrScanModal(true); }}>📷 Scanner QR</Button>
-            <Button onClick={openModal}>+ Paiement</Button>
+            <Button variant="secondary" onClick={() => { setQrError(null); setQrScanModal(true); }}>{t('finance.scanner_qr')}</Button>
+            <Button onClick={openModal}>{t('finance.ajouter_paiement_btn')}</Button>
           </div>
 
           <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
@@ -767,7 +767,7 @@ export function FinancesPage() {
             <Input label="" type="number" value={annee} onChange={e => setAnnee(e.target.value)} />
             <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8 }}>
               <Button variant="secondary" onClick={() => exportPaiements('excel')} loading={exporting === 'excel'}>⬇ Excel</Button>
-              <Button variant="secondary" onClick={() => exportPaiements('pdf')} loading={exporting === 'pdf'}>🖨 Imprimer</Button>
+              <Button variant="secondary" onClick={() => exportPaiements('pdf')} loading={exporting === 'pdf'}>🖨 {t('actions.imprimer')}</Button>
             </div>
           </div>
 
